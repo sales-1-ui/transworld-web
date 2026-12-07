@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Transworld Imports: new website (prototype)
 
-## Getting Started
+Next.js 16 + Tailwind 4. Three layouts on one shared design, using the same
+categories and products as the current transworldimports.com.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 to pick a layout: `/classic`, `/showcase` or `/app`.
+The dark bar at the top of every page flips between layouts on the same page.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+|---|---|
+| `data/catalog.json` | Snapshot of the current site: 344 categories, 5,932 products. Stand-in until the Blue Link sync exists. |
+| `lib/catalog.ts` | The only code that reads catalog data. Swap its internals for Supabase later; pages don't change. |
+| `lib/site.ts` | Phone, address, brands, layout names. **Add the sales email here** once the client gives it. |
+| `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
+| `components/variants/` | The three layouts: `classic.tsx`, `showcase.tsx`, `app.tsx`. |
+| `app/[v]/...` | Routes: home, `c/[...slug]` (category), `product/[slug]`, `search`, `company`. |
 
-## Learn More
+## Known gaps before launch
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Product photos** are loaded from the old server. Its Cloudflare blocks other
+  sites' images, so images are requested with no referrer. Move photos into our
+  own storage as part of the sync.
+- **Sales email** is unknown, so there are no email links yet.
+- **Logo** is a text wordmark. Swap in a vector logo when the client sends one.
+- **Old URLs** (`/product/327448/...`, `/products/...`) need 301 redirects to the
+  new ones before the domain switches. `oldUrl` is kept on every product for this.
+- The site is marked `noindex` while it's a prototype (`app/layout.tsx`).
+- Pick one layout, then drop the `[v]` URL segment and the layout switcher.
