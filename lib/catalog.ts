@@ -5,8 +5,14 @@
 // fills from Blue Link. Pages don't need to change when that happens.
 import "server-only";
 import raw from "@/data/catalog.json";
+import photos from "@/data/photos.json";
+import { search } from "@/lib/search";
+import type { LiteCatalog } from "@/lib/types";
 
-const IMAGE_BASE = "https://transworldimports.com";
+// Photos are copied from the old site into public/products (scripts/download-photos.py).
+// A product whose photo the old server doesn't have shows a placeholder.
+const PHOTOS = photos as Record<string, string | null>;
+const photoFor = (path: string | null) => (path && PHOTOS[path] ? `/products/${PHOTOS[path]}` : null);
 
 type RawCategory = {
   name: string;
@@ -131,9 +137,10 @@ function build() {
       name: rp.name,
       details: rp.details,
       // The old site uses a "photo not available" image for ~250 products.
-      image: rp.image && !/notavailable/i.test(rp.image) ? IMAGE_BASE + rp.image : null,
+      image: rp.image && !/notavailable/i.test(rp.image) ? photoFor(rp.image) : null,
       slug,
-      href: `/product/${slug}`,
+      // One product page per layout reads ?p= (see components/CatalogClient.tsx).
+      href: `/product/?p=${slug}`,
       categoryPath,
       oldUrl: rp.oldUrl,
     };
@@ -289,24 +296,26 @@ export function getCategoryCount(): number {
 
 /** Simple keyword search over name, item number, details and category. */
 export function searchProducts(query: string, limit = 120): Product[] {
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!tokens.length) return [];
-  const scored: { p: Product; score: number }[] = [];
-  for (const p of db.products.values()) {
-    const name = p.name.toLowerCase();
-    const sku = p.sku.toLowerCase();
-    const hay = `${name} ${sku} ${p.details.toLowerCase()} ${p.categoryPath.join(" ")}`;
-    if (!tokens.every((t) => hay.includes(t))) continue;
-    let score = 0;
-    for (const t of tokens) {
-      if (sku === t) score += 100;
-      if (name.includes(t)) score += 10;
-      if (name.startsWith(t)) score += 5;
+  return search(db.products.values(), query, limit);
+}
+
+/** The catalog in compact form for the browser (served as /data/catalog.json). */
+export function getCatalogLite(): LiteCatalog {
+  const cats: LiteCatalog["cats"] = {};
+  for (const [key, c] of db.categoryByKey) cats[key] = [c.name, c.count];
+  const products: LiteCatalog["products"] = [];
+  const seen = new Set<string>();
+  const walk = (c: Category) => {
+    for (const id of c.productIds) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const p = db.products.get(id)!;
+      products.push([p.slug, p.sku, p.name, p.details, p.image, p.categoryPath.join("/")]);
     }
-    scored.push({ p, score });
-  }
-  scored.sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
-  return scored.slice(0, limit).map((s) => s.p);
+    c.children.forEach(walk);
+  };
+  db.roots.forEach(walk);
+  return { cats, products };
 }
 
 /** Plain data for client components (the mobile menu). */

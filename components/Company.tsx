@@ -1,4 +1,4 @@
-import { site, type VariantId } from "@/lib/site";
+import { site, type VariantId, asset } from "@/lib/site";
 import { PhoneIcon, addressLines } from "@/components/shared";
 import { btn, text } from "@/components/ui";
 
@@ -27,9 +27,9 @@ export function Company({ v }: { v: VariantId }) {
           </p>
           <div className="grid grid-cols-2 gap-3 pt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/building.jpg" alt="Transworld head office in Richmond, BC" className="aspect-[4/3] w-full rounded-xl object-cover" />
+            <img src={asset("/img/building.jpg")} alt="Transworld head office in Richmond, BC" className="aspect-[4/3] w-full rounded-xl object-cover" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/loading-docks.jpg" alt="Transworld loading docks" className="aspect-[4/3] w-full rounded-xl object-cover" />
+            <img src={asset("/img/loading-docks.jpg")} alt="Transworld loading docks" className="aspect-[4/3] w-full rounded-xl object-cover" />
           </div>
         </div>
         <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6">

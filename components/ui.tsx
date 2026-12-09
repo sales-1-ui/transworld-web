@@ -2,9 +2,11 @@
 // buttons and search. Layouts arrange these pieces differently; they don't
 // restyle them.
 import Link from "next/link";
+import Form from "next/form";
 import type { Category, Product } from "@/lib/catalog";
 import type { VariantId } from "@/lib/site";
 import { CategoryImage, ProductImage, SearchIcon, ArrowIcon, vh } from "@/components/shared";
+import { plural } from "@/lib/format";
 
 export const btn = {
   primary:
@@ -49,7 +51,7 @@ export function SearchBar({
 }) {
   const hgt = size === "lg" ? "h-14 text-base" : "h-11 text-sm";
   return (
-    <form action={vh(v, "/search")} role="search" className="flex w-full">
+    <Form action={vh(v, "/search/")} role="search" className="flex w-full">
       <label htmlFor={id} className="sr-only">
         Search products
       </label>
@@ -67,7 +69,7 @@ export function SearchBar({
         <SearchIcon />
         <span className="hidden sm:inline">Search</span>
       </button>
-    </form>
+    </Form>
   );
 }
 
@@ -100,7 +102,7 @@ export function CategoryCard({ v, c }: { v: VariantId; c: Category }) {
       </div>
       <div className="min-w-0">
         <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-navy-700">{c.name}</h3>
-        <p className="text-xs text-slate-500">{c.count.toLocaleString()} products</p>
+        <p className="text-xs text-slate-500">{plural(c.count, "product")}</p>
       </div>
     </Link>
   );
@@ -132,7 +134,7 @@ export function CategoryTile({
       <div className="mt-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h3 className={`font-bold text-navy-900 ${big ? "text-2xl" : "text-base"}`}>{c.name}</h3>
-          <p className="text-xs text-slate-500">{c.count.toLocaleString()} products</p>
+          <p className="text-xs text-slate-500">{plural(c.count, "product")}</p>
         </div>
         <span className="shrink-0 rounded-full bg-slate-100 p-2 text-navy-900 transition group-hover:bg-brand-red group-hover:text-white">
           <ArrowIcon />

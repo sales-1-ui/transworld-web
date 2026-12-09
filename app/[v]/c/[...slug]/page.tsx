@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCategory, getTopCategories } from "@/lib/catalog";
+import { getAllCategories, getCategory } from "@/lib/catalog";
 import { isVariant } from "@/lib/site";
 import { views } from "@/components/variants";
 
-// Prerender the top two levels; deeper categories render on first visit and are cached.
+// Every category is built ahead of time: the static host can't render on request.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return getTopCategories().flatMap((c) => [
-    { slug: c.path },
-    ...c.children.map((s) => ({ slug: s.path })),
-  ]);
+  return getAllCategories().map((c) => ({ slug: c.path }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[v]/c/[...slug]">): Promise<Metadata> {

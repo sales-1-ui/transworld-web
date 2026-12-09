@@ -14,10 +14,10 @@ export function CategoryImage({
   cat,
   className = "",
 }: {
-  cat: Pick<Category, "image" | "name">;
+  cat: { name: string; image?: string | null };
   className?: string;
 }) {
-  return <ProductImage product={{ image: cat.image, name: cat.name }} className={className} />;
+  return <ProductImage product={{ image: cat.image ?? null, name: cat.name }} className={className} />;
 }
 
 export function Crumbs({
@@ -28,7 +28,7 @@ export function Crumbs({
   current,
 }: {
   v: VariantId;
-  trail: Category[];
+  trail: Pick<Category, "name" | "href">[];
   className?: string;
   linkClass?: string;
   current?: string;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { NavNode } from "@/lib/catalog";
+import { plural } from "@/lib/format";
 
 type Theme = {
   button: string;
@@ -96,7 +97,7 @@ export function MobileMenu({
               <div className="px-5 pb-2">
                 <p className={theme.heading}>{current.name}</p>
                 <Link href={prefix + current.href} className={`mt-1 inline-block text-sm font-medium ${theme.accent}`}>
-                  See all {current.count.toLocaleString()} products →
+                  See all {plural(current.count, "product")} →
                 </Link>
               </div>
             )}

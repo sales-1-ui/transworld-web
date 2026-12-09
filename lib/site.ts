@@ -77,3 +77,14 @@ export type VariantId = (typeof variants)[number]["id"];
 export function isVariant(v: string): v is VariantId {
   return variants.some((x) => x.id === v);
 }
+
+/**
+ * The site can live in a sub-folder (GitHub Pages serves it at /transworld-web).
+ * Links made with next/link get that prefix automatically; plain <img src> and
+ * fetch() paths don't, so wrap them in asset().
+ */
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+export function asset(path: string) {
+  return path.startsWith("/") ? BASE_PATH + path : path;
+}

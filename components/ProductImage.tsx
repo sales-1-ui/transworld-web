@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { asset } from "@/lib/site";
 
 function Placeholder({ className = "" }: { className?: string }) {
   return (
@@ -37,7 +38,7 @@ export function ProductImage({
     // own storage, drop this and switch to next/image.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={product.image}
+      src={asset(product.image)}
       alt={product.name}
       referrerPolicy="no-referrer"
       loading={eager ? "eager" : "lazy"}

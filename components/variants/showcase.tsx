@@ -8,27 +8,20 @@ import {
   getFeaturedProducts,
   getNavTree,
   getProductsIn,
-  getRelatedProducts,
   getSampleProducts,
   getTopCategories,
   type Category,
   type Product,
 } from "@/lib/catalog";
-import { site } from "@/lib/site";
+import { site, asset } from "@/lib/site";
 import { MobileMenu } from "@/components/MobileMenu";
 import { CategoryImage, Crumbs, PhoneIcon, ProductImage, SearchIcon, addressLines, detailParts, vh } from "@/components/shared";
 import { CategoryTile, ProductCard, SearchBar, SectionHeader, Wordmark, btn, menuTheme, text } from "@/components/ui";
+import { plural } from "@/lib/format";
+import { Grid } from "./showcase-views";
 
 const V = "showcase" as const;
 const h = (p: string) => vh(V, p);
-
-function Grid({ products }: { products: Product[] }) {
-  return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {products.map((p) => <ProductCard key={p.id} v={V} p={p} />)}
-    </div>
-  );
-}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const top = getTopCategories();
@@ -127,7 +120,7 @@ export function Home() {
             {photos.map((ph) => (
               <Link key={ph.src} href={ph.href} className="group relative overflow-hidden rounded-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ph.src} alt={ph.alt} className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" />
+                <img src={asset(ph.src)} alt={ph.alt} className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/80 to-transparent p-4 text-left font-semibold text-white">
                   {ph.caption}
                 </span>
@@ -172,7 +165,7 @@ export function Home() {
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-8 lg:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/loading-docks.jpg" alt="Transworld loading docks" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        <img src={asset("/img/loading-docks.jpg")} alt="Transworld loading docks" className="aspect-[4/3] w-full rounded-2xl object-cover" />
         <div>
           <p className={text.eyebrow}>Our story</p>
           <h2 className={`mt-2 ${text.h2} text-3xl`}>{site.yearsInBusiness} years of keeping properties stocked.</h2>
@@ -217,7 +210,7 @@ export function CategoryView({ cat }: { cat: Category }) {
   const products = isLeaf ? getProductsIn(cat) : getSampleProducts(cat, 12);
   return (
     <>
-      <PageHead trail={trail} title={cat.name} sub={`${cat.count.toLocaleString()} products`} />
+      <PageHead trail={trail} title={cat.name} sub={plural(cat.count, "product")} />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
         {isLeaf && siblings.length > 1 && (
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-8 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -239,75 +232,6 @@ export function CategoryView({ cat }: { cat: Category }) {
         )}
         {!isLeaf && <h2 className={`mb-6 ${text.h2}`}>Popular in {cat.name}</h2>}
         <Grid products={products} />
-      </div>
-    </>
-  );
-}
-
-export function ProductView({ product }: { product: Product }) {
-  const trail = getCategoryTrail(product.categoryPath);
-  const leaf = trail[trail.length - 1];
-  const related = getRelatedProducts(product, 10);
-  const parts = detailParts(product.details);
-  return (
-    <>
-      <div className="border-b border-slate-200 bg-navy-50">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-8">
-          <Crumbs v={V} trail={trail} current={product.name} className="text-sm text-slate-500" linkClass="hover:text-navy-900" />
-        </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="flex aspect-square items-center justify-center rounded-2xl border border-slate-200 bg-white p-12 lg:col-span-7">
-            <ProductImage product={product} className="size-full" eager />
-          </div>
-          <div className="lg:col-span-5 lg:py-4">
-            <Link href={h(leaf.href)} className={`${text.eyebrow} hover:underline`}>{leaf.name}</Link>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight text-navy-900">{product.name}</h1>
-            <p className="mt-3 inline-block rounded-md bg-slate-100 px-2.5 py-1 font-mono text-sm text-slate-700">Item # {product.sku}</p>
-            {parts.length > 0 && (
-              <dl className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
-                {parts.map((d, i) => (
-                  <div key={d} className="flex gap-5 py-3 text-sm">
-                    <dt className="w-6 font-mono text-slate-400">{String(i + 1).padStart(2, "0")}</dt>
-                    <dd className="text-slate-700">{d}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            <a href={site.phoneHref} className={`${btn.primary} mt-8 w-full`}><PhoneIcon /> Call for pricing · {site.phone}</a>
-            <p className="mt-3 text-center text-sm text-slate-500">Trade pricing and volume quotes. Mention item {product.sku}.</p>
-          </div>
-        </div>
-      </div>
-      {related.length > 0 && (
-        <section className="bg-slate-50 py-14">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <SectionHeader title="You may also need" href={h(leaf.href)} linkText={`All ${leaf.name.toLowerCase()}`} />
-          </div>
-          <div className="no-scrollbar mx-auto mt-6 flex max-w-7xl snap-x gap-4 overflow-x-auto px-4 pb-2 sm:px-8">
-            {related.map((p) => (
-              <div key={p.id} className="w-52 shrink-0 snap-start"><ProductCard v={V} p={p} /></div>
-            ))}
-          </div>
-        </section>
-      )}
-    </>
-  );
-}
-
-export function SearchView({ q, results }: { q: string; results: Product[] }) {
-  return (
-    <>
-      <div className="border-b border-slate-200 bg-navy-50">
-        <div className="mx-auto max-w-3xl px-4 py-12 text-center sm:px-8">
-          <h1 className={text.h1}>{q ? <>&ldquo;{q}&rdquo;</> : "Search our range"}</h1>
-          {q && <p className="mt-2 text-slate-600">{results.length} products found</p>}
-          <div className="mt-6"><SearchBar v={V} id="q-page" size="lg" defaultValue={q} /></div>
-        </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8">
-        {results.length > 0 ? <Grid products={results} /> : q && <p className="text-center text-slate-600">Nothing matched. Try a simpler word, or call {site.phone}.</p>}
       </div>
     </>
   );

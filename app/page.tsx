@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getProductCount, getTopCategories } from "@/lib/catalog";
-import { variants } from "@/lib/site";
+import { variants, asset } from "@/lib/site";
 
 export default function ChooserPage() {
   return (
@@ -24,7 +24,7 @@ export default function ChooserPage() {
               <div className="aspect-[4/3] overflow-hidden border-b border-neutral-200 bg-neutral-50">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/previews/${v.id}.jpg`}
+                  src={asset(`/previews/${v.id}.jpg`)}
                   alt={`${v.name} layout home page`}
                   className="w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
                 />
