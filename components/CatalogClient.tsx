@@ -93,7 +93,7 @@ export function ProductPageClient({ v }: { v: VariantId }) {
     const c = data.cats.get(product.categoryPath.slice(0, i).join("/"));
     if (c) trail.push(c);
   }
-  const related = (data.byCat.get(product.categoryPath.join("/")) ?? []).filter((p) => p.id !== product.id).slice(0, 10);
+  const related = (data.byCat.get(product.categoryPath.join("/")) ?? []).filter((p) => p.id !== product.id).slice(0, 12);
   const { ProductView } = pageViews[v];
   return <ProductView product={product} trail={trail} related={related} />;
 }

@@ -1,0 +1,14 @@
+{
+  "_about": "Website-only filing changes, applied on top of the Blue Link categories when the site is built. Blue Link itself is not changed. 'merge' moves every subcategory of one category into another and drops the emptied one, so new items Blue Link adds there move too. 'products' moves single items by item number.",
+  "merge": [
+    {
+      "from": ["Foodservice", "Coffee & Food Items"],
+      "into": ["Food & Snacks"],
+      "why": "All edible items live under Food & Snacks."
+    }
+  ],
+  "products": [
+    { "sku": "4920-18KR103", "to": ["Food & Snacks", "Condiments"], "why": "Sweet'N Low goes with the sugar packets." },
+    { "sku": "1235-TEA2012", "to": ["Food & Snacks", "Tea"], "why": "Flowering tea is edible; it was filed under Teapots." }
+  ]
+}

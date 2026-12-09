@@ -54,21 +54,21 @@ export const variants = [
     name: "Classic",
     pitch: "Familiar online-store layout. Everything one click away.",
     description:
-      "Logo, big search and a call button across the top, a category bar with a drop-down of every category, and a sidebar on category pages. Best for repeat buyers who know what they want.",
+      "Logo, big search, cart and a call button across the top, a category bar with a drop-down of every category, and a sidebar on category pages. Best for repeat buyers who know what they want.",
   },
   {
     id: "showcase",
     name: "Showcase",
-    pitch: "Visual layout that leads with photos and big category tiles.",
+    pitch: "Modern, photo-led layout with rounded, app-style details.",
     description:
-      "Centred logo, a photo-led homepage with large category tiles and amenity collections, and full-width page headers. Best for winning new properties and showing range.",
+      "Slim frosted header with a pill search and category pills, a full-width photo slider, a bento grid of big category tiles and pill buttons. Best for winning new properties and showing range.",
   },
   {
     id: "app",
     name: "App",
     pitch: "Phone-first layout that works like an app.",
     description:
-      "Compact header, a tile grid of categories, swipeable product rows, filter chips, and a bottom tab bar with a Call button on phones. Best for managers ordering from the floor.",
+      "Compact header, a tile grid of categories, swipeable product rows, filter chips, and a bottom tab bar with Cart and Call buttons on phones. Best for managers ordering from the floor.",
   },
 ] as const;
 

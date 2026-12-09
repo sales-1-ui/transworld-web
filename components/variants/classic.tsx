@@ -11,12 +11,14 @@ import {
   getSampleProducts,
   getTopCategories,
   type Category,
-  type Product,
 } from "@/lib/catalog";
 import { site, asset } from "@/lib/site";
 import { MobileMenu } from "@/components/MobileMenu";
-import { CategoryImage, Crumbs, PhoneIcon, ProductImage, addressLines, detailParts, vh } from "@/components/shared";
-import { CategoryCard, ProductCard, SearchBar, SectionHeader, Wordmark, btn, menuTheme, text } from "@/components/ui";
+import { CategoryImage, Crumbs, PhoneIcon, addressLines, vh } from "@/components/shared";
+import { CategoryCard, QuoteTile, SearchBar, SectionHeader, Wordmark, btn, menuTheme, text } from "@/components/ui";
+import { CartButton } from "@/components/cart";
+import { HeroSlider } from "@/components/HeroSlider";
+import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
 import { Grid } from "./classic-views";
 
@@ -41,12 +43,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <header className="sticky top-0 z-40 bg-navy-900 shadow-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6 md:flex-nowrap">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2.5 px-4 py-2.5 sm:px-6 md:flex-nowrap">
           <Wordmark v={V} light />
           <div className="order-3 w-full md:order-none md:flex-1">
             <SearchBar v={V} id="q-header" />
           </div>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <CartButton v={V} className={`${btn.onDark} px-3 py-2.5 text-sm max-md:border-0 lg:px-4`} labelClass="max-lg:sr-only" />
             <a href={site.phoneHref} className={`${btn.onDark} py-2.5 text-sm max-lg:hidden`}>
               <PhoneIcon /> Call sales
             </a>
@@ -59,6 +62,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 prefix={`/${V}`}
                 extraLinks={[
                   { name: "All categories", href: h("/c") },
+                  { name: "Cart & quote request", href: h("/cart/") },
                   { name: "About & contact", href: h("/company") },
                 ]}
                 theme={{ ...menuTheme, button: `${menuTheme.button} bg-white/10 text-white` }}
@@ -72,7 +76,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="group relative">
               <Link
                 href={h("/c")}
-                className="flex items-center gap-2 border-b-2 border-transparent py-3 pr-4 text-sm font-bold text-navy-900 group-hover:border-brand-red"
+                className="flex items-center gap-2 border-b-2 border-transparent py-2.5 pr-4 text-sm font-bold text-navy-900 group-hover:border-brand-red"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
                   <path d="M4 7h16M4 12h16M4 17h16" />
@@ -106,7 +110,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={c.href}
                   href={h(c.href)}
-                  className="whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-slate-700 hover:border-brand-red hover:text-navy-900"
+                  className="whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-700 hover:border-brand-red hover:text-navy-900"
                 >
                   {c.name}
                 </Link>
@@ -119,7 +123,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       <footer className="bg-navy-950 text-slate-300">
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Wordmark v={V} light />
             <p className="mt-4 text-sm leading-relaxed">
@@ -160,43 +164,28 @@ const POPULAR = ["pool towel", "pillow", "hair dryer", "kettle", "bathrobe", "sl
 
 export function Home() {
   const top = getTopCategories();
-  const featured = getFeaturedProducts(10);
+  const featured = getFeaturedProducts(12);
   const count = getProductCount();
   return (
     <>
-      <section className="bg-gradient-to-b from-white to-navy-50">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:py-16">
-          <div>
-            <p className={text.eyebrow}>Hotel · Motel · Resort · Vacation rental · Foodservice</p>
-            <h1 className={`mt-3 ${text.h1}`}>Everything your property needs, in one place.</h1>
-            <p className="mt-4 max-w-xl text-lg text-slate-600">
-              {count.toLocaleString()} products from our Richmond, BC warehouse: linens, amenities, appliances,
-              housekeeping supplies and more.
-            </p>
-            <div className="mt-6 max-w-xl"><SearchBar v={V} id="q-hero" size="lg" /></div>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-slate-500">Popular:</span>
-              {POPULAR.map((q) => (
-                <Link
-                  key={q}
-                  href={`${h("/search")}?q=${encodeURIComponent(q)}`}
-                  className="rounded-full border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:border-navy-700 hover:text-navy-900"
-                >
-                  {q}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {featured.slice(0, 4).map((p, i) => (
-              <div key={p.id} className={i % 2 ? "translate-y-6" : ""}><ProductCard v={V} p={p} /></div>
-            ))}
-          </div>
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <HeroSlider slides={heroSlides(V)} look="classic" />
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-slate-500">Popular:</span>
+          {POPULAR.map((q) => (
+            <Link
+              key={q}
+              href={`${h("/search")}?q=${encodeURIComponent(q)}`}
+              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:border-navy-700 hover:text-navy-900"
+            >
+              {q}
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="border-y border-slate-200 bg-white">
-        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-6 text-center md:grid-cols-4">
+      <section className="mx-auto mt-5 max-w-7xl px-4 sm:px-6">
+        <dl className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white px-6 py-4 text-center md:grid-cols-4">
           {[
             [`${site.yearsInBusiness} years`, "supplying hospitality"],
             [count.toLocaleString(), "products in our catalog"],
@@ -204,46 +193,48 @@ export function Home() {
             ["Room-in-a-Box", "full room setups"],
           ].map(([a, b]) => (
             <div key={a}>
-              <dt className="text-xl font-extrabold text-navy-900">{a}</dt>
+              <dt className="text-lg font-extrabold text-navy-900">{a}</dt>
               <dd className="text-sm text-slate-500">{b}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <SectionHeader title="Shop by category" href={h("/c")} linkText="All categories" />
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {top.map((c) => <CategoryCard key={c.href} v={V} c={c} />)}
+        {/* 17 categories + the quote tile = 18: full rows at 2, 3 and 6 across. */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {top.map((c) => <CategoryCard key={c.href} v={V} c={c} stacked />)}
+          <QuoteTile v={V} />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
         <SectionHeader title="Guest room favourites" />
-        <div className="mt-6"><Grid products={featured} /></div>
+        <div className="mt-4"><Grid products={featured} /></div>
       </section>
 
       <section className="bg-navy-900 text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-bold">Opening or renovating a property?</h2>
-            <p className="mt-4 text-slate-300">
+            <h2 className="text-2xl font-bold sm:text-3xl">Opening or renovating a property?</h2>
+            <p className="mt-3 text-slate-300">
               Our Room-in-a-Box and Suite-in-a-Box programs set up complete rooms: furniture, furnishings, appliances,
               electronics, linens, amenities and housewares, tailored to your specs and your budget.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href={site.phoneHref} className={btn.primary}><PhoneIcon /> Call {site.phone}</a>
-              <Link href={h("/company")} className={btn.onDark}>About Transworld</Link>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={h("/cart/")} className={btn.primary}>Request a quote</Link>
+              <a href={site.phoneHref} className={btn.onDark}><PhoneIcon /> Call {site.phone}</a>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/img/warehouse-aisle.jpg")} alt="Inside the Transworld warehouse" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+          <img src={asset("/img/warehouse-aisle.jpg")} alt="Inside the Transworld warehouse" className="aspect-[16/9] w-full rounded-xl object-cover" />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h2 className="text-center text-sm font-semibold uppercase tracking-wider text-slate-500">Brands we carry</h2>
-        <ul className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3 text-lg font-semibold text-slate-400">
+        <ul className="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-2 text-lg font-semibold text-slate-400">
           {site.brands.map((b) => <li key={b}>{b}</li>)}
         </ul>
       </section>
@@ -284,11 +275,11 @@ function Sidebar({ cat }: { cat: Category }) {
 export function CategoryView({ cat }: { cat: Category }) {
   const trail = getCategoryTrail(cat.path);
   const isLeaf = cat.children.length === 0;
-  const products = isLeaf ? getProductsIn(cat) : getSampleProducts(cat, 15);
+  const products = isLeaf ? getProductsIn(cat) : getSampleProducts(cat, 12);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
       <Crumbs v={V} trail={trail} className="text-sm text-slate-500" linkClass="hover:text-navy-900" />
-      <div className="mt-4 flex gap-8">
+      <div className="mt-3 flex gap-6">
         <Sidebar cat={cat} />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold text-navy-900">{cat.name}</h1>
@@ -298,9 +289,9 @@ export function CategoryView({ cat }: { cat: Category }) {
               {cat.children.map((c) => <CategoryCard key={c.href} v={V} c={c} />)}
             </div>
           )}
-          <div className="mt-8">
+          <div className="mt-6">
             {!isLeaf && <h2 className={`mb-4 ${text.h2}`}>Popular in {cat.name}</h2>}
-            <Grid products={products} />
+            <Grid products={products} narrow />
           </div>
         </div>
       </div>

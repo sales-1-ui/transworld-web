@@ -5,14 +5,15 @@ import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
 import { site } from "@/lib/site";
 import { CategoryImage, Crumbs, PhoneIcon, ProductImage, detailParts, vh } from "@/components/shared";
-import { ProductCard, SearchBar, SectionHeader, btn, text } from "@/components/ui";
+import { ProductCard, SearchBar, SectionHeader, btn, cartProduct, text } from "@/components/ui";
+import { AddToCart, AddToCartSmall } from "@/components/cart";
 
 const V = "app" as const;
 const h = (p: string) => vh(V, p);
 
 export function Grid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
       {products.map((p) => <ProductCard key={p.id} v={V} p={p} />)}
     </div>
   );
@@ -20,11 +21,11 @@ export function Grid({ products }: { products: Product[] }) {
 
 export function Row({ title, href, products }: { title: string; href?: string; products: Product[] }) {
   return (
-    <section className="py-6">
+    <section className="py-4">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader title={title} href={href} linkText="See all" />
       </div>
-      <div className="no-scrollbar mx-auto mt-4 flex max-w-7xl snap-x gap-3 overflow-x-auto px-4 pb-2 sm:px-6">
+      <div className="no-scrollbar mx-auto mt-3 flex max-w-7xl snap-x gap-3 overflow-x-auto px-4 pb-2 sm:px-6">
         {products.map((p) => (
           <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48"><ProductCard v={V} p={p} /></div>
         ))}
@@ -74,10 +75,10 @@ export function ProductView({ product, trail, related }: { product: Product; tra
                 ))}
               </ul>
             )}
-            <div className="mt-6 hidden rounded-xl border border-slate-200 bg-white p-5 md:block">
+            <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
               <p className="font-semibold text-navy-900">Get pricing &amp; stock</p>
-              <p className="mt-1 text-sm text-slate-600">Call with the item number. Volume quotes available.</p>
-              <a href={site.phoneHref} className={`${btn.primary} mt-4 w-full`}><PhoneIcon /> Call {site.phone}</a>
+              <AddToCart v={V} product={cartProduct(product)} className="mt-3" />
+              <a href={site.phoneHref} className={`${btn.secondary} mt-1 w-full py-2.5 text-sm max-md:hidden`}><PhoneIcon /> Call {site.phone}</a>
             </div>
           </div>
         </div>
@@ -86,7 +87,10 @@ export function ProductView({ product, trail, related }: { product: Product; tra
 
       <div className="fixed inset-x-3 bottom-[4.5rem] z-30 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2 pl-4 shadow-xl md:hidden">
         <span className="truncate font-mono text-sm text-slate-700">#{product.sku}</span>
-        <a href={site.phoneHref} className={`${btn.primary} shrink-0 px-4 py-2.5 text-sm`}><PhoneIcon /> Call for price</a>
+        <div className="flex shrink-0 gap-2">
+          <a href={site.phoneHref} className="grid size-11 place-items-center rounded-lg border border-slate-300 text-navy-900" aria-label={`Call ${site.phone}`}><PhoneIcon className="size-5" /></a>
+          <AddToCartSmall product={cartProduct(product)} variant="bar" />
+        </div>
       </div>
     </>
   );

@@ -4,12 +4,15 @@ import { variants, asset } from "@/lib/site";
 
 export default function ChooserPage() {
   return (
-    <main className="min-h-screen bg-neutral-100 px-4 py-12 sm:px-8">
+    <main className="min-h-screen bg-neutral-100 px-4 py-10 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <p className="text-sm font-semibold uppercase tracking-wider text-brand-red">Transworld Imports · website prototype</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-neutral-900">Three layouts, one design</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={asset("/img/logo.png")} alt="Transworld Imports / Hospitality" width={300} height={68} className="h-12 w-auto" />
+        <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-brand-red">Website prototype</p>
+        <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-neutral-900">Three layouts, one design</h1>
         <p className="mt-3 max-w-2xl text-neutral-600">
-          All three share the same Transworld design (colours, type, cards and buttons) and the same{" "}
+          All three share the Transworld logo and design (colours, type, cards and buttons), a cart with
+          &ldquo;Request a quote&rdquo;, and the same{" "}
           {getTopCategories().length} categories and {getProductCount().toLocaleString()} products as the current site.
           Only the layout changes. Open one, click around, and use the bar at the top of every page to flip between
           layouts on the same page.

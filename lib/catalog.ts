@@ -6,6 +6,7 @@
 import "server-only";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
+import refile from "@/data/refile.json";
 import { search } from "@/lib/search";
 import type { LiteCatalog } from "@/lib/types";
 
@@ -77,12 +78,67 @@ const CATEGORY_IMAGE_FROM: Record<string, string> = {
   "guest-bath": "guest-bath/hair-dryers",
   furnishings: "furnishings/lamps",
   foodservice: "foodservice/banquet",
+  "food-and-snacks": "food-and-snacks/candy",
   appliances: "appliances/kettles/electric-kettles",
   electronics: "electronics/clock-radios",
   laundry: "laundry/irons",
   lobby: "lobby/luggage-carts",
   "outdoor-living": "outdoor-living/coolers-ice-chests",
 };
+
+type Refile = {
+  merge: { from: string[]; into: string[] }[];
+  products: { sku: string; to: string[] }[];
+};
+
+/**
+ * Apply data/refile.json: the website's own filing changes on top of the
+ * Blue Link categories (e.g. every edible item under Food & Snacks). Works on
+ * a copy; a rule whose category no longer exists fails the build, so a
+ * renamed category in Blue Link can't silently undo a move.
+ */
+function applyRefile(roots: RawCategory[], products: RawProduct[]): RawCategory[] {
+  const tree: RawCategory[] = structuredClone(roots);
+  const find = (path: string[]) => {
+    let level = tree;
+    let node: RawCategory | undefined;
+    for (const name of path) {
+      node = level.find((c) => c.name === name);
+      if (!node) throw new Error(`data/refile.json: no category "${path.join(" > ")}"`);
+      level = node.children;
+    }
+    return node!;
+  };
+  const rules = refile as Refile;
+
+  for (const { from, into } of rules.merge) {
+    const source = find(from);
+    const target = find(into);
+    const parent = from.length > 1 ? find(from.slice(0, -1)).children : tree;
+    parent.splice(parent.indexOf(source), 1);
+    for (const child of source.children) {
+      const same = target.children.find((c) => c.name === child.name);
+      if (same) same.productIds = [...(same.productIds ?? []), ...(child.productIds ?? [])];
+      else target.children.push(child);
+    }
+    target.productIds = [...(target.productIds ?? []), ...(source.productIds ?? [])];
+  }
+
+  const removeEverywhere = (nodes: RawCategory[], id: string) => {
+    for (const n of nodes) {
+      if (n.productIds) n.productIds = n.productIds.filter((x) => x !== id);
+      removeEverywhere(n.children, id);
+    }
+  };
+  for (const { sku, to } of rules.products) {
+    const p = products.find((x) => x.sku === sku);
+    if (!p) throw new Error(`data/refile.json: no product with item # ${sku}`);
+    removeEverywhere(tree, p.id);
+    const target = find(to);
+    target.productIds = [...(target.productIds ?? []), p.id];
+  }
+  return tree;
+}
 
 function build() {
   const rawProducts = (raw as { products: RawProduct[] }).products;
@@ -123,7 +179,7 @@ function build() {
   }
 
   const topSlugs = new Set<string>();
-  let roots = (raw as { categories: RawCategory[] }).categories.map((c) =>
+  let roots = applyRefile((raw as { categories: RawCategory[] }).categories, rawProducts).map((c) =>
     makeCategory(c, null, topSlugs),
   );
 

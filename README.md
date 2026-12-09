@@ -34,7 +34,10 @@ writes the site to `out/`.
 | `data/catalog.json` | Snapshot of the current site: 344 categories, 5,932 products. Stand-in until the Blue Link sync exists. |
 | `data/photos.json`, `public/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
 | `lib/catalog.ts` | The only code that reads catalog data. Swap its internals for Supabase later; pages don't change. |
-| `lib/site.ts` | Phone, address, brands, layout names. **Add the sales email here** once the client gives it. |
+| `lib/site.ts` | Phone, address, brands, layout names. **Add the sales email here** once the client gives it: quote requests go to it. |
+| `data/refile.json` | Website-only filing changes on top of the Blue Link categories (e.g. every edible item under Food & Snacks). Blue Link is not changed. |
+| `components/cart.tsx` | The cart and "Request a quote". The cart is kept in the visitor's browser (products only); the request opens the visitor's email app with the list filled in. Nothing is sent to or stored by the website. |
+| `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
 | `components/variants/` | The three layouts. `<layout>.tsx` has the server-built pages; `<layout>-views.tsx` has the product and search views, which also run in the browser. |
 | `components/CatalogClient.tsx` | Product and search pages. A static host has no server, so these read `/data/catalog.json` (built from `lib/catalog.ts`) in the browser. |
@@ -44,8 +47,13 @@ writes the site to `out/`.
 
 - **Product data** is a snapshot. New or changed products only appear after a
   re-crawl or, later, the Blue Link sync.
-- **Sales email** is unknown, so there are no email links yet.
-- **Logo** is a text wordmark. Swap in a vector logo when the client sends one.
+- **Sales email** is unknown. Until it's set in `lib/site.ts`, "Request a quote"
+  opens the email app with the "To" line empty.
+- **Quote requests** rely on the visitor's email app. For launch, consider a
+  real form endpoint on the production host (e.g. a Vercel function sending
+  email) so requests arrive even from people without an email app.
+- **Logo** uses the two 300px logo files from the current site, unchanged
+  (`public/img/logo.png`, `logo-white.png`). Ask for a vector file to make it crisp.
 - **Old URLs** (`/product/327448/...`, `/products/...`) need 301 redirects to the
   new ones before the domain switches. `oldUrl` is kept on every product for
   this. GitHub Pages can't do redirects; the production host (e.g. Vercel) can.
