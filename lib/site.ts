@@ -16,7 +16,7 @@ export const site = {
     "https://www.google.com/maps/search/?api=1&query=22071+Fraserwood+Way+Richmond+BC+V6W+1J5",
   // TODO: get the sales inbox from the client. Leave empty to hide email links.
   email: "",
-  yearsInBusiness: "30+",
+  yearsInBusiness: "40+",
   serves: [
     "Hotels",
     "Motels",

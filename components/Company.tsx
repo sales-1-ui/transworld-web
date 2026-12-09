@@ -12,7 +12,7 @@ export function Company({ v }: { v: VariantId }) {
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5 leading-relaxed text-slate-600">
           <p>
-            Transworld Imports Inc. started over 30 years ago as a distributor of consumer products to the retail trade in
+            Transworld Imports Inc. started over 40 years ago as a distributor of consumer products to the retail trade in
             the Lower Mainland of British Columbia, serving everyone from national chains to corner stores.
           </p>
           <p>
