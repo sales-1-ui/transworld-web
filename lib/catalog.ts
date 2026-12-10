@@ -1,18 +1,20 @@
 // The catalog data layer. Everything the pages need goes through this file.
 //
-// Today it reads data/catalog.json, a snapshot taken from the current public
-// site. Later the same functions will read from Supabase, which a sync script
-// fills from Blue Link. Pages don't need to change when that happens.
+// It reads data/catalog.json, a snapshot of the current public site's
+// categories and products, used only to choose what the home page shows.
+// Categories are kept exactly as the current site (and Blue Link) files them,
+// and every category and product links to its page on the current site, so a
+// click always lands on the same thing the shopper saw here.
 import "server-only";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
-import refile from "@/data/refile.json";
-import type { LiteCatalog } from "@/lib/types";
+import { old } from "@/lib/site";
 
-// Photos are copied from the old site into public/products (scripts/download-photos.py).
-// A product whose photo the old server doesn't have shows a placeholder.
+// Photos are copied from the old site into public/home-assets/products
+// (scripts/download-photos.py). A product whose photo the old server doesn't
+// have shows a placeholder.
 const PHOTOS = photos as Record<string, string | null>;
-const photoFor = (path: string | null) => (path && PHOTOS[path] ? `/products/${PHOTOS[path]}` : null);
+const photoFor = (path: string | null) => (path && PHOTOS[path] ? `/home-assets/products/${PHOTOS[path]}` : null);
 
 type RawCategory = {
   name: string;
@@ -36,6 +38,7 @@ export type Category = {
   slug: string;
   /** Slugs from the top level down to this category. */
   path: string[];
+  /** The category's page on the current site. */
   href: string;
   children: Category[];
   /** Products filed directly in this category (only leaves have any). */
@@ -53,11 +56,10 @@ export type Product = {
   name: string;
   details: string;
   image: string | null;
-  slug: string;
+  /** The product's page on the current site, where its Request Quote button is. */
   href: string;
   /** Slugs of the category this product is filed under. */
   categoryPath: string[];
-  oldUrl: string;
 };
 
 export function slugify(s: string) {
@@ -85,64 +87,9 @@ const CATEGORY_IMAGE_FROM: Record<string, string> = {
   "outdoor-living": "outdoor-living/coolers-ice-chests",
 };
 
-type Refile = {
-  merge: { from: string[]; into: string[] }[];
-  products: { sku: string; to: string[] }[];
-};
-
-/**
- * Apply data/refile.json: the website's own filing changes on top of the
- * Blue Link categories (e.g. every edible item under Food & Snacks). Works on
- * a copy; a rule whose category no longer exists fails the build, so a
- * renamed category in Blue Link can't silently undo a move.
- */
-function applyRefile(roots: RawCategory[], products: RawProduct[]): RawCategory[] {
-  const tree: RawCategory[] = structuredClone(roots);
-  const find = (path: string[]) => {
-    let level = tree;
-    let node: RawCategory | undefined;
-    for (const name of path) {
-      node = level.find((c) => c.name === name);
-      if (!node) throw new Error(`data/refile.json: no category "${path.join(" > ")}"`);
-      level = node.children;
-    }
-    return node!;
-  };
-  const rules = refile as Refile;
-
-  for (const { from, into } of rules.merge) {
-    const source = find(from);
-    const target = find(into);
-    const parent = from.length > 1 ? find(from.slice(0, -1)).children : tree;
-    parent.splice(parent.indexOf(source), 1);
-    for (const child of source.children) {
-      const same = target.children.find((c) => c.name === child.name);
-      if (same) same.productIds = [...(same.productIds ?? []), ...(child.productIds ?? [])];
-      else target.children.push(child);
-    }
-    target.productIds = [...(target.productIds ?? []), ...(source.productIds ?? [])];
-  }
-
-  const removeEverywhere = (nodes: RawCategory[], id: string) => {
-    for (const n of nodes) {
-      if (n.productIds) n.productIds = n.productIds.filter((x) => x !== id);
-      removeEverywhere(n.children, id);
-    }
-  };
-  for (const { sku, to } of rules.products) {
-    const p = products.find((x) => x.sku === sku);
-    if (!p) throw new Error(`data/refile.json: no product with item # ${sku}`);
-    removeEverywhere(tree, p.id);
-    const target = find(to);
-    target.productIds = [...(target.productIds ?? []), p.id];
-  }
-  return tree;
-}
-
 function build() {
   const rawProducts = (raw as { products: RawProduct[] }).products;
   const products = new Map<string, Product>();
-  const productBySlug = new Map<string, Product>();
 
   // Categories first, so products know their path.
   const categoryByKey = new Map<string, Category>();
@@ -158,11 +105,13 @@ function build() {
     while (taken.has(slug)) slug = `${slugify(rc.name)}-${n++}`;
     taken.add(slug);
     const path = parent ? [...parent.path, slug] : [slug];
+    // Every category needs its page on the current site, or the link would go nowhere.
+    if (!rc.href) throw new Error(`data/catalog.json: category "${rc.name}" has no link on the current site`);
     const cat: Category = {
       name: rc.name,
       slug,
       path,
-      href: `/c/${path.join("/")}`,
+      href: old(rc.href),
       children: [],
       productIds: rc.productIds ?? [],
       count: 0,
@@ -178,14 +127,12 @@ function build() {
   }
 
   const topSlugs = new Set<string>();
-  let roots = applyRefile((raw as { categories: RawCategory[] }).categories, rawProducts).map((c) =>
-    makeCategory(c, null, topSlugs),
-  );
+  let roots = (raw as { categories: RawCategory[] }).categories.map((c) => makeCategory(c, null, topSlugs));
 
   for (const rp of rawProducts) {
     const categoryPath = leafOfProduct.get(rp.id);
     if (!categoryPath) continue;
-    const slug = `${slugify(rp.name)}-${slugify(rp.sku)}`;
+    if (!rp.oldUrl) throw new Error(`data/catalog.json: item # ${rp.sku} has no page on the current site`);
     const p: Product = {
       id: rp.id,
       sku: rp.sku,
@@ -193,14 +140,10 @@ function build() {
       details: rp.details,
       // The old site uses a "photo not available" image for ~250 products.
       image: rp.image && !/notavailable/i.test(rp.image) ? photoFor(rp.image) : null,
-      slug,
-      // One product page per layout reads ?p= (see components/CatalogClient.tsx).
-      href: `/product/?p=${slug}`,
+      href: old(rp.oldUrl),
       categoryPath,
-      oldUrl: rp.oldUrl,
     };
     products.set(p.id, p);
-    productBySlug.set(slug, p);
   }
 
   // Count products per category, pick an image, and drop empty categories
@@ -237,7 +180,7 @@ function build() {
   }
   roots.forEach(index);
 
-  return { roots, products, productBySlug, categoryByKey };
+  return { roots, products, categoryByKey };
 }
 
 const db = build();
@@ -246,22 +189,8 @@ export function getTopCategories(): Category[] {
   return db.roots;
 }
 
-export function getAllCategories(): Category[] {
-  return [...db.categoryByKey.values()];
-}
-
 export function getCategory(path: string[]): Category | null {
   return db.categoryByKey.get(path.join("/")) ?? null;
-}
-
-/** Top level first, down to (and including) the given category. */
-export function getCategoryTrail(path: string[]): Category[] {
-  const trail: Category[] = [];
-  for (let i = 1; i <= path.length; i++) {
-    const c = getCategory(path.slice(0, i));
-    if (c) trail.push(c);
-  }
-  return trail;
 }
 
 /** Every product in a category and its subcategories. */
@@ -297,16 +226,6 @@ export function getSampleProducts(cat: Category, limit: number): Product[] {
     if (!added) break;
   }
   return out;
-}
-
-export function getProduct(slug: string): Product | null {
-  return db.productBySlug.get(slug) ?? null;
-}
-
-export function getRelatedProducts(p: Product, limit = 8): Product[] {
-  const cat = getCategory(p.categoryPath);
-  if (!cat) return [];
-  return getProductsIn(cat).filter((x) => x.id !== p.id).slice(0, limit);
 }
 
 // The products featured on the current homepage, plus a few hospitality staples.
@@ -345,39 +264,7 @@ export function getProductCount(): number {
   return db.products.size;
 }
 
-export function getCategoryCount(): number {
-  return db.categoryByKey.size;
-}
-
-/** Simple keyword search over name, item number, details and category. */
-/** The catalog in compact form for the browser (served as /data/catalog.json). */
-export function getCatalogLite(): LiteCatalog {
-  const cats: LiteCatalog["cats"] = {};
-  for (const [key, c] of db.categoryByKey) cats[key] = [c.name, c.count];
-  const products: LiteCatalog["products"] = [];
-  const seen = new Set<string>();
-  const walk = (c: Category) => {
-    for (const id of c.productIds) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const p = db.products.get(id)!;
-      products.push([p.slug, p.sku, p.name, p.details, p.image, p.categoryPath.join("/")]);
-    }
-    c.children.forEach(walk);
-  };
-  db.roots.forEach(walk);
-  return { cats, products };
-}
-
-/** Plain data for client components (the mobile menu). */
-export type NavNode = { name: string; href: string; count: number; children: NavNode[] };
-
-export function getNavTree(depth = 2): NavNode[] {
-  const toNode = (c: Category, d: number): NavNode => ({
-    name: c.name,
-    href: c.href,
-    count: c.count,
-    children: d > 1 ? c.children.map((x) => toNode(x, d - 1)) : [],
-  });
-  return db.roots.map((c) => toNode(c, depth));
+/** The product count rounded down, e.g. "5,900+", so it stays true as the range changes a little. */
+export function getProductCountRounded(): string {
+  return `${(Math.floor(getProductCount() / 100) * 100).toLocaleString()}+`;
 }

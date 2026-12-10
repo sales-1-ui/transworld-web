@@ -1,0 +1,25 @@
+# Cloudflare Worker that puts the new home page on www.transworldimports.com.
+# See README.md ("Going live") for the steps. No secrets in here.
+name = "transworld-home-router"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# The Worker only runs for these addresses; everything else never touches it
+# and goes to the current site as today. Add the home page route ("/") last,
+# after the industry pages have been checked on the real domain.
+routes = [
+  { pattern = "www.transworldimports.com/industries/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/home-assets/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/_next/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/__next*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/index.txt", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/", zone_name = "transworldimports.com" },
+]
+
+[vars]
+# The Cloudflare Pages address of this site (no trailing slash).
+NEW_SITE = "https://transworld-home.pages.dev"
+# "preview": only browsers that opened /?newhome=1 see the new home page.
+# "on": everyone. "off": instant rollback to the current home page.
+NEW_HOME = "preview"

@@ -1,11 +1,24 @@
-# Transworld Imports: new website (prototype)
+# Transworld Imports: new home page
 
-Next.js 16 + Tailwind 4. One layout (the "App" design the client chose), using
-the same categories, products and photos as the current transworldimports.com.
+Next.js 16 + Tailwind 4. This site is **only the new home page and the "Shop by
+industry" pages**. Every other click opens the current transworldimports.com
+page that does the job: categories, products, search, the Quote Basket, Easy
+Quote, login, favourites, newsletter, live chat. Quotes, orders, accounts and
+stock therefore stay in Transworld's existing systems (the current PHP site and
+Blue Link behind it).
 
-It builds to plain files (HTML, CSS, JS, JSON and photos), so it runs on any
-static host. GitHub Pages publishes it automatically on every push to `main`
-(see `.github/workflows/deploy.yml`).
+This site has:
+
+- no forms except the product search, which sends the words to the current
+  site's own search (`/products.php?keywords=…`, a plain GET);
+- no cart, no quote form, no login and no prices;
+- nothing saved in the visitor's browser, and no customer details anywhere.
+
+`npm run check` enforces all of that on every build (see "Checks" below).
+
+It builds to plain files (HTML, CSS, JS and photos), so it runs on any static
+host. GitHub Pages publishes a preview on every push to `main`
+(`.github/workflows/deploy.yml`).
 
 ## Run it on your computer
 
@@ -16,52 +29,91 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Publish on GitHub Pages
+## Settings
 
-1. Push this repo to GitHub (public repo for the free plan).
-2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Every push to `main` builds and publishes to `https://<owner>.github.io/<repo>/`.
+| Setting | What it does |
+|---|---|
+| `NEXT_PUBLIC_OLD_SITE` | The current site's address. Default `https://www.transworldimports.com`. Every link to it is built from this. |
+| `NEXT_PUBLIC_INDEX=1` | Lets search engines list the pages. Leave it off for previews; turn it on for the real domain, where this page replaces the current home page. |
+| `NEXT_PUBLIC_BASE_PATH` | A sub-folder, for GitHub Pages (`/transworld-web`). Leave it unset on the real domain. |
 
-To build the same thing locally: `NEXT_PUBLIC_BASE_PATH=/transworld-web npm run build`
-writes the site to `out/`.
+## Going live (Cloudflare)
+
+transworldimports.com is already on Cloudflare. A small Cloudflare Worker
+(`cloudflare/`) puts the new home page at `/` and sends every other address,
+and every form, to the current site unchanged. It never sees logins, the Quote
+Basket or any other current-site traffic. It only runs for the addresses listed
+in `cloudflare/wrangler.toml`, and all of them return 404 on the current site today.
+
+1. **Cloudflare Pages**: create a Pages project from this repo. Build command
+   `npm run build && npm run check`, output folder `out`, environment variable
+   `NEXT_PUBLIC_INDEX=1`. Note its address (e.g. `transworld-home.pages.dev`)
+   and put it in `NEW_SITE` in `cloudflare/wrangler.toml`.
+2. **Worker, industry pages first**: deploy the Worker with every route except
+   the home page (`www.transworldimports.com/`). Run `npx wrangler deploy` in
+   `cloudflare/`; this needs someone with access to the Cloudflare account. Check
+   `https://www.transworldimports.com/industries/hotels-and-resorts/` on the
+   real domain. It should have the same header, footer and links as the new
+   home page, and the current home page should be unchanged.
+3. **Preview the home page on the real domain**: add the `/` route with
+   `NEW_HOME = "preview"`. Open `https://www.transworldimports.com/?newhome=1`
+   to see the new home page in your browser only (`/?newhome=0` turns it off).
+   Everyone else still gets the current home page. Click through everything.
+4. **Switch**: set `NEW_HOME = "on"` and deploy.
+5. **Rollback** at any time: set `NEW_HOME = "off"` and deploy (takes seconds),
+   or remove the Worker's routes.
+
+The Worker also:
+
+- sends `/?…` with any parameter other than ad tracking (`utm_…`, `gclid`, …)
+  to the current home page, so anything the current site does through its home
+  address (like `?currency_sel=usd`) keeps working;
+- falls back to the current home page if Cloudflare Pages is ever down;
+- passes no cookies to Cloudflare Pages.
+
+The new home page can't show whether a visitor is logged in or how much is in
+their Quote Basket; those live in the current site's session. The current
+site's developer could add a tiny read-only status address (logged in or not,
+basket count) to allow that later.
+
+## Checks
+
+`npm run check` runs after a build. GitHub Actions runs it before every deploy.
+
+- `cloudflare/routes.test.mjs` tests which addresses the new site answers. It
+  confirms that login, the Quote Basket, Easy Quote, search, product pages, the
+  current site's own files and every form (POST etc.) reach the current site.
+  It also tests the Worker's fallback, redirects and preview switch.
+- `scripts/check-routes.mjs` checks:
+  - every file the pages load is one the Worker serves;
+  - the only forms are the GET search, with no password boxes or other fields;
+  - nothing is saved in the browser;
+  - **parity**: every page the current home page links to is still linked
+    (login, Quote Basket, Easy Quote, favourites, categories, all items,
+    specials, news, newsletter, FAQs, contact, about, history, terms, currency,
+    support, live chat and social).
 
 ## Where things are
 
 | Path | What it is |
 |---|---|
-| `data/catalog.json` | Snapshot of the current site: 344 categories, 5,932 products. Stand-in until the Blue Link sync exists. |
-| `data/photos.json`, `public/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
-| `lib/catalog.ts` | The only code that reads catalog data. Swap its internals for Supabase later; pages don't change. |
-| `lib/site.ts` | Phone, email, address, brands, partners. The email is `web@transworldimports.com` (the general inbox on the current site); quote requests go to it. Change it here if a sales@ or orders@ inbox is set up. |
-| `data/refile.json` | Website-only filing changes on top of the Blue Link categories (e.g. every edible item under Food & Snacks). Blue Link is not changed. |
-| `components/cart.tsx` | The cart and "Request a quote". The cart is kept in the visitor's browser (products only); the request opens the visitor's email app with the list filled in. Nothing is sent to or stored by the website. |
+| `data/catalog.json` | Snapshot of the current site's categories and products, used to choose what the home page shows. Categories are exactly as the current site (Blue Link) files them, and each keeps its current-site address (`href`, `oldUrl`). |
+| `data/photos.json`, `public/home-assets/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
+| `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
+| `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
+| `lib/site.ts` | Phone, email, address, partners, and `oldPages`: every current-site page this site links to. |
+| `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
+| `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
-| `site.partners` in `lib/site.ts`, `public/img/partners/` | The "Our partners" logo strip under the home-page slider. The logos were cut from a mockup screenshot, so ask the client for the official logo files, and confirm each hotel group is a current customer that is OK with being shown, before launch. An empty list hides the strip. |
-| `public/img/feature-*.webp` | The photos on the two big "Popular categories" tiles on the home page, made from the catalog's own sharpest product shots. Swap in real photography by replacing the files, or change which file each tile uses in `FEATURED` in `components/variants/app.tsx`. |
-| `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
-| `lib/solutions.ts` | The "Shop by industry" pages (from the client's improvement plan): names, wording and which categories each shows. Add an industry by copying an entry. |
-| `components/ProjectQuote.tsx` | The project quote form on the industry pages: rooms, budget, opening date. Opens the visitor's email app like the cart's form. |
-| `lib/search.ts`, `components/SearchInput.tsx` | Search that forgives typos ("pilow", "hiar dryer"), split or joined words ("bath robe"), plurals and item numbers with or without dashes, plus suggestions as you type. Runs in the browser (MiniSearch, MIT licence). |
-| `components/variants/` | The pages. `app.tsx`: the header, footer, phone tab bar (`Shell`), home and category pages, built ahead of time; `app-views.tsx`: product and search views, which also run in the browser; `app-solutions.tsx`: the industry pages. |
-| `components/CatalogClient.tsx` | Product and search pages. A static host has no server, so these read `/data/catalog.json` (built from `lib/catalog.ts`) in the browser. |
-| `app/...` | Routes: home, `c/[...slug]` (every category is built ahead of time), `product/?p=<slug>`, `search/?q=`, `cart`, `company`, `industries/<slug>`. `not-found.tsx` also forwards old prototype links (`/app/...`, `/classic/...`, `/showcase/...`) to the same page without that part. |
+| `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. The logos were cut from a mockup screenshot. Before launch, get the official files and confirm each hotel group is a current customer happy to be shown. An empty list hides the strip. |
+| `components/ui.tsx` | The shared design: colours, type, product cards, search. |
+| `cloudflare/` | The Worker, its routes and settings, and its tests. |
+| `app/not-found.tsx` | Sends links shared during the prototype (`/app/…`, `/c/…`, `/search/?q=…`, `/cart/`, `/company/`) to the matching page. |
 
 ## Known gaps before launch
 
-- **Product data** is a snapshot. New or changed products only appear after a
-  re-crawl or, later, the Blue Link sync.
-- **Item numbers** are internal, so shoppers don't see them. They stay in the
-  quote request (so sales knows the exact item), in product web addresses and in
-  `/data/catalog.json` (search by item # still works).
-- **Product pages** are built in the browser at `product/?p=<slug>`, so search
-  engines index them poorly. For launch, build a static page per
-  product with its own title, description and structured data.
-- **Quote requests** rely on the visitor's email app. For launch, consider a
-  real form endpoint on the production host (e.g. a Vercel function sending
-  email) so requests arrive even from people without an email app.
-- **Logo** uses the two 300px logo files from the current site, unchanged
-  (`public/img/logo.png`, `logo-white.png`). Ask for a vector file to make it crisp.
-- **Old URLs** (`/product/327448/...`, `/products/...`) need 301 redirects to the
-  new ones before the domain switches. `oldUrl` is kept on every product for
-  this. GitHub Pages can't do redirects; the production host (e.g. Vercel) can.
-- The site is marked `noindex` while it's a prototype (`app/layout.tsx`).
+- **Product rows** come from a snapshot. If a product is removed from the
+  current site, its card goes dead until the snapshot is refreshed. A weekly
+  refresh and link check is the next step.
+- **Partner logos**: official files and permission (see above).
+- **Logo** uses the two 300 px files from the current site. Ask for a vector file.

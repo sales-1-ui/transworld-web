@@ -2,52 +2,51 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { site } from "@/lib/site";
-import { CartButton } from "@/components/cart";
-import { GridIcon, HomeIcon, PhoneIcon, SearchIcon } from "@/components/shared";
+import { old, oldPages, site } from "@/lib/site";
+import { BasketIcon, GridIcon, HomeIcon, PhoneIcon, SearchIcon } from "@/components/shared";
 
-
-/** Which tab the current page belongs to, from its path (/app/<section>/...). */
-function tabFor(pathname: string) {
-  const section = pathname.split("/").filter(Boolean)[0] ?? "";
-  if (section === "") return "Home";
-  // A product page is reached by browsing, so it lights up Categories.
-  if (section === "c" || section === "product") return "Categories";
-  if (section === "search") return "Search";
-  if (section === "cart") return "Cart";
-  return null; // About and the industry pages: not in the bar.
+/** Scrolls to the search box under the header and puts the cursor in it. */
+function focusSearch() {
+  const box = document.getElementById("q-mobile") as HTMLInputElement | null;
+  if (!box) return;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  box.focus({ preventScroll: true });
 }
 
-/** The App layout's bottom tab bar on phones, with the current page's tab lit up. */
+/**
+ * The bottom tab bar on phones. Home is this site; Categories and the Quote
+ * Basket open the current site's own pages. Home lights up on the home page.
+ */
 export function AppTabBar() {
-  const active = tabFor(usePathname());
-  const tab = (on: boolean) =>
-    `flex flex-col items-center gap-1 py-2 transition-colors ${on ? "text-navy-900" : "hover:text-navy-900"}`;
-  // The pill behind the icon is what marks the current tab.
-  const pill = (on: boolean) => `grid h-7 w-14 place-items-center rounded-full transition-colors ${on ? "bg-navy-100" : ""}`;
+  const onHome = usePathname() === "/";
+  const tab = "flex w-full flex-col items-center gap-1 py-2 transition-colors hover:text-navy-900";
+  const icon = "grid h-7 w-14 place-items-center rounded-full transition-colors";
   return (
     <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-5 text-[11px] font-semibold text-slate-600">
-        {[
-          { name: "Home", href: "/", icon: <HomeIcon /> },
-          { name: "Categories", href: "/c", icon: <GridIcon /> },
-          { name: "Search", href: "/search", icon: <SearchIcon /> },
-        ].map((t) => (
-          <li key={t.name}>
-            <Link href={t.href} aria-current={active === t.name ? "page" : undefined} className={tab(active === t.name)}>
-              <span className={pill(active === t.name)}>{t.icon}</span>
-              <span className={active === t.name ? "font-bold" : ""}>{t.name}</span>
-            </Link>
-          </li>
-        ))}
         <li>
-          <CartButton
-           
-            current={active === "Cart"}
-            className={`w-full flex-col !gap-1 py-2 transition-colors ${active === "Cart" ? "text-navy-900" : "hover:text-navy-900"}`}
-            iconClass={pill(active === "Cart")}
-            labelClass={active === "Cart" ? "font-bold" : ""}
-          />
+          <Link href="/" aria-current={onHome ? "page" : undefined} className={`${tab} ${onHome ? "text-navy-900" : ""}`}>
+            <span className={`${icon} ${onHome ? "bg-navy-100" : ""}`}><HomeIcon /></span>
+            <span className={onHome ? "font-bold" : ""}>Home</span>
+          </Link>
+        </li>
+        <li>
+          <a href={old(oldPages.categories)} className={tab}>
+            <span className={icon}><GridIcon /></span>
+            Categories
+          </a>
+        </li>
+        <li>
+          <button type="button" onClick={focusSearch} className={tab}>
+            <span className={icon}><SearchIcon /></span>
+            Search
+          </button>
+        </li>
+        <li>
+          <a href={old(oldPages.quoteBasket)} className={tab}>
+            <span className={icon}><BasketIcon /></span>
+            Quote
+          </a>
         </li>
         <li>
           <a href={site.phoneHref} className="flex flex-col items-center gap-1 py-2 text-brand-red">

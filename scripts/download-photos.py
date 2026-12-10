@@ -1,5 +1,5 @@
 """
-Copies every product photo from the current website into public/products as a
+Copies every product photo from the current website into public/home-assets/products as a
 web-sized WebP, so the new site doesn't depend on the old server.
 
     python3 -I scripts/download-photos.py
@@ -21,7 +21,7 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE = "https://transworldimports.com"
-OUT = os.path.join(ROOT, "public", "products")
+OUT = os.path.join(ROOT, "public", "home-assets", "products")
 MAP = os.path.join(ROOT, "data", "photos.json")
 MAX = 800  # px, longest side
 WORKERS = 4  # be gentle with their server

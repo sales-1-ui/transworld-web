@@ -1,41 +1,38 @@
-// Layout C, "App": a clean trade-supplier layout (header modelled on Uline's)
-// that works like an app on phones.
-// Desktop: a top bar with phone, email, About Us and Contact Us; a header with a
-// big search and the sales number; an All Categories menu; a category sidebar
-// whose groups open with a click. Phones: compact header, bottom tab bar with
-// Cart and Call, swipeable product rows and sticky filter chips.
+// The site's one layout: a clean trade-supplier look (header modelled on
+// Uline's) that works like an app on phones.
+//
+// This site is only the home page and the industry pages. Every link that
+// does something (categories, products, search, the Quote Basket, Easy Quote,
+// login, favourites, newsletter, live chat) opens the current site's own page,
+// so quotes, orders, accounts and stock all stay in Transworld's existing
+// systems. Nothing here takes orders, quotes, logins or customer details.
 import Link from "next/link";
 import {
   getCategory,
-  getCategoryTrail,
   getFeaturedProducts,
-  getProductCount,
-  getProductsIn,
+  getProductCountRounded,
   getSampleProducts,
   getTopCategories,
   type Category,
 } from "@/lib/catalog";
-import { asset, site } from "@/lib/site";
+import { asset, old, oldPages, site, social } from "@/lib/site";
 import {
   ArrowIcon,
+  BasketIcon,
   CategoryImage,
+  ChatIcon,
   ChevronIcon,
-  Crumbs,
-  GridIcon,
-  HomeIcon,
   MailIcon,
   PhoneIcon,
-  SearchIcon,
+  UserIcon,
   addressLines,
 } from "@/components/shared";
-import { SearchBar, SectionHeader, Wordmark, text } from "@/components/ui";
-import { CartButton } from "@/components/cart";
+import { SearchBar, SectionHeader, Wordmark } from "@/components/ui";
 import { AppTabBar } from "@/components/AppTabBar";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
-import { plural } from "@/lib/format";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
-import { Grid, Row, Chips, wrap } from "./app-views";
+import { Row, wrap } from "./app-views";
 
 // Hospitality first, after the improvement plan's suggested navigation (linens,
 // amenities, housekeeping, dinnerware, appliances), then by size. Reorder freely
@@ -61,8 +58,8 @@ const PRIORITY = [
  * Swap in real photography here when the client has it.
  */
 const FEATURED: Record<string, { src: string; alt: string }> = {
-  "bath-and-bed-linens": { src: "/img/feature-linens.webp", alt: "A stack of sand-coloured bath and hand towels" },
-  amenities: { src: "/img/feature-amenities.webp", alt: "EcoLogical shampoo, conditioner, lotion and body wash bottles" },
+  "bath-and-bed-linens": { src: "/home-assets/img/feature-linens.webp", alt: "A stack of sand-coloured bath and hand towels" },
+  amenities: { src: "/home-assets/img/feature-amenities.webp", alt: "EcoLogical shampoo, conditioner, lotion and body wash bottles" },
 };
 
 const rank = (c: Category) => (PRIORITY.includes(c.slug) ? PRIORITY.indexOf(c.slug) : PRIORITY.length);
@@ -105,8 +102,8 @@ function AllCategoriesMenu() {
   const top = getTopCategories();
   return (
     <div className="group relative">
-      <Link
-        href={"/c"}
+      <a
+        href={old(oldPages.categories)}
         className="my-1.5 flex items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
@@ -114,21 +111,21 @@ function AllCategoriesMenu() {
         </svg>
         All Categories
         <ChevronIcon className="size-3.5 rotate-90" />
-      </Link>
+      </a>
       <div className="invisible absolute left-0 top-full z-50 w-[min(92vw,1120px)] rounded-b-xl border border-slate-200 bg-white p-6 opacity-0 shadow-2xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         <div className="grid grid-cols-3 gap-x-8 gap-y-5 xl:grid-cols-4">
           {top.map((c) => (
             <div key={c.href}>
-              <Link href={c.href} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</Link>
+              <a href={c.href} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</a>
               <ul className="mt-1 space-y-0.5">
                 {c.children.slice(0, 5).map((s) => (
                   <li key={s.href}>
-                    <Link href={s.href} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</Link>
+                    <a href={s.href} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</a>
                   </li>
                 ))}
                 {c.children.length > 5 && (
                   <li>
-                    <Link href={c.href} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</Link>
+                    <a href={c.href} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</a>
                   </li>
                 )}
               </ul>
@@ -136,20 +133,47 @@ function AllCategoriesMenu() {
           ))}
         </div>
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <Link href={"/c"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
+          <a href={old(oldPages.categories)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
             Browse all categories <ArrowIcon />
-          </Link>
+          </a>
         </div>
       </div>
     </div>
   );
 }
 
+/** Footer link lists: the current site's pages, as its own header and footer link them. */
+const FOOTER = [
+  {
+    title: "Shop",
+    links: [
+      { name: "All Categories", href: old(oldPages.categories) },
+      { name: "Show All Items", href: old(oldPages.allItems) },
+      { name: "Specials", href: old(oldPages.specials) },
+      { name: "Favourites", href: old(oldPages.favourites) },
+      { name: "Easy Quote", href: old(oldPages.easyQuote) },
+      { name: "Quote Basket", href: old(oldPages.quoteBasket) },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { name: "About Us", href: old(oldPages.about) },
+      { name: "History", href: old(oldPages.history) },
+      { name: "News", href: old(oldPages.news) },
+      { name: "FAQs", href: old(oldPages.faq) },
+      { name: "Contact Us", href: old(oldPages.contact) },
+      { name: "Support", href: oldPages.support },
+      { name: "Terms & Conditions", href: old(oldPages.terms) },
+    ],
+  },
+];
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const nav = ranked(getTopCategories()).slice(0, 6);
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      {/* Top bar: how to reach a person, always visible. */}
+      {/* Top bar: how to reach a person, and the account links, always visible. */}
       <div className="bg-navy-950 text-xs text-slate-300">
         <div className={`${wrap} flex items-center justify-between gap-4 py-1.5`}>
           <div className="flex items-center gap-5">
@@ -157,14 +181,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <PhoneIcon className="size-3.5" /> {site.phone}
             </a>
             {site.email && (
-              <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 hover:text-white sm:flex">
+              <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 hover:text-white lg:flex">
                 <MailIcon className="size-3.5" /> {site.email}
               </a>
             )}
+            <a href={oldPages.chat} target="_blank" rel="noopener" className="hidden items-center gap-1.5 hover:text-white sm:flex">
+              <ChatIcon className="size-3.5" /> Live chat
+            </a>
           </div>
-          <nav aria-label="Company" className="flex items-center gap-4 sm:gap-5">
-            <Link href={"/company/"} className="hover:text-white">About Us</Link>
-            <Link href={`${"/company/"}#contact`} className="hover:text-white">Contact Us</Link>
+          <nav aria-label="Account and company" className="flex items-center gap-4 sm:gap-5">
+            <a href={old(oldPages.easyQuote)} className="hidden hover:text-white lg:inline">Easy Quote</a>
+            <a href={old(oldPages.favourites)} className="hidden hover:text-white lg:inline">Favourites</a>
+            <a href={old(oldPages.about)} className="hidden hover:text-white sm:inline">About Us</a>
+            <a href={old(oldPages.contact)} className="hover:text-white">Contact Us</a>
+            <a href={old(oldPages.login)} className="flex items-center gap-1.5 font-semibold text-white hover:underline">
+              <UserIcon className="size-3.5" /> Login
+            </a>
           </nav>
         </div>
       </div>
@@ -181,13 +213,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span className="block text-lg font-extrabold text-navy-900">{site.phone}</span>
               </span>
             </a>
-            <CartButton className="gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100" labelClass="max-lg:sr-only" />
-            <Link href={"/search"} className="rounded-lg p-2 text-navy-900 md:hidden" aria-label="Search">
-              <SearchIcon />
-            </Link>
+            <a href={old(oldPages.quoteBasket)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100">
+              <BasketIcon className="size-6" />
+              <span className="max-lg:sr-only">Quote Basket</span>
+            </a>
           </div>
         </div>
       </header>
+
+      {/* Phones: search sits under the header on every page. */}
+      <div className="border-b border-slate-200 bg-white px-4 py-2 md:hidden">
+        <SearchBar id="q-mobile" placeholder="Search products" />
+      </div>
 
       <nav aria-label="Categories" className="hidden border-b border-slate-200 bg-white md:block">
         <div className={`${wrap} flex items-center gap-2`}>
@@ -195,25 +232,63 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <IndustriesMenu />
           <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)]">
             {nav.map((c) => (
-              <Link key={c.href} href={c.href} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
+              <a key={c.href} href={c.href} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
                 {c.name}
-              </Link>
+              </a>
             ))}
           </div>
+          <a href={old(oldPages.specials)} className="shrink-0 px-3 py-3 text-sm font-bold text-brand-red hover:underline">Specials</a>
         </div>
       </nav>
 
       <main className="flex-1 pb-24 md:pb-0">{children}</main>
 
-      <footer className="bg-navy-950 pb-24 text-slate-400 md:pb-0">
-        <div className={`${wrap} flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between`}>
-          <Wordmark light />
-          <p className="text-sm">{addressLines().join(", ")}</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link href={"/c"} className="hover:text-white">All Categories</Link>
-            <Link href={"/company/"} className="hover:text-white">About Us</Link>
-            <Link href={`${"/company/"}#contact`} className="hover:text-white">Contact Us</Link>
-            <a href={site.phoneHref} className="font-semibold text-white">{site.phone}</a>
+      <footer className="bg-navy-950 pb-24 text-sm text-slate-400 md:pb-0">
+        <div className={`${wrap} grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]`}>
+          <div>
+            <Wordmark light />
+            <address className="mt-4 not-italic leading-relaxed">{addressLines().join(", ")}</address>
+            <p className="mt-3 flex flex-col gap-1">
+              <a href={site.phoneHref} className="font-semibold text-white hover:underline">{site.phone}</a>
+              {site.email && <a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a>}
+            </p>
+          </div>
+          {FOOTER.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white">{col.title}</h2>
+              <ul className="mt-3 space-y-2">
+                {col.links.map((l) => (
+                  <li key={l.name}><a href={l.href} className="hover:text-white">{l.name}</a></li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white">Stay in touch</h2>
+            <ul className="mt-3 space-y-2">
+              <li><a href={old(oldPages.newsletter)} className="hover:text-white">Sign up for our newsletter</a></li>
+              <li>
+                <a href={oldPages.chat} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-white">
+                  <ChatIcon className="size-3.5" /> Live chat
+                </a>
+              </li>
+              {social.map((l) => (
+                <li key={l.name}><a href={l.href} target="_blank" rel="noopener" className="hover:text-white">{l.name}</a></li>
+              ))}
+            </ul>
+            <p className="mt-4">
+              Prices in{" "}
+              <a href={old(oldPages.currency("cad"))} className="font-semibold text-white hover:underline">CAD</a>
+              {" · "}
+              <a href={old(oldPages.currency("usd"))} className="font-semibold text-white hover:underline">USD</a>
+            </p>
+            <p className="mt-1 text-xs">We accept Visa and Mastercard.</p>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className={`${wrap} flex flex-wrap items-center justify-between gap-2 py-4 text-xs`}>
+            <p>© {new Date().getFullYear()} Transworld Imports Inc. All rights reserved.</p>
+            <a href={old(oldPages.terms)} className="hover:text-white">Terms &amp; Conditions</a>
           </div>
         </div>
       </footer>
@@ -225,9 +300,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
 /**
  * Every category down the left (wide screens). A group opens with a click to
- * show its subcategories; on a category page its own group is open.
+ * show its subcategories; each one opens its page on the current site.
+ * `current` marks the industry page being shown.
  */
-export function Sidebar({ active = [], current }: { active?: string[]; current?: string }) {
+export function Sidebar({ current }: { current?: string }) {
   const top = getTopCategories();
   const row = "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm";
   return (
@@ -236,50 +312,37 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
         <h2 className="px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by category</h2>
         <ul className="mt-2">
           {top.map((c) => {
-            const open = active[0] === c.slug;
             if (!c.children.length)
               return (
                 <li key={c.href}>
-                  <Link href={c.href} aria-current={open ? "page" : undefined} className={`${row} hover:bg-slate-100 ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
-                    {c.name} <span className="text-xs text-slate-400">{c.count}</span>
-                  </Link>
+                  <a href={c.href} className={`${row} text-slate-700 hover:bg-slate-100`}>{c.name}</a>
                 </li>
               );
             return (
               <li key={c.href}>
-                <details open={open} className="group">
-                  <summary className={`${row} cursor-pointer list-none hover:bg-slate-100 [&::-webkit-details-marker]:hidden ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
+                <details className="group">
+                  <summary className={`${row} cursor-pointer list-none text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden`}>
                     <span>{c.name}</span>
-                    <span className="flex items-center gap-1.5 text-xs font-normal text-slate-400">
-                      {c.count}
-                      <ChevronIcon className="size-3.5 transition group-open:rotate-90" />
-                    </span>
+                    <ChevronIcon className="size-3.5 text-slate-400 transition group-open:rotate-90" />
                   </summary>
                   <ul className="mb-1 ml-3 border-l border-slate-200 py-0.5 pl-2">
                     <li>
-                      <Link href={c.href} aria-current={open && active.length === 1 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${open && active.length === 1 ? "font-semibold text-brand-red" : "text-slate-600"}`}>
-                        All {c.name}
-                      </Link>
+                      <a href={c.href} className="block rounded px-2 py-1 text-[13px] text-slate-600 hover:text-brand-red">All {c.name}</a>
                     </li>
-                    {c.children.map((s) => {
-                      const on = open && active[1] === s.slug;
-                      return (
-                        <li key={s.href}>
-                          <Link href={s.href} aria-current={on && active.length === 2 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${on ? "font-semibold text-brand-red" : "text-slate-600"}`}>
-                            {s.name}
-                          </Link>
-                        </li>
-                      );
-                    })}
+                    {c.children.map((s) => (
+                      <li key={s.href}>
+                        <a href={s.href} className="block rounded px-2 py-1 text-[13px] text-slate-600 hover:text-brand-red">{s.name}</a>
+                      </li>
+                    ))}
                   </ul>
                 </details>
               </li>
             );
           })}
         </ul>
-        <Link href={"/c"} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
+        <a href={old(oldPages.categories)} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
           All Categories <ArrowIcon />
-        </Link>
+        </a>
         <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
         <ul className="mt-2">
           {INDUSTRY_PAGES.map((i) => ({ name: i.name, href: industryHref(i.slug) })).map((l) => (
@@ -343,16 +406,26 @@ function PartnersStrip() {
 function ValueStrip() {
   const items = [
     { title: `${site.yearsInBusiness} years in hospitality`, sub: "Supplying properties across Western Canada" },
-    { title: `${getProductCount().toLocaleString()} products`, sub: "From our own Richmond, BC warehouse" },
-    { title: "Trade pricing", sub: "Volume quotes on every order" },
+    { title: `${getProductCountRounded()} products`, sub: "From our own Richmond, BC warehouse" },
+    // Prices show on the current site once a customer logs in.
+    { title: "Trade pricing", sub: "Log in to see your prices", href: old(oldPages.login) },
     { title: "Shop by industry", sub: "Hotels, rentals, camps, senior living and more" },
   ];
   return (
     <ul className="mt-4 grid grid-cols-2 gap-y-3 border-y border-slate-200 py-3 lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
       {items.map((i) => (
         <li key={i.title} className="px-1 lg:px-4 lg:first:pl-0">
-          <p className="text-sm font-bold text-navy-900">{i.title}</p>
-          <p className="text-xs text-slate-500">{i.sub}</p>
+          {i.href ? (
+            <a href={i.href} className="group block">
+              <span className="block text-sm font-bold text-navy-900 group-hover:text-brand-red">{i.title}</span>
+              <span className="block text-xs text-brand-red group-hover:underline">{i.sub}</span>
+            </a>
+          ) : (
+            <>
+              <p className="text-sm font-bold text-navy-900">{i.title}</p>
+              <p className="text-xs text-slate-500">{i.sub}</p>
+            </>
+          )}
         </li>
       ))}
     </ul>
@@ -368,13 +441,12 @@ export function Home() {
       <div className="min-w-0 flex-1">
         {/* The page's main heading, for search engines and screen readers; the slider titles are h2s. */}
         <h1 className="sr-only">Transworld Imports / Hospitality: wholesale hotel and hospitality supplies</h1>
-        <div className="mb-3 md:hidden"><SearchBar id="q-hero" /></div>
         <HeroSlider slides={heroSlides()} />
         <PartnersStrip />
         <ValueStrip />
 
         <section className="pt-6">
-          <SectionHeader title="Popular categories" href={"/c"} linkText="All Categories" />
+          <SectionHeader title="Popular categories" href={old(oldPages.categories)} linkText="All Categories" />
           {/*
             Two big tiles, then smaller ones, with every row full:
             phone: 2 big side by side, then 9 small 3 across (the 12th is hidden);
@@ -386,7 +458,7 @@ export function Home() {
             {top.slice(0, 12).map((c, n) =>
               n < 2 ? (
                 <li key={c.href} className="col-span-3 md:col-span-2 md:row-span-2">
-                  <Link
+                  <a
                     href={c.href}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl bg-slate-100/70 transition hover:bg-slate-100"
                   >
@@ -402,25 +474,21 @@ export function Home() {
                       )}
                     </span>
                     <span className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1 px-3 pb-3 md:px-5 md:pb-5">
-                      <span>
-                        <span className="block font-bold leading-tight text-navy-900 group-hover:text-brand-red md:text-xl">{c.name}</span>
-                        <span className="block text-xs text-slate-500 md:text-sm">{plural(c.count, "product")}</span>
-                      </span>
+                      <span className="block font-bold leading-tight text-navy-900 group-hover:text-brand-red md:text-xl">{c.name}</span>
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red max-md:hidden">
                         Shop now <ArrowIcon />
                       </span>
                     </span>
-                  </Link>
+                  </a>
                 </li>
               ) : (
               <li key={c.href} className="col-span-2 md:col-span-1">
-                <Link href={c.href} className="group block text-center">
+                <a href={c.href} className="group block text-center">
                   <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                     <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                   </span>
                   <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
-                  <span className="block text-xs text-slate-500">{plural(c.count, "product")}</span>
-                </Link>
+                </a>
               </li>
               ),
             )}
@@ -448,7 +516,7 @@ export function Home() {
               </li>
             ))}
             <li>
-              <Link href={`${"/company/"}#contact`} className="group block">
+              <a href={old(oldPages.easyQuote)} className="group block">
                 {/* Two empty squares give the box the same height as the picture cards. */}
                 <span className="relative grid grid-cols-2 gap-1 rounded-xl bg-navy-900 p-2 transition group-hover:bg-navy-800">
                   <span className="aspect-square" />
@@ -459,8 +527,8 @@ export function Home() {
                 </span>
                 <span className="mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red">Don&apos;t see your industry?</span>
                 <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">Tell us what you&apos;re supplying and our sales team will put it on one quote.</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Contact us <ArrowIcon /></span>
-              </Link>
+                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Get a quote <ArrowIcon /></span>
+              </a>
             </li>
           </ul>
         </section>
@@ -473,71 +541,6 @@ export function Home() {
         </div>
 
       </div>
-    </div>
-  );
-}
-
-export function CategoryView({ cat }: { cat: Category }) {
-  const trail = getCategoryTrail(cat.path);
-  const isLeaf = cat.children.length === 0;
-  const chips = isLeaf ? cat.parent?.children ?? [] : cat.children;
-  const products = isLeaf ? getProductsIn(cat) : getSampleProducts(cat, 12);
-  return (
-    <div className={`${wrap} flex gap-8 lg:pt-6`}>
-      <Sidebar active={cat.path} />
-      <div className="min-w-0 flex-1">
-        <div className="pt-3 lg:pt-0">
-          <Crumbs trail={trail.slice(0, -1)} current={cat.name} className="text-xs text-slate-500" linkClass="hover:text-navy-900" />
-          <div className="mt-2 flex items-baseline gap-3">
-            <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">{cat.name}</h1>
-            <span className="text-sm text-slate-500">{plural(cat.count, "product")}</span>
-          </div>
-        </div>
-        {chips.length > 1 && (
-          <div className="sticky top-14 z-30 -mx-4 border-b border-slate-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 md:top-[72px] lg:mx-0 lg:px-0">
-            <Chips items={chips} activeHref={cat.href} />
-          </div>
-        )}
-        <div className="py-5">
-          {!isLeaf && <h2 className={`mb-4 ${text.h2}`}>Popular</h2>}
-          <Grid products={products} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The All Categories page: every category with its subcategories, A to Z. */
-export function CategoryIndex() {
-  const top = [...getTopCategories()].sort((a, b) => a.name.localeCompare(b.name));
-  return (
-    <div className={`${wrap} py-6`}>
-      <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">All Categories</h1>
-      <p className="mt-1 text-slate-500">{plural(getProductCount(), "product")} in {top.length} categories</p>
-      <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {top.map((c) => (
-          <li key={c.href} className="border-t border-slate-200 pt-4">
-            <Link href={c.href} className="group flex items-center gap-3">
-              <span className="size-14 shrink-0 rounded-lg bg-slate-50 p-1.5"><CategoryImage cat={c} className="size-full mix-blend-multiply" /></span>
-              <span className="min-w-0">
-                <span className="block font-bold text-navy-900 group-hover:text-brand-red">{c.name}</span>
-                <span className="block text-sm text-slate-500">{plural(c.count, "product")}</span>
-              </span>
-            </Link>
-            {c.children.length > 0 && (
-              <ul className="mt-3 space-y-1">
-                {c.children.map((s) => (
-                  <li key={s.href}>
-                    <Link href={s.href} className="text-sm text-slate-600 hover:text-brand-red">
-                      {s.name} <span className="text-xs text-slate-400">({s.count})</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

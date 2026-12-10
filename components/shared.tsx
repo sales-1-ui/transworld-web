@@ -1,5 +1,3 @@
-import Link from "next/link";
-import type { Category, Product } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { ProductImage } from "@/components/ProductImage";
 
@@ -13,52 +11,6 @@ export function CategoryImage({
   className?: string;
 }) {
   return <ProductImage product={{ image: cat.image ?? null, name: cat.name }} className={className} />;
-}
-
-export function Crumbs({
-  trail,
-  className = "",
-  linkClass = "hover:underline",
-  current,
-}: {
-  trail: Pick<Category, "name" | "href">[];
-  className?: string;
-  linkClass?: string;
-  current?: string;
-}) {
-  const items = [
-    { name: "Home", href: "/" },
-    { name: "Products", href: "/c" },
-    ...trail.map((c) => ({ name: c.name, href: c.href })),
-  ];
-  return (
-    <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-        {items.map((it, i) => {
-          const last = i === items.length - 1 && !current;
-          return (
-            <li key={it.href} className="flex items-center gap-1.5">
-              {last ? (
-                <span aria-current="page" className="font-medium">
-                  {it.name}
-                </span>
-              ) : (
-                <Link href={it.href} className={linkClass}>
-                  {it.name}
-                </Link>
-              )}
-              {!last && <span aria-hidden className="opacity-40">/</span>}
-            </li>
-          );
-        })}
-        {current && (
-          <li aria-current="page" className="font-medium line-clamp-1">
-            {current}
-          </li>
-        )}
-      </ol>
-    </nav>
-  );
 }
 
 export function PhoneIcon({ className = "size-4" }: { className?: string }) {
@@ -122,15 +74,34 @@ export function HomeIcon({ className = "size-5" }: { className?: string }) {
   );
 }
 
+export function UserIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
+  );
+}
+
+/** The Quote Basket (the current site's cart, where a quote request is sent from). */
+export function BasketIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden>
+      <path d="M3 9h18l-2 11H5L3 9Z" />
+      <path d="m8 9 4-6 4 6M9 13v3M15 13v3" />
+    </svg>
+  );
+}
+
+export function ChatIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+    </svg>
+  );
+}
+
 export function addressLines() {
   const a = site.address;
   return [a.street, `${a.city}, ${a.region} ${a.postal}`, a.country];
-}
-
-/** Product details often run several specs together with " - ". */
-export function detailParts(details: string): string[] {
-  return details
-    .split(/\s+-\s+|,\s+(?=[A-Z0-9])/)
-    .map((s) => s.trim().replace(/\.$/, ""))
-    .filter(Boolean);
 }

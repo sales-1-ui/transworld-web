@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check": "node --test cloudflare/routes.test.mjs && node scripts/check-routes.mjs"
   },
   "dependencies": {
-    "minisearch": "^7.2.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -52,12 +52,12 @@ export const site = {
   // launch. Logos live in public/img/partners. An empty list hides the strip.
   partnersTitle: "Our partners",
   partners: [
-    { name: "Pan Pacific Hotels Group", logo: "/img/partners/pan-pacific.webp" },
-    { name: "Holiday Inn", logo: "/img/partners/holiday-inn.webp" },
-    { name: "Best Western Hotels & Resorts", logo: "/img/partners/best-western.webp" },
-    { name: "Hilton Hotels & Resorts", logo: "/img/partners/hilton.webp" },
-    { name: "Marriott", logo: "/img/partners/marriott.webp" },
-    { name: "Sandman Hotel Group", logo: "/img/partners/sandman.webp" },
+    { name: "Pan Pacific Hotels Group", logo: "/home-assets/img/partners/pan-pacific.webp" },
+    { name: "Holiday Inn", logo: "/home-assets/img/partners/holiday-inn.webp" },
+    { name: "Best Western Hotels & Resorts", logo: "/home-assets/img/partners/best-western.webp" },
+    { name: "Hilton Hotels & Resorts", logo: "/home-assets/img/partners/hilton.webp" },
+    { name: "Marriott", logo: "/home-assets/img/partners/marriott.webp" },
+    { name: "Sandman Hotel Group", logo: "/home-assets/img/partners/sandman.webp" },
   ],
 };
 
@@ -71,3 +71,53 @@ export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function asset(path: string) {
   return path.startsWith("/") ? BASE_PATH + path : path;
 }
+
+/**
+ * The current website (custom PHP). This site is only the home page and the
+ * industry pages; everything that does something (search, product pages, the
+ * Quote Basket, Easy Quote, login, favourites, newsletter, live chat) is the
+ * current site's own page, so it all runs through Transworld's existing
+ * systems. Nothing here takes orders, quotes, logins or customer details.
+ * Set NEXT_PUBLIC_OLD_SITE to "" to make the links relative, once both sites
+ * share the domain.
+ */
+export const OLD_SITE = (process.env.NEXT_PUBLIC_OLD_SITE ?? "https://www.transworldimports.com").replace(/\/+$/, "");
+
+/** A page on the current site, e.g. old("/login.php"). Full URLs pass through. */
+export function old(path: string) {
+  return /^https?:/.test(path) ? path : OLD_SITE + path;
+}
+
+/** The current site's pages, as its own header, footer and home page link them. */
+export const oldPages = {
+  login: "/login.php",
+  quoteBasket: "/cart/cart.php",
+  easyQuote: "/easy-quote.php",
+  favourites: "/favourites.php",
+  categories: "/categories.php",
+  allItems: "/products.php?keywords=",
+  specials: "/specials.php",
+  news: "/news.php",
+  faq: "/faq.php",
+  contact: "/contact.php",
+  about: "/company-2-About-Us",
+  history: "/company-3-History",
+  terms: "/company-5-Terms--Conditions",
+  // The newsletter sign-up is a pop-up on every page of the current site,
+  // opened by this #news_letter anchor.
+  newsletter: "/news.php#news_letter",
+  /** Search: a GET form with one field, keywords. */
+  search: "/products.php",
+  /** Switches the current site's prices to US or Canadian dollars. */
+  currency: (c: "usd" | "cad") => `/categories.php?currency_sel=${c}`,
+  support: "https://support.transworldimports.com",
+  // Opened in a small window, as the current site does.
+  chat: "https://vchat.transworldimports.com",
+} as const;
+
+/** The current site's social links (its dead Google+ link is left out). */
+export const social = [
+  { name: "X (Twitter)", href: "https://twitter.com/TWHosp" },
+  { name: "Facebook", href: "https://www.facebook.com/Transworld-Imports-Hospitality-261748300687461/" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/company/transworld-hospitality-inc-" },
+];

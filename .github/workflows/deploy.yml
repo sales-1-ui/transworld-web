@@ -30,6 +30,12 @@ jobs:
         env:
           # The site lives in a sub-folder named after the repo.
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      # Stops the deploy if anything would bypass the current site's systems
+      # (a stray form, browser storage, a missing link) or fail to load behind
+      # the Cloudflare Worker.
+      - run: npm run check
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out

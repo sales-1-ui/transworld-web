@@ -1,13 +1,12 @@
-// App layout: the Shop by industry pages from the client's improvement plan,
-// at /industries/<slug>/.
+// The Shop by industry pages from the client's improvement plan, at
+// /industries/<slug>/. Like the home page, they only point the way: every
+// category, product and quote link opens the current site's own page.
 import Link from "next/link";
 import { getSampleProducts } from "@/lib/catalog";
-import { asset } from "@/lib/site";
+import { asset, old, oldPages, site } from "@/lib/site";
 import { INDUSTRY_PAGES, type Industry } from "@/lib/solutions";
-import { CategoryImage } from "@/components/shared";
+import { ArrowIcon, BasketIcon, CategoryImage, PhoneIcon } from "@/components/shared";
 import { SectionHeader } from "@/components/ui";
-import { ProjectQuote } from "@/components/ProjectQuote";
-import { plural } from "@/lib/format";
 import { Row, wrap } from "./app-views";
 import { Sidebar, catOf, industryHref } from "./app";
 
@@ -45,6 +44,55 @@ function Frame({ current, children }: { current: string; children: React.ReactNo
   );
 }
 
+/**
+ * How to get a quote, all through the current site: its Quote Basket (Request
+ * Quote on each product), its Easy Quote form, or a call. This site has no
+ * form of its own, so every request reaches the sales team the usual way.
+ */
+function HowToQuote({ noun }: { noun: string }) {
+  const ways = [
+    {
+      icon: <BasketIcon />,
+      title: "Pick the products",
+      text: "Press Request Quote on each product you need. They collect in your Quote Basket; send the whole list from there.",
+      link: { label: "Open your Quote Basket", href: old(oldPages.quoteBasket) },
+    },
+    {
+      icon: <ArrowIcon className="size-5" />,
+      title: "Use Easy Quote",
+      text: "Tell us how many rooms or units, your budget and your opening date. Our sales team will put everything on one quote.",
+      link: { label: "Open Easy Quote", href: old(oldPages.easyQuote) },
+    },
+    {
+      icon: <PhoneIcon className="size-5" />,
+      title: "Call our sales team",
+      text: "Talk your list through with our sales team and get pricing and stock on the phone.",
+      link: { label: `Call ${site.phone}`, href: site.phoneHref },
+    },
+  ];
+  return (
+    <section id="quote" aria-labelledby="quote-title" className="mt-4 scroll-mt-24 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-7">
+      <h2 id="quote-title" className="text-2xl font-bold tracking-tight text-navy-900">Get a quote for your {noun}</h2>
+      <ul className="mt-5 grid gap-4 md:grid-cols-3">
+        {ways.map((w) => (
+          <li key={w.title} className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+            <span className="grid size-10 place-items-center rounded-full bg-red-50 text-brand-red">{w.icon}</span>
+            <h3 className="mt-3 font-bold text-navy-900">{w.title}</h3>
+            <p className="mt-1 flex-1 text-sm text-slate-600">{w.text}</p>
+            <a href={w.link.href} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-red hover:underline">
+              {w.link.label} <ArrowIcon />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm text-slate-600">
+        Already a customer?{" "}
+        <a href={old(oldPages.login)} className="font-semibold text-navy-900 underline hover:text-brand-red">Log in</a> to see your prices.
+      </p>
+    </section>
+  );
+}
+
 export function IndustryPage({ industry: i }: { industry: Industry }) {
   const cats = i.cats.map(catOf);
   const others = INDUSTRY_PAGES.filter((x) => x.slug !== i.slug);
@@ -63,7 +111,8 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="#quote" className="rounded-lg bg-brand-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-red-dark">Get a project quote</a>
+            <a href={old(oldPages.easyQuote)} className="rounded-lg bg-brand-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-red-dark">Request a quote</a>
+            <a href="#quote" className="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">How quotes work</a>
           </div>
         </div>
         {i.photo ? (
@@ -79,17 +128,16 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
       </header>
 
       <section className="pt-8">
-        <SectionHeader title={`Popular for ${i.audience}`} href={"/c"} linkText="All Categories" />
+        <SectionHeader title={`Popular for ${i.audience}`} href={old(oldPages.categories)} linkText="All Categories" />
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
           {cats.map((c) => (
             <li key={c.href}>
-              <Link href={c.href} className="group block text-center">
+              <a href={c.href} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                   <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                 </span>
                 <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
-                <span className="block text-xs text-slate-500">{plural(c.count, "product")}</span>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
@@ -101,13 +149,7 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
         ))}
       </div>
 
-      <div className="mt-4">
-        <ProjectQuote
-          industry={i.formIndustry}
-          title={`Get a quote for your ${i.noun}`}
-          intro="Tell us how many rooms or units, your budget and your opening date. Our sales team will put everything on one quote."
-        />
-      </div>
+      <HowToQuote noun={i.noun} />
 
       <section className="pt-8">
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Other industries</h2>
