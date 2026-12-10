@@ -8,6 +8,7 @@ import { asset, type VariantId } from "@/lib/site";
 import { CategoryImage, ProductImage, SearchIcon, ArrowIcon, vh } from "@/components/shared";
 import { plural } from "@/lib/format";
 import { AddToCartSmall, CartIcon } from "@/components/cart";
+import { SearchInput } from "@/components/SearchInput";
 
 export { btn, text } from "@/components/styles";
 import { btn, text } from "@/components/styles";
@@ -50,15 +51,14 @@ export function SearchBar({
   const hgt = size === "lg" ? "h-12 text-base" : "h-11 text-sm";
   const [l, r] = pill ? ["rounded-l-full pl-5", "rounded-r-full pr-6"] : ["rounded-l-lg", "rounded-r-lg"];
   return (
-    <Form action={vh(v, "/search/")} role="search" className="flex w-full">
+    <Form action={vh(v, "/search/")} role="search" className="relative flex w-full">
       <label htmlFor={id} className="sr-only">
         Search products
       </label>
-      <input
+      <SearchInput
+        v={v}
         id={id}
-        name="q"
         defaultValue={defaultValue}
-        placeholder="Search by product name or item #"
         className={`min-w-0 flex-1 ${l} border border-r-0 border-slate-300 bg-white px-4 text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-sky-400 ${hgt}`}
       />
       <button
@@ -72,16 +72,28 @@ export function SearchBar({
   );
 }
 
+/** Under search results: the spelling fix that was used, or a "closest matches" notice. */
+export function SearchNote({ approx = false, corrected }: { approx?: boolean; corrected?: string }) {
+  if (corrected)
+    return (
+      <p className="mt-1 text-sm text-slate-600">
+        Showing results for <b className="text-navy-900">{corrected}</b>
+      </p>
+    );
+  if (approx) return <p className="mt-1 text-sm text-amber-700">No exact match, so these are the closest matches.</p>;
+  return null;
+}
+
 /**
- * Every card is the same size: square photo, a two-line name, the item # and
- * an "Add to cart" button. The whole card links to the product (the link's
+ * Every card is the same size: square photo, a two-line name and an "Add to
+ * cart" button. Item numbers are internal, so shoppers don't see them. The whole card links to the product (the link's
  * ::after covers it); the button sits above that layer.
  */
-export function ProductCard({ v, p, className = "" }: { v: VariantId; p: Product; className?: string }) {
+export function ProductCard({ v, p, className = "", flat = false }: { v: VariantId; p: Product; className?: string; flat?: boolean }) {
+  // flat: no outline until hovered (the App layout's cleaner look).
+  const frame = flat ? "border-transparent hover:border-slate-200 hover:shadow-md" : "border-slate-200 hover:border-navy-700 hover:shadow-lg";
   return (
-    <div
-      className={`group relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-2.5 transition hover:border-navy-700 hover:shadow-lg ${className}`}
-    >
+    <div className={`group relative flex h-full flex-col rounded-xl border bg-white p-2.5 transition ${frame} ${className}`}>
       <div className="aspect-square overflow-hidden rounded-lg bg-white">
         <ProductImage product={p} className="size-full transition group-hover:scale-105" />
       </div>
@@ -90,7 +102,6 @@ export function ProductCard({ v, p, className = "" }: { v: VariantId; p: Product
           {p.name}
         </Link>
       </h3>
-      <p className={`mt-1 truncate ${text.sku}`}>Item # {p.sku}</p>
       <AddToCartSmall product={cartProduct(p)} className="mt-2" />
     </div>
   );

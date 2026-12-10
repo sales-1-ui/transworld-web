@@ -5,29 +5,40 @@ import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
 import { site } from "@/lib/site";
 import { CategoryImage, Crumbs, PhoneIcon, ProductImage, detailParts, vh } from "@/components/shared";
-import { ProductCard, SearchBar, SectionHeader, btn, cartProduct, text } from "@/components/ui";
+import { ProductCard, SearchBar, SearchNote, SectionHeader, btn, cartProduct, text } from "@/components/ui";
 import { AddToCart, AddToCartSmall } from "@/components/cart";
 
 const V = "app" as const;
 const h = (p: string) => vh(V, p);
 
+/** Page width for the App layout (wider than the others, like a trade catalogue). */
+export const wrap = "mx-auto max-w-[1440px] px-4 sm:px-6";
+
 export function Grid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-      {products.map((p) => <ProductCard key={p.id} v={V} p={p} />)}
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      {products.map((p) => <ProductCard key={p.id} v={V} p={p} flat />)}
     </div>
   );
 }
 
-export function Row({ title, href, products }: { title: string; href?: string; products: Product[] }) {
+/**
+ * A titled row of products: swipe sideways on phones and tablets, one even row
+ * (4 or 6 across) on wide screens. `contained` gives it its own page-width
+ * wrapper; leave it off inside a column that already has one.
+ */
+export function Row({ title, href, products, contained = true }: { title: string; href?: string; products: Product[]; contained?: boolean }) {
+  const pad = contained ? wrap : "";
   return (
     <section className="py-4">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className={pad}>
         <SectionHeader title={title} href={href} linkText="See all" />
       </div>
-      <div className="no-scrollbar mx-auto mt-3 flex max-w-7xl snap-x gap-3 overflow-x-auto px-4 pb-2 sm:px-6">
+      <div
+        className={`no-scrollbar mt-3 flex snap-x gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible xl:grid-cols-6 lg:max-xl:[&>*:nth-child(n+5)]:hidden xl:[&>*:nth-child(n+7)]:hidden ${pad}`}
+      >
         {products.map((p) => (
-          <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48"><ProductCard v={V} p={p} /></div>
+          <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48 lg:w-auto"><ProductCard v={V} p={p} flat /></div>
         ))}
       </div>
     </section>
@@ -57,7 +68,7 @@ export function ProductView({ product, trail, related }: { product: Product; tra
   const parts = detailParts(product.details);
   return (
     <>
-      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+      <div className={`${wrap} py-4`}>
         <Link href={h(leaf.href)} className="inline-flex items-center gap-1 text-sm font-semibold text-navy-900 hover:text-brand-red">
           <span aria-hidden>←</span> {leaf.name}
         </Link>
@@ -67,7 +78,6 @@ export function ProductView({ product, trail, related }: { product: Product; tra
           </div>
           <div className="lg:sticky lg:top-24 lg:self-start">
             <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-navy-900 sm:text-3xl">{product.name}</h1>
-            <p className="mt-2 inline-block rounded-md bg-slate-100 px-2.5 py-1 font-mono text-sm text-slate-700">Item # {product.sku}</p>
             {parts.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2">
                 {parts.map((d) => (
@@ -86,7 +96,7 @@ export function ProductView({ product, trail, related }: { product: Product; tra
       {related.length > 0 && <Row title={`More ${leaf.name.toLowerCase()}`} href={h(leaf.href)} products={related} />}
 
       <div className="fixed inset-x-3 bottom-[4.5rem] z-30 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2 pl-4 shadow-xl md:hidden">
-        <span className="truncate font-mono text-sm text-slate-700">#{product.sku}</span>
+        <span className="line-clamp-2 text-sm font-semibold leading-5 text-navy-900">{product.name}</span>
         <div className="flex shrink-0 gap-2">
           <a href={site.phoneHref} className="grid size-11 place-items-center rounded-lg border border-slate-300 text-navy-900" aria-label={`Call ${site.phone}`}><PhoneIcon className="size-5" /></a>
           <AddToCartSmall product={cartProduct(product)} variant="bar" />
@@ -96,11 +106,12 @@ export function ProductView({ product, trail, related }: { product: Product; tra
   );
 }
 
-export function SearchView({ q, results, tops = [] }: { q: string; results: Product[]; tops?: CatLink[] }) {
+export function SearchView({ q, results, approx = false, corrected, tops = [] }: { q: string; results: Product[]; approx?: boolean; corrected?: string; tops?: CatLink[] }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className={`${wrap} py-6`}>
       <div className="max-w-2xl"><SearchBar key={q} v={V} id="q-page" size="lg" defaultValue={q} /></div>
       {q && <h1 className={`mt-6 ${text.h2}`}>{results.length} results for &ldquo;{q}&rdquo;</h1>}
+      <SearchNote approx={approx} corrected={corrected} />
       <div className="mt-5">
         {results.length > 0 ? <Grid products={results} /> : q && <p className="text-slate-600">Nothing matched. Try a shorter word, or tap Call.</p>}
       </div>

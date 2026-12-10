@@ -7,7 +7,6 @@ import "server-only";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
 import refile from "@/data/refile.json";
-import { search } from "@/lib/search";
 import type { LiteCatalog } from "@/lib/types";
 
 // Photos are copied from the old site into public/products (scripts/download-photos.py).
@@ -351,10 +350,6 @@ export function getCategoryCount(): number {
 }
 
 /** Simple keyword search over name, item number, details and category. */
-export function searchProducts(query: string, limit = 120): Product[] {
-  return search(db.products.values(), query, limit);
-}
-
 /** The catalog in compact form for the browser (served as /data/catalog.json). */
 export function getCatalogLite(): LiteCatalog {
   const cats: LiteCatalog["cats"] = {};

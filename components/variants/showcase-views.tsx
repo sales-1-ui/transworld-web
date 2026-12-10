@@ -5,7 +5,7 @@ import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
 import { site } from "@/lib/site";
 import { Crumbs, PhoneIcon, ProductImage, detailParts, vh } from "@/components/shared";
-import { ProductCard, SearchBar, SectionHeader, cartProduct } from "@/components/ui";
+import { ProductCard, SearchBar, SearchNote, SectionHeader, cartProduct } from "@/components/ui";
 import { AddToCart } from "@/components/cart";
 
 const V = "showcase" as const;
@@ -45,7 +45,6 @@ export function ProductView({ product, trail, related }: { product: Product; tra
               {leaf.name}
             </Link>
             <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-navy-900 sm:text-4xl">{product.name}</h1>
-            <p className="mt-2 font-mono text-sm text-slate-500">Item # {product.sku}</p>
             {parts.length > 0 && (
               <ul className="mt-5 flex flex-wrap gap-2">
                 {parts.map((d) => (
@@ -79,13 +78,14 @@ export function ProductView({ product, trail, related }: { product: Product; tra
   );
 }
 
-export function SearchView({ q, results }: { q: string; results: Product[]; tops?: CatLink[] }) {
+export function SearchView({ q, results, approx = false, corrected }: { q: string; results: Product[]; approx?: boolean; corrected?: string; tops?: CatLink[] }) {
   return (
     <>
       <div className="bg-gradient-to-b from-navy-50 to-white">
         <div className="mx-auto max-w-3xl px-4 py-8 text-center sm:px-6">
           <h1 className="text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">{q ? <>&ldquo;{q}&rdquo;</> : "Search our range"}</h1>
           {q && <p className="mt-1 text-slate-600">{results.length} products found</p>}
+          <SearchNote approx={approx} corrected={corrected} />
           <div className="mt-5"><SearchBar key={q} v={V} id="q-page" size="lg" defaultValue={q} pill /></div>
         </div>
       </div>

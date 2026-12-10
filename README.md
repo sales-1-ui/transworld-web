@@ -34,11 +34,12 @@ writes the site to `out/`.
 | `data/catalog.json` | Snapshot of the current site: 344 categories, 5,932 products. Stand-in until the Blue Link sync exists. |
 | `data/photos.json`, `public/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
 | `lib/catalog.ts` | The only code that reads catalog data. Swap its internals for Supabase later; pages don't change. |
-| `lib/site.ts` | Phone, address, brands, layout names. **Add the sales email here** once the client gives it: quote requests go to it. |
+| `lib/site.ts` | Phone, email, address, brands, layout names. The email is `web@transworldimports.com` (the general inbox on the current site); quote requests go to it. Change it here if a sales@ or orders@ inbox is set up. |
 | `data/refile.json` | Website-only filing changes on top of the Blue Link categories (e.g. every edible item under Food & Snacks). Blue Link is not changed. |
 | `components/cart.tsx` | The cart and "Request a quote". The cart is kept in the visitor's browser (products only); the request opens the visitor's email app with the list filled in. Nothing is sent to or stored by the website. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
+| `lib/search.ts`, `components/SearchInput.tsx` | Search that forgives typos ("pilow", "hiar dryer"), split or joined words ("bath robe"), plurals and item numbers with or without dashes, plus suggestions as you type. Runs in the browser (MiniSearch, MIT licence). |
 | `components/variants/` | The three layouts. `<layout>.tsx` has the server-built pages; `<layout>-views.tsx` has the product and search views, which also run in the browser. |
 | `components/CatalogClient.tsx` | Product and search pages. A static host has no server, so these read `/data/catalog.json` (built from `lib/catalog.ts`) in the browser. |
 | `app/[v]/...` | Routes: home, `c/[...slug]` (every category is built ahead of time), `product/?p=<slug>`, `search/?q=`, `company`. |
@@ -47,8 +48,12 @@ writes the site to `out/`.
 
 - **Product data** is a snapshot. New or changed products only appear after a
   re-crawl or, later, the Blue Link sync.
-- **Sales email** is unknown. Until it's set in `lib/site.ts`, "Request a quote"
-  opens the email app with the "To" line empty.
+- **Item numbers** are internal, so shoppers don't see them. They stay in the
+  quote request (so sales knows the exact item), in product web addresses and in
+  `/data/catalog.json` (search by item # still works).
+- **Product pages** are built in the browser at `product/?p=<slug>`, so search
+  engines index them poorly. For launch (one layout), build a static page per
+  product with its own title, description and structured data.
 - **Quote requests** rely on the visitor's email app. For launch, consider a
   real form endpoint on the production host (e.g. a Vercel function sending
   email) so requests arrive even from people without an email app.

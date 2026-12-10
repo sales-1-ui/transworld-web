@@ -14,8 +14,9 @@ export const site = {
   },
   mapsHref:
     "https://www.google.com/maps/search/?api=1&query=22071+Fraserwood+Way+Richmond+BC+V6W+1J5",
-  // TODO: get the sales inbox from the client. Leave empty to hide email links.
-  email: "",
+  // The general inbox published on the current site (Terms and FAQ pages).
+  // Change to a sales@ or orders@ address if one is set up. Empty hides email links.
+  email: "web@transworldimports.com",
   yearsInBusiness: "40+",
   serves: [
     "Hotels",
@@ -66,9 +67,9 @@ export const variants = [
   {
     id: "app",
     name: "App",
-    pitch: "Phone-first layout that works like an app.",
+    pitch: "Clean trade-supplier layout with a category sidebar. Works like an app on phones.",
     description:
-      "Compact header, a tile grid of categories, swipeable product rows, filter chips, and a bottom tab bar with Cart and Call buttons on phones. Best for managers ordering from the floor.",
+      "Phone, email, About Us and Contact Us across the top, a big search with suggestions as you type, an All Categories menu, a category sidebar you expand with a click, flat product rows, and a bottom tab bar with Cart and Call on phones.",
   },
 ] as const;
 

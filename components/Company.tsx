@@ -32,7 +32,7 @@ export function Company({ v }: { v: VariantId }) {
             <img src={asset("/img/loading-docks.jpg")} alt="Transworld loading docks" className="aspect-[4/3] w-full rounded-xl object-cover" />
           </div>
         </div>
-        <aside className="h-fit rounded-xl border border-slate-200 bg-white p-6">
+        <aside id="contact" className="h-fit scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="text-xl font-bold text-navy-900">Head office &amp; warehouse</h2>
           <address className="mt-3 not-italic leading-relaxed text-slate-600">
             {addressLines().map((l) => <div key={l}>{l}</div>)}

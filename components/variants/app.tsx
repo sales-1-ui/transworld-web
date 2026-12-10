@@ -1,6 +1,9 @@
-// Layout C, "App": phone-first, works like an app.
-// Compact header, bottom tab bar on phones, tile grid of categories, swipeable
-// product rows, sticky filter chips and a sticky "Call for price" bar.
+// Layout C, "App": a clean trade-supplier layout (header modelled on Uline's)
+// that works like an app on phones.
+// Desktop: a top bar with phone, email, About Us and Contact Us; a header with a
+// big search and the sales number; an All Categories menu; a category sidebar
+// whose groups open with a click. Phones: compact header, bottom tab bar with
+// Cart and Call, swipeable product rows and sticky filter chips.
 import Link from "next/link";
 import {
   getCategoryTrail,
@@ -10,63 +13,162 @@ import {
   getSampleProducts,
   getTopCategories,
   type Category,
-  type Product,
 } from "@/lib/catalog";
-import { site, asset } from "@/lib/site";
+import { site } from "@/lib/site";
 import {
   ArrowIcon,
   CategoryImage,
+  ChevronIcon,
   Crumbs,
   GridIcon,
   HomeIcon,
+  MailIcon,
   PhoneIcon,
-  ProductImage,
   SearchIcon,
   addressLines,
-  detailParts,
   vh,
 } from "@/components/shared";
-import { CategoryTile, SearchBar, SectionHeader, Wordmark, btn, text } from "@/components/ui";
+import { SearchBar, SectionHeader, Wordmark, text } from "@/components/ui";
 import { CartButton } from "@/components/cart";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
-import { Grid, Row, Chips } from "./app-views";
+import { Grid, Row, Chips, wrap } from "./app-views";
 
 const V = "app" as const;
 const h = (p: string) => vh(V, p);
+// Hospitality first, after the improvement plan's suggested navigation (linens,
+// amenities, housekeeping, dinnerware, appliances), then by size. Reorder freely
+// once real sales figures are known.
+const PRIORITY = [
+  "bath-and-bed-linens",
+  "amenities",
+  "housekeeping-and-maintenance",
+  "housewares",
+  "appliances",
+  "guest-bath",
+  "furnishings",
+  "foodservice",
+  "laundry",
+  "lobby",
+  "electronics",
+  "food-and-snacks",
+];
+const rank = (c: Category) => (PRIORITY.includes(c.slug) ? PRIORITY.indexOf(c.slug) : PRIORITY.length);
+const ranked = (cs: Category[]) => [...cs].sort((a, b) => rank(a) - rank(b) || b.count - a.count);
+
+/** The All Categories button: opens a menu of every category on hover or keyboard focus. */
+function AllCategoriesMenu() {
+  const top = getTopCategories();
+  return (
+    <div className="group relative">
+      <Link
+        href={h("/c")}
+        className="my-1.5 flex items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        All Categories
+        <ChevronIcon className="size-3.5 rotate-90" />
+      </Link>
+      <div className="invisible absolute left-0 top-full z-50 w-[min(92vw,1120px)] rounded-b-xl border border-slate-200 bg-white p-6 opacity-0 shadow-2xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+        <div className="grid grid-cols-3 gap-x-8 gap-y-5 xl:grid-cols-4">
+          {top.map((c) => (
+            <div key={c.href}>
+              <Link href={h(c.href)} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</Link>
+              <ul className="mt-1 space-y-0.5">
+                {c.children.slice(0, 5).map((s) => (
+                  <li key={s.href}>
+                    <Link href={h(s.href)} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</Link>
+                  </li>
+                ))}
+                {c.children.length > 5 && (
+                  <li>
+                    <Link href={h(c.href)} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <Link href={h("/c")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
+            Browse all categories <ArrowIcon />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
+  const nav = ranked(getTopCategories()).slice(0, 8);
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5 sm:px-6">
-          <Wordmark v={V} className="h-9" />
-          <div className="mx-auto hidden w-full max-w-xl md:block"><SearchBar v={V} id="q-header" /></div>
-          <nav className="ml-auto flex items-center gap-1 md:ml-0">
-            <Link href={h("/c")} className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100 md:flex">
-              <GridIcon className="size-4" /> Categories
-            </Link>
-            <CartButton v={V} className="rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100" labelClass="max-lg:sr-only" />
-            <a href={site.phoneHref} className={`${btn.primary} px-4 py-2.5 text-sm max-md:hidden`}>
-              <PhoneIcon /> Call
+    <div className="flex min-h-screen flex-col bg-white">
+      {/* Top bar: how to reach a person, always visible. */}
+      <div className="bg-navy-950 text-xs text-slate-300">
+        <div className={`${wrap} flex items-center justify-between gap-4 py-1.5`}>
+          <div className="flex items-center gap-5">
+            <a href={site.phoneHref} className="flex items-center gap-1.5 font-semibold text-white hover:underline">
+              <PhoneIcon className="size-3.5" /> {site.phone}
             </a>
+            {site.email && (
+              <a href={`mailto:${site.email}`} className="hidden items-center gap-1.5 hover:text-white sm:flex">
+                <MailIcon className="size-3.5" /> {site.email}
+              </a>
+            )}
+          </div>
+          <nav aria-label="Company" className="flex items-center gap-4 sm:gap-5">
+            <Link href={h("/company/")} className="hover:text-white">About Us</Link>
+            <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
+          </nav>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+        <div className={`${wrap} flex h-14 items-center gap-4 md:h-[72px] lg:gap-8`}>
+          <Wordmark v={V} className="h-8 md:h-10" />
+          <div className="hidden flex-1 md:block"><SearchBar v={V} id="q-header" /></div>
+          <div className="ml-auto flex items-center gap-1 md:ml-0 lg:gap-5">
+            <a href={site.phoneHref} className="hidden items-center gap-2.5 lg:flex">
+              <span className="grid size-10 place-items-center rounded-full bg-red-50 text-brand-red"><PhoneIcon className="size-5" /></span>
+              <span className="leading-tight">
+                <span className="block text-xs text-slate-500">Call sales</span>
+                <span className="block text-lg font-extrabold text-navy-900">{site.phone}</span>
+              </span>
+            </a>
+            <CartButton v={V} className="gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100" labelClass="max-lg:sr-only" />
             <Link href={h("/search")} className="rounded-lg p-2 text-navy-900 md:hidden" aria-label="Search">
               <SearchIcon />
             </Link>
-          </nav>
+          </div>
         </div>
       </header>
+
+      <nav aria-label="Categories" className="hidden border-b border-slate-200 bg-white md:block">
+        <div className={`${wrap} flex items-center gap-3`}>
+          <AllCategoriesMenu />
+          <div className="no-scrollbar flex overflow-x-auto">
+            {nav.map((c) => (
+              <Link key={c.href} href={h(c.href)} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
+                {c.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </nav>
 
       <main className="flex-1 pb-24 md:pb-0">{children}</main>
 
       <footer className="bg-navy-950 pb-24 text-slate-400 md:pb-0">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className={`${wrap} flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between`}>
           <Wordmark v={V} light />
           <p className="text-sm">{addressLines().join(", ")}</p>
-          <div className="flex gap-5 text-sm">
-            <Link href={h("/c")} className="hover:text-white">Categories</Link>
-            <Link href={h("/company")} className="hover:text-white">About &amp; contact</Link>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link href={h("/c")} className="hover:text-white">All Categories</Link>
+            <Link href={h("/company/")} className="hover:text-white">About Us</Link>
+            <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
             <a href={site.phoneHref} className="font-semibold text-white">{site.phone}</a>
           </div>
         </div>
@@ -95,54 +197,138 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Home() {
-  const top = [...getTopCategories()].sort((a, b) => b.count - a.count);
-  const featured = getFeaturedProducts(12);
-  // 1 big (2x2) + 4 wide (2x1) + 12 small = 24 cells: full rows at 2, 4 and 6 across.
-  const span = (i: number) => (i === 0 ? "col-span-2 row-span-2" : i < 5 ? "col-span-2" : "");
+/**
+ * Every category down the left (wide screens). A group opens with a click to
+ * show its subcategories; on a category page its own group is open.
+ */
+function Sidebar({ active = [] }: { active?: string[] }) {
+  const top = getTopCategories();
+  const row = "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm";
   return (
-    <>
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-        <HeroSlider slides={heroSlides(V)} look="app" />
-        <div className="mt-3 md:hidden"><SearchBar v={V} id="q-hero" /></div>
-      </section>
+    <aside className="hidden w-60 shrink-0 lg:block">
+      <nav aria-label="Shop by category" className="no-scrollbar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6">
+        <h2 className="px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by category</h2>
+        <ul className="mt-2">
+          {top.map((c) => {
+            const open = active[0] === c.slug;
+            if (!c.children.length)
+              return (
+                <li key={c.href}>
+                  <Link href={h(c.href)} aria-current={open ? "page" : undefined} className={`${row} hover:bg-slate-100 ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
+                    {c.name} <span className="text-xs text-slate-400">{c.count}</span>
+                  </Link>
+                </li>
+              );
+            return (
+              <li key={c.href}>
+                <details open={open} className="group">
+                  <summary className={`${row} cursor-pointer list-none hover:bg-slate-100 [&::-webkit-details-marker]:hidden ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
+                    <span>{c.name}</span>
+                    <span className="flex items-center gap-1.5 text-xs font-normal text-slate-400">
+                      {c.count}
+                      <ChevronIcon className="size-3.5 transition group-open:rotate-90" />
+                    </span>
+                  </summary>
+                  <ul className="mb-1 ml-3 border-l border-slate-200 py-0.5 pl-2">
+                    <li>
+                      <Link href={h(c.href)} aria-current={open && active.length === 1 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${open && active.length === 1 ? "font-semibold text-brand-red" : "text-slate-600"}`}>
+                        All {c.name}
+                      </Link>
+                    </li>
+                    {c.children.map((s) => {
+                      const on = open && active[1] === s.slug;
+                      return (
+                        <li key={s.href}>
+                          <Link href={h(s.href)} aria-current={on && active.length === 2 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${on ? "font-semibold text-brand-red" : "text-slate-600"}`}>
+                            {s.name}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+        <Link href={h("/c")} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
+          All Categories <ArrowIcon />
+        </Link>
+      </nav>
+    </aside>
+  );
+}
 
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-        <SectionHeader title="Categories" href={h("/c")} linkText="See all" />
-        <div className="mt-4 grid auto-rows-[160px] grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
-          {top.map((c, i) => (
-            <CategoryTile key={c.href} v={V} c={c} big={i === 0} compact className={`h-full ${span(i)}`} />
+/** The selling points, as one flat line under the slider. */
+function ValueStrip() {
+  const items = [
+    { title: `${site.yearsInBusiness} years in hospitality`, sub: "Supplying properties across Western Canada" },
+    { title: `${getProductCount().toLocaleString()} products`, sub: "From our own Richmond, BC warehouse" },
+    { title: "Trade pricing", sub: "Volume quotes on every order" },
+    { title: "Room-in-a-Box", sub: "Full room setups to your specs" },
+  ];
+  return (
+    <ul className="mt-4 grid grid-cols-2 gap-y-3 border-y border-slate-200 py-3 lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
+      {items.map((i) => (
+        <li key={i.title} className="px-1 lg:px-4 lg:first:pl-0">
+          <p className="text-sm font-bold text-navy-900">{i.title}</p>
+          <p className="text-xs text-slate-500">{i.sub}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Home() {
+  const top = ranked(getTopCategories());
+  const featured = getFeaturedProducts(12);
+  return (
+    <div className={`${wrap} flex gap-8 pt-4 lg:pt-6`}>
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <div className="mb-3 md:hidden"><SearchBar v={V} id="q-hero" /></div>
+        <HeroSlider slides={heroSlides(V)} look="app" />
+        <ValueStrip />
+
+        <section className="pt-6">
+          <SectionHeader title="Popular categories" href={h("/c")} linkText="All Categories" />
+          {/* 12 tiles: full rows at 3, 4 and 6 across. */}
+          <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
+            {top.slice(0, 12).map((c) => (
+              <li key={c.href}>
+                <Link href={h(c.href)} className="group block text-center">
+                  <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
+                    <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
+                  </span>
+                  <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
+                  <span className="block text-xs text-slate-500">{plural(c.count, "product")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="pt-4">
+          <Row title="Guest room favourites" products={featured} contained={false} />
+          {top.slice(0, 4).map((c) => (
+            <Row key={c.href} title={c.name} href={h(c.href)} products={getSampleProducts(c, 12)} contained={false} />
           ))}
         </div>
-      </section>
 
-      <div className="pt-2">
-        <Row title="Guest room favourites" products={featured} />
-        {top.slice(0, 4).map((c) => (
-          <Row key={c.href} title={c.name} href={h(c.href)} products={getSampleProducts(c, 12)} />
-        ))}
+        <section className="mb-8 mt-2 flex flex-col gap-4 rounded-xl bg-navy-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <span className="font-bold">Room-in-a-Box.</span>{" "}
+            <span className="text-white/80">Full room setups, tailored to your specs and budget.</span>
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <Link href={h("/cart/")} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100">Request a quote</Link>
+            <a href={site.phoneHref} className="flex items-center gap-2 rounded-lg bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-brand-red-dark">
+              <PhoneIcon /> {site.phone}
+            </a>
+          </div>
+        </section>
       </div>
-
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-2 sm:px-6">
-        <div className="grid gap-3 md:grid-cols-3">
-          <Link href={h("/cart/")} className="group flex flex-col justify-between rounded-xl bg-navy-900 p-5 text-white">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-sky-300">Room-in-a-Box</p>
-              <p className="mt-2 text-lg font-bold">Full room setups, tailored to your specs and budget.</p>
-            </div>
-            <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-white/80 group-hover:text-white">Request a quote <ArrowIcon /></p>
-          </Link>
-          <Link href={h("/company")} className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-lg font-bold text-navy-900">Stocked in our own Richmond, BC warehouse</p>
-            <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-navy-900 group-hover:text-brand-red">About Transworld <ArrowIcon /></p>
-          </Link>
-          <a href={site.phoneHref} className="group flex flex-col justify-between rounded-xl bg-brand-red p-5 text-white">
-            <p className="text-lg font-bold">Talk to sales</p>
-            <p className="mt-4 flex items-center gap-2 text-2xl font-extrabold">{site.phone} <ArrowIcon className="size-5 transition group-hover:translate-x-1" /></p>
-          </a>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }
 
@@ -152,9 +338,10 @@ export function CategoryView({ cat }: { cat: Category }) {
   const chips = isLeaf ? cat.parent?.children ?? [] : cat.children;
   const products = isLeaf ? getProductsIn(cat) : getSampleProducts(cat, 12);
   return (
-    <>
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6">
+    <div className={`${wrap} flex gap-8 lg:pt-6`}>
+      <Sidebar active={cat.path} />
+      <div className="min-w-0 flex-1">
+        <div className="pt-3 lg:pt-0">
           <Crumbs v={V} trail={trail.slice(0, -1)} current={cat.name} className="text-xs text-slate-500" linkClass="hover:text-navy-900" />
           <div className="mt-2 flex items-baseline gap-3">
             <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">{cat.name}</h1>
@@ -162,45 +349,46 @@ export function CategoryView({ cat }: { cat: Category }) {
           </div>
         </div>
         {chips.length > 1 && (
-          <div className="sticky top-[57px] z-30 bg-white">
-            <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6"><Chips items={chips} activeHref={cat.href} /></div>
+          <div className="sticky top-14 z-30 -mx-4 border-b border-slate-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 md:top-[72px] lg:mx-0 lg:px-0">
+            <Chips items={chips} activeHref={cat.href} />
           </div>
         )}
+        <div className="py-5">
+          {!isLeaf && <h2 className={`mb-4 ${text.h2}`}>Popular</h2>}
+          <Grid products={products} />
+        </div>
       </div>
-      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-        {!isLeaf && <h2 className={`mb-4 ${text.h2}`}>Popular</h2>}
-        <Grid products={products} />
-      </div>
-    </>
+    </div>
   );
 }
 
+/** The All Categories page: every category with its subcategories, A to Z. */
 export function CategoryIndex() {
-  const top = getTopCategories();
+  const top = [...getTopCategories()].sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">Categories</h1>
-      <ul className="mt-5 space-y-3">
+    <div className={`${wrap} py-6`}>
+      <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">All Categories</h1>
+      <p className="mt-1 text-slate-500">{plural(getProductCount(), "product")} in {top.length} categories</p>
+      <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {top.map((c) => (
-          <li key={c.href} className="rounded-xl border border-slate-200 bg-white">
-            <Link href={h(c.href)} className="flex items-center gap-4 p-3">
-              <div className="size-14 shrink-0 rounded-lg bg-slate-50 p-1.5"><CategoryImage cat={c} className="size-full" /></div>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-bold text-navy-900">{c.name}</h2>
-                <p className="text-sm text-slate-500">{plural(c.count, "product")}{c.children.length > 0 && ` · ${plural(c.children.length, "group")}`}</p>
-              </div>
-              <span className="text-slate-400" aria-hidden>›</span>
+          <li key={c.href} className="border-t border-slate-200 pt-4">
+            <Link href={h(c.href)} className="group flex items-center gap-3">
+              <span className="size-14 shrink-0 rounded-lg bg-slate-50 p-1.5"><CategoryImage cat={c} className="size-full mix-blend-multiply" /></span>
+              <span className="min-w-0">
+                <span className="block font-bold text-navy-900 group-hover:text-brand-red">{c.name}</span>
+                <span className="block text-sm text-slate-500">{plural(c.count, "product")}</span>
+              </span>
             </Link>
             {c.children.length > 0 && (
-              <div className="border-t border-slate-100 px-3 py-3">
-                <div className="no-scrollbar flex gap-2 overflow-x-auto">
-                  {c.children.map((s) => (
-                    <Link key={s.href} href={h(s.href)} className="shrink-0 rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:border-navy-700">
-                      {s.name}
+              <ul className="mt-3 space-y-1">
+                {c.children.map((s) => (
+                  <li key={s.href}>
+                    <Link href={h(s.href)} className="text-sm text-slate-600 hover:text-brand-red">
+                      {s.name} <span className="text-xs text-slate-400">({s.count})</span>
                     </Link>
-                  ))}
-                </div>
-              </div>
+                  </li>
+                ))}
+              </ul>
             )}
           </li>
         ))}

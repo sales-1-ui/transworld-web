@@ -260,7 +260,23 @@ function QtyBox({ value, onChange, label }: { value: number; onChange: (n: numbe
   );
 }
 
-type Contact = { name: string; company: string; email: string; phone: string; city: string; notes: string };
+type Contact = { name: string; company: string; email: string; phone: string; city: string; industry: string; rooms: string; notes: string };
+
+// Who the quote is for, so sales can size it (from the client's improvement plan).
+const INDUSTRIES = [
+  "Hotel or resort",
+  "Motel",
+  "Vacation rental / Airbnb",
+  "Senior living",
+  "Student housing",
+  "Mining or LNG camp",
+  "Property developer",
+  "Restaurant / foodservice",
+  "Spa or wellness",
+  "Gym or fitness facility",
+  "Commercial laundry",
+  "Other",
+];
 
 function requestText(items: CartItem[], c: Contact) {
   const lines = [
@@ -272,7 +288,9 @@ function requestText(items: CartItem[], c: Contact) {
   ];
   if (c.phone.trim()) lines.push(`Phone: ${c.phone.trim()}`);
   if (c.city.trim()) lines.push(`City: ${c.city.trim()}`);
-  lines.push("", `Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.sku}  ${i.name}  x ${i.qty}`));
+  if (c.industry) lines.push(`Industry: ${c.industry}`);
+  if (c.rooms.trim()) lines.push(`Rooms / units: ${c.rooms.trim()}`);
+  lines.push("", `Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.name}  x ${i.qty}  (item # ${i.sku})`));
   if (c.notes.trim()) lines.push("", "Notes:", c.notes.trim());
   return lines.join("\n");
 }
@@ -280,10 +298,10 @@ function requestText(items: CartItem[], c: Contact) {
 /** The cart page: the list, quantities, and the quote request form. */
 export function CartPage({ v }: { v: VariantId }) {
   const { items, count } = useCart();
-  const [contact, setContact] = useState<Contact>({ name: "", company: "", email: "", phone: "", city: "", notes: "" });
+  const [contact, setContact] = useState<Contact>({ name: "", company: "", email: "", phone: "", city: "", industry: "", rooms: "", notes: "" });
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
-  const set = (k: keyof Contact) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof Contact) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setContact((c) => ({ ...c, [k]: e.target.value }));
 
   const body = requestText(items, contact);
@@ -338,7 +356,6 @@ export function CartPage({ v }: { v: VariantId }) {
                   <Link href={productHref(v, i.slug)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-navy-700">
                     {i.name}
                   </Link>
-                  <p className={`truncate ${text.sku}`}>Item # {i.sku}</p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                   <div className="scale-90 sm:scale-100">
@@ -398,6 +415,16 @@ export function CartPage({ v }: { v: VariantId }) {
                 <label className={lbl}>Phone<input type="tel" autoComplete="tel" value={contact.phone} onChange={set("phone")} className={field} /></label>
               </div>
               <label className={lbl}>City<input autoComplete="address-level2" value={contact.city} onChange={set("city")} className={field} /></label>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <label className={lbl}>
+                  Industry
+                  <select value={contact.industry} onChange={set("industry")} className={field}>
+                    <option value="">Choose…</option>
+                    {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
+                  </select>
+                </label>
+                <label className={lbl}>Rooms / units<input inputMode="numeric" value={contact.rooms} onChange={set("rooms")} placeholder="e.g. 120" className={field} /></label>
+              </div>
               <label className={lbl}>Notes<textarea rows={3} value={contact.notes} onChange={set("notes")} placeholder="Delivery date, sizes, colours…" className={field} /></label>
               <button type="submit" className={`${btn.primary} w-full`}>Request a quote</button>
               <p className="text-xs leading-relaxed text-slate-500">

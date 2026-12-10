@@ -5,7 +5,7 @@ import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
 import { site } from "@/lib/site";
 import { CategoryImage, Crumbs, PhoneIcon, ProductImage, detailParts, vh } from "@/components/shared";
-import { ProductCard, SearchBar, SectionHeader, btn, cartProduct, text } from "@/components/ui";
+import { ProductCard, SearchBar, SearchNote, SectionHeader, btn, cartProduct, text } from "@/components/ui";
 import { AddToCart } from "@/components/cart";
 
 const V = "classic" as const;
@@ -33,7 +33,6 @@ export function ProductView({ product, trail, related }: { product: Product; tra
         <div>
           <Link href={h(leaf.href)} className={`${text.eyebrow} hover:underline`}>{leaf.name}</Link>
           <h1 className="mt-2 text-3xl font-bold text-navy-900">{product.name}</h1>
-          <p className="mt-2 inline-block rounded-md bg-slate-100 px-2.5 py-1 font-mono text-sm text-slate-700">Item # {product.sku}</p>
           {parts.length > 0 && (
             <ul className="mt-6 space-y-2">
               {parts.map((d) => (
@@ -48,7 +47,7 @@ export function ProductView({ product, trail, related }: { product: Product; tra
             <h2 className="font-semibold text-navy-900">Trade pricing &amp; stock</h2>
             <AddToCart v={V} product={cartProduct(product)} className="mt-3" />
             <a href={site.phoneHref} className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-navy-900 hover:text-brand-red">
-              <PhoneIcon /> Or call {site.phone} with item # {product.sku}
+              <PhoneIcon /> Or call {site.phone}
             </a>
           </div>
         </div>
@@ -63,12 +62,13 @@ export function ProductView({ product, trail, related }: { product: Product; tra
   );
 }
 
-export function SearchView({ q, results }: { q: string; results: Product[]; tops?: CatLink[] }) {
+export function SearchView({ q, results, approx = false, corrected }: { q: string; results: Product[]; approx?: boolean; corrected?: string; tops?: CatLink[] }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="max-w-2xl"><SearchBar key={q} v={V} id="q-page" defaultValue={q} /></div>
       <h1 className={`mt-6 ${text.h2}`}>{q ? <>Results for &ldquo;{q}&rdquo;</> : "Search the catalog"}</h1>
       {q && <p className="text-slate-500">{results.length} products{results.length === 120 ? " (showing the top 120)" : ""}</p>}
+      <SearchNote approx={approx} corrected={corrected} />
       <div className="mt-6">
         {results.length > 0 ? <Grid products={results} /> : q && <p className="text-slate-600">Nothing matched. Try a shorter word, or call us on {site.phone}.</p>}
       </div>

@@ -1,58 +1,16 @@
 "use client";
 
 // Product and search pages on the static site. A static host has no server, so
-// these read /data/catalog.json (one file, ~250 KB compressed) in the browser
-// and render the same views the server would.
+// these read the catalog in the browser (lib/catalog-client.ts) and render the
+// same views the server would.
 import { use, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { Product } from "@/lib/catalog";
-import type { CatLink, LiteCatalog } from "@/lib/types";
-import { asset, site, type VariantId } from "@/lib/site";
-import { search } from "@/lib/search";
+import type { CatLink } from "@/lib/types";
+import { site, type VariantId } from "@/lib/site";
+import { loadCatalog as load } from "@/lib/catalog-client";
 import { pageViews } from "@/components/variants/page-views";
 import { btn } from "@/components/ui";
-
-type Loaded = {
-  products: Product[];
-  bySlug: Map<string, Product>;
-  byCat: Map<string, Product[]>;
-  cats: Map<string, CatLink>;
-};
-
-let loading: Promise<Loaded | null> | null = null;
-
-function load() {
-  loading ??= fetch(asset("/data/catalog.json"))
-    .then((r) => (r.ok ? (r.json() as Promise<LiteCatalog>) : Promise.reject(r.status)))
-    .then((lite) => {
-      const cats = new Map<string, CatLink>(
-        Object.entries(lite.cats).map(([key, [name, count]]) => [key, { name, count, href: `/c/${key}` }]),
-      );
-      const products: Product[] = lite.products.map(([slug, sku, name, details, image, cat]) => ({
-        id: slug,
-        slug,
-        sku,
-        name,
-        details,
-        image,
-        href: `/product/?p=${slug}`,
-        categoryPath: cat.split("/"),
-        oldUrl: "",
-      }));
-      const byCat = new Map<string, Product[]>();
-      for (const p of products) {
-        const key = p.categoryPath.join("/");
-        byCat.set(key, [...(byCat.get(key) ?? []), p]);
-      }
-      return { products, bySlug: new Map(products.map((p) => [p.slug, p])), byCat, cats };
-    })
-    .catch(() => {
-      loading = null; // let a later visit try again
-      return null;
-    });
-  return loading;
-}
 
 const TITLE = "Transworld Imports / Hospitality";
 
@@ -106,5 +64,6 @@ export function SearchPageClient({ v, tops }: { v: VariantId; tops: CatLink[] })
   }, [q]);
   if (!data) return <Message v={v} title="Couldn't load the catalog">Check your connection and refresh the page, or call {site.phone}.</Message>;
   const { SearchView } = pageViews[v];
-  return <SearchView q={q} results={q ? search(data.products, q) : []} tops={tops} />;
+  const { results, approx, corrected } = q ? data.search(q) : { results: [], approx: false, corrected: undefined };
+  return <SearchView q={q} results={results} approx={approx} corrected={corrected} tops={tops} />;
 }
