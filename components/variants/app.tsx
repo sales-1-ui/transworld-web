@@ -6,6 +6,7 @@
 // Cart and Call, swipeable product rows and sticky filter chips.
 import Link from "next/link";
 import {
+  getCategory,
   getCategoryTrail,
   getFeaturedProducts,
   getProductCount,
@@ -33,6 +34,7 @@ import { CartButton } from "@/components/cart";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
+import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Grid, Row, Chips, wrap } from "./app-views";
 
 const V = "app" as const;
@@ -56,6 +58,41 @@ const PRIORITY = [
 ];
 const rank = (c: Category) => (PRIORITY.includes(c.slug) ? PRIORITY.indexOf(c.slug) : PRIORITY.length);
 const ranked = (cs: Category[]) => [...cs].sort((a, b) => rank(a) - rank(b) || b.count - a.count);
+
+/** A category by key ("guest-bath/hair-dryers"). A key that no longer exists fails the build. */
+export function catOf(key: string): Category {
+  const c = getCategory(key.split("/"));
+  if (!c) throw new Error(`No category "${key}" (lib/solutions.ts)`);
+  return c;
+}
+
+export const industryHref = (slug: string) => h(`/industries/${slug}/`);
+
+/** The Industries menu: opens on hover, keyboard focus or a tap. */
+function IndustriesMenu() {
+  return (
+    <div className="group relative">
+      <button type="button" className="flex items-center gap-1.5 px-3 py-3 text-sm font-semibold text-navy-900 hover:text-brand-red">
+        Industries <ChevronIcon className="size-3.5 rotate-90" />
+      </button>
+      <div className="invisible absolute left-0 top-full z-50 w-80 rounded-b-xl border border-slate-200 bg-white p-2 opacity-0 shadow-2xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+        <ul>
+          {INDUSTRY_PAGES.map((i) => (
+            <li key={i.slug}>
+              <Link href={industryHref(i.slug)} className="block rounded-lg px-3 py-2 hover:bg-slate-50">
+                <span className="block text-sm font-semibold text-navy-900">{i.name}</span>
+                <span className="block text-xs text-slate-500">{i.points[0]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href={h("/room-in-a-box/")} className="mt-1 flex items-center justify-between rounded-lg border-t border-slate-100 px-3 py-2.5 text-sm font-semibold text-brand-red hover:bg-slate-50">
+          Room-in-a-Box packages <ArrowIcon />
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 /** The All Categories button: opens a menu of every category on hover or keyboard focus. */
 function AllCategoriesMenu() {
@@ -103,7 +140,7 @@ function AllCategoriesMenu() {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const nav = ranked(getTopCategories()).slice(0, 8);
+  const nav = ranked(getTopCategories()).slice(0, 6);
   return (
     <div className="flex min-h-screen flex-col bg-white">
       {/* Top bar: how to reach a person, always visible. */}
@@ -147,14 +184,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       <nav aria-label="Categories" className="hidden border-b border-slate-200 bg-white md:block">
-        <div className={`${wrap} flex items-center gap-3`}>
+        <div className={`${wrap} flex items-center gap-2`}>
           <AllCategoriesMenu />
-          <div className="no-scrollbar flex overflow-x-auto">
+          <IndustriesMenu />
+          <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)]">
             {nav.map((c) => (
               <Link key={c.href} href={h(c.href)} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
                 {c.name}
               </Link>
             ))}
+          </div>
+          <div className="hidden shrink-0 items-center xl:flex">
+            <Link href={h("/room-in-a-box/")} className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-navy-900 hover:text-brand-red">Room-in-a-Box</Link>
+            <Link href={h("/clearance/")} className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-brand-red hover:underline">Clearance</Link>
           </div>
         </div>
       </nav>
@@ -167,6 +209,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <p className="text-sm">{addressLines().join(", ")}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <Link href={h("/c")} className="hover:text-white">All Categories</Link>
+            <Link href={h("/room-in-a-box/")} className="hover:text-white">Room-in-a-Box</Link>
+            <Link href={h("/clearance/")} className="hover:text-white">Clearance</Link>
             <Link href={h("/company/")} className="hover:text-white">About Us</Link>
             <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
             <a href={site.phoneHref} className="font-semibold text-white">{site.phone}</a>
@@ -201,12 +245,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
  * Every category down the left (wide screens). A group opens with a click to
  * show its subcategories; on a category page its own group is open.
  */
-function Sidebar({ active = [] }: { active?: string[] }) {
+export function Sidebar({ active = [], current }: { active?: string[]; current?: string }) {
   const top = getTopCategories();
   const row = "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm";
   return (
     <aside className="hidden w-60 shrink-0 lg:block">
-      <nav aria-label="Shop by category" className="no-scrollbar sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6">
+      <nav aria-label="Shop by category" className="pb-6">
         <h2 className="px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by category</h2>
         <ul className="mt-2">
           {top.map((c) => {
@@ -254,6 +298,24 @@ function Sidebar({ active = [] }: { active?: string[] }) {
         <Link href={h("/c")} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
           All Categories <ArrowIcon />
         </Link>
+        <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
+        <ul className="mt-2">
+          {[
+            ...INDUSTRY_PAGES.map((i) => ({ name: i.name, href: industryHref(i.slug) })),
+            { name: "Room-in-a-Box packages", href: h("/room-in-a-box/") },
+            { name: "Clearance", href: h("/clearance/") },
+          ].map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                aria-current={current === l.href ? "page" : undefined}
+                className={`${row} hover:bg-slate-100 ${current === l.href ? "font-semibold text-navy-900" : l.name === "Clearance" ? "font-semibold text-brand-red" : "text-slate-700"}`}
+              >
+                {l.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </aside>
   );
@@ -308,6 +370,28 @@ export function Home() {
           </ul>
         </section>
 
+        <section className="pt-8">
+          <SectionHeader title="Shop by industry" href={h("/room-in-a-box/")} linkText="Room-in-a-Box packages" />
+          <ul className="mt-4 grid gap-x-4 gap-y-6 md:grid-cols-3">
+            {INDUSTRY_PAGES.map((i) => (
+              <li key={i.slug}>
+                <Link href={industryHref(i.slug)} className="group block">
+                  <span className="grid grid-cols-4 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100">
+                    {i.cats.slice(0, 4).map((k) => (
+                      <span key={k} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
+                        <CategoryImage cat={catOf(k)} className="size-full" />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="mt-3 block font-bold text-navy-900 group-hover:text-brand-red">{i.name}</span>
+                  <span className="mt-0.5 line-clamp-2 block text-sm text-slate-500">{i.intro}</span>
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Shop now <ArrowIcon /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <div className="pt-4">
           <Row title="Guest room favourites" products={featured} contained={false} />
           {top.slice(0, 4).map((c) => (
@@ -315,16 +399,20 @@ export function Home() {
           ))}
         </div>
 
-        <section className="mb-8 mt-2 flex flex-col gap-4 rounded-xl bg-navy-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            <span className="font-bold">Room-in-a-Box.</span>{" "}
-            <span className="text-white/80">Full room setups, tailored to your specs and budget.</span>
-          </p>
-          <div className="flex shrink-0 gap-2">
-            <Link href={h("/cart/")} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100">Request a quote</Link>
-            <a href={site.phoneHref} className="flex items-center gap-2 rounded-lg bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-brand-red-dark">
-              <PhoneIcon /> {site.phone}
-            </a>
+        <section className="mb-8 mt-2 grid gap-3 lg:grid-cols-2">
+          <div className="flex flex-col justify-between gap-4 rounded-xl bg-navy-900 px-5 py-4 text-white sm:flex-row sm:items-center">
+            <p>
+              <span className="font-bold">Room-in-a-Box.</span>{" "}
+              <span className="text-white/80">Complete property packages: rooms, budget and opening date, one quote.</span>
+            </p>
+            <Link href={h("/room-in-a-box/")} className="shrink-0 rounded-lg bg-white px-4 py-2 text-center text-sm font-semibold text-navy-900 hover:bg-slate-100">See packages</Link>
+          </div>
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-5 py-4 sm:flex-row sm:items-center">
+            <p>
+              <span className="font-bold text-brand-red">Wholesale Deals. Limited Quantities.</span>{" "}
+              <span className="text-slate-700">Overstock and discontinued collections.</span>
+            </p>
+            <Link href={h("/clearance/")} className="shrink-0 rounded-lg bg-brand-red px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-red-dark">Shop Clearance</Link>
           </div>
         </section>
       </div>

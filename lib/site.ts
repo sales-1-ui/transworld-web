@@ -69,7 +69,7 @@ export const variants = [
     name: "App",
     pitch: "Clean trade-supplier layout with a category sidebar. Works like an app on phones.",
     description:
-      "Phone, email, About Us and Contact Us across the top, a big search with suggestions as you type, an All Categories menu, a category sidebar you expand with a click, flat product rows, and a bottom tab bar with Cart and Call on phones.",
+      "Phone, email, About Us and Contact Us across the top, a big search with suggestions as you type, an All Categories menu, a category sidebar you expand with a click, flat product rows, Shop by industry, Room-in-a-Box packages and Clearance, and a bottom tab bar with Cart and Call on phones.",
   },
 ] as const;
 

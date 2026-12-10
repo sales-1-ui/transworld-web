@@ -39,10 +39,13 @@ writes the site to `out/`.
 | `components/cart.tsx` | The cart and "Request a quote". The cart is kept in the visitor's browser (products only); the request opens the visitor's email app with the list filled in. Nothing is sent to or stored by the website. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
+| `lib/solutions.ts` | The "Shop by industry" pages and Room-in-a-Box packages (from the client's improvement plan): names, wording and which categories each shows. Add an industry by copying an entry. App layout only. |
+| `data/clearance.json` | The Clearance page's items: item #, price (CAD), quantity left, optional note. Empty shows "ask for the current list". An unknown item # fails the build. |
+| `components/ProjectQuote.tsx` | The project quote form on the industry and package pages: rooms, budget, opening date, package. Opens the visitor's email app like the cart's form. |
 | `lib/search.ts`, `components/SearchInput.tsx` | Search that forgives typos ("pilow", "hiar dryer"), split or joined words ("bath robe"), plurals and item numbers with or without dashes, plus suggestions as you type. Runs in the browser (MiniSearch, MIT licence). |
 | `components/variants/` | The three layouts. `<layout>.tsx` has the server-built pages; `<layout>-views.tsx` has the product and search views, which also run in the browser. |
 | `components/CatalogClient.tsx` | Product and search pages. A static host has no server, so these read `/data/catalog.json` (built from `lib/catalog.ts`) in the browser. |
-| `app/[v]/...` | Routes: home, `c/[...slug]` (every category is built ahead of time), `product/?p=<slug>`, `search/?q=`, `company`. |
+| `app/[v]/...` | Routes: home, `c/[...slug]` (every category is built ahead of time), `product/?p=<slug>`, `search/?q=`, `company`; App only: `industries/<slug>`, `room-in-a-box`, `clearance` (the other layouts show "not found" there). |
 
 ## Known gaps before launch
 

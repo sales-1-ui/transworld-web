@@ -10,6 +10,7 @@ import { site, type VariantId } from "@/lib/site";
 import { PhoneIcon, ProductImage, vh } from "@/components/shared";
 import { btn, text } from "@/components/styles";
 import { plural } from "@/lib/format";
+import { INDUSTRIES } from "@/lib/solutions";
 
 export type CartItem = { slug: string; sku: string; name: string; image: string | null; qty: number };
 type CartProduct = Omit<CartItem, "qty">;
@@ -262,21 +263,10 @@ function QtyBox({ value, onChange, label }: { value: number; onChange: (n: numbe
 
 type Contact = { name: string; company: string; email: string; phone: string; city: string; industry: string; rooms: string; notes: string };
 
-// Who the quote is for, so sales can size it (from the client's improvement plan).
-const INDUSTRIES = [
-  "Hotel or resort",
-  "Motel",
-  "Vacation rental / Airbnb",
-  "Senior living",
-  "Student housing",
-  "Mining or LNG camp",
-  "Property developer",
-  "Restaurant / foodservice",
-  "Spa or wellness",
-  "Gym or fitness facility",
-  "Commercial laundry",
-  "Other",
-];
+/** The cart as lines of a quote request. Item numbers are for sales; shoppers don't see them on the site. */
+export function cartLines(items: CartItem[]) {
+  return [`Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.name}  x ${i.qty}  (item # ${i.sku})`)];
+}
 
 function requestText(items: CartItem[], c: Contact) {
   const lines = [
@@ -290,7 +280,7 @@ function requestText(items: CartItem[], c: Contact) {
   if (c.city.trim()) lines.push(`City: ${c.city.trim()}`);
   if (c.industry) lines.push(`Industry: ${c.industry}`);
   if (c.rooms.trim()) lines.push(`Rooms / units: ${c.rooms.trim()}`);
-  lines.push("", `Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.name}  x ${i.qty}  (item # ${i.sku})`));
+  lines.push("", ...cartLines(items));
   if (c.notes.trim()) lines.push("", "Notes:", c.notes.trim());
   return lines.join("\n");
 }

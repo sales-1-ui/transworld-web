@@ -1,0 +1,4 @@
+{
+  "_about": "Items shown on the Clearance page. One entry per item: 'sku' is the Blue Link item number, 'price' the clearance price in CAD for the unit in the product name (e.g. per case), 'qty' how many are left, 'note' optional (e.g. 'Discontinued colour'). Leave 'items' empty to show 'ask for the current list'. The build fails if an item number isn't in the catalogue.",
+  "items": []
+}
