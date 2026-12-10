@@ -35,7 +35,7 @@ export function heroSlides(v: VariantId): Slide[] {
       image: "/img/spa-linens-large.jpg",
       alt: "White bathrobe, towels and slippers",
       focus: "50% 40%",
-      eyebrow: "Room-in-a-Box",
+      eyebrow: "New builds & renovations",
       title: "Opening or renovating? Set up whole rooms in one order.",
       text: "Furniture, linens, amenities, appliances, electronics and housewares, tailored to your specs and your budget.",
       cta: { label: "Request a quote", href: vh(v, "/cart/") },
@@ -44,7 +44,6 @@ export function heroSlides(v: VariantId): Slide[] {
   ];
   if (v !== "app") return slides;
   // App: the improvement plan's headline first, then the warehouse and head office.
-  // Room-in-a-Box has its own banner further down the page.
   return [
     {
       image: "/img/spa-linens-large.jpg",

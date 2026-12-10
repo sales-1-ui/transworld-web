@@ -22,8 +22,7 @@ export function Company({ v }: { v: VariantId }) {
           </p>
           <p>
             Today we supply hotels, motels, resorts, vacation rentals, foodservice and healthcare clients with everything
-            from linens and amenities to housekeeping, small appliances and laundry. Our Room-in-a-Box and
-            Suite-in-a-Box programs set up complete rooms, tailored to your specifications and budget.
+            from linens and amenities to housekeeping, small appliances and laundry.
           </p>
           <div className="grid grid-cols-2 gap-3 pt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}

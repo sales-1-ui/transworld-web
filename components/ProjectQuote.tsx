@@ -1,12 +1,11 @@
 "use client";
 
-// The project quote form (Room-in-a-Box packages and industry pages): asks
-// for what sales needs to size a whole-property order: rooms, budget, opening
-// date, package. Like the cart's form it opens the visitor's email app with
+// The project quote form on the industry pages: asks for what sales needs to
+// size a whole-property order: rooms, budget, opening date. Like the cart's form it opens the visitor's email app with
 // the request filled in; nothing is sent to or stored by this website.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { site } from "@/lib/site";
-import { INDUSTRIES, PACKAGES } from "@/lib/solutions";
+import { INDUSTRIES } from "@/lib/solutions";
 import { cartLines, useCart } from "@/components/cart";
 import { PhoneIcon } from "@/components/shared";
 import { btn } from "@/components/styles";
@@ -19,46 +18,29 @@ type Fields = {
   phone: string;
   city: string;
   industry: string;
-  pkg: string;
   rooms: string;
   budget: string;
   opening: string;
   needs: string;
 };
 
-/** Package buttons elsewhere on the page pick a package by firing this event. */
-export const PICK_PACKAGE = "transworld:pick-package";
-
 export function ProjectQuote({
   industry = "",
-  pkg = "",
   title = "Get a project quote",
   intro = "Tell us about the property and we'll put everything on one quote, tailored to your specs and budget.",
 }: {
   industry?: string;
-  pkg?: string;
   title?: string;
   intro?: string;
 }) {
   const { items } = useCart();
-  const [f, setF] = useState<Fields>({ name: "", company: "", email: "", phone: "", city: "", industry, pkg, rooms: "", budget: "", opening: "", needs: "" });
+  const [f, setF] = useState<Fields>({ name: "", company: "", email: "", phone: "", city: "", industry, rooms: "", budget: "", opening: "", needs: "" });
   const [withCart, setWithCart] = useState(true);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
   const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
 
-  useEffect(() => {
-    const pick = (e: Event) => {
-      const slug = (e as CustomEvent<string>).detail;
-      setF((x) => ({ ...x, pkg: slug }));
-      setSent(false);
-    };
-    window.addEventListener(PICK_PACKAGE, pick);
-    return () => window.removeEventListener(PICK_PACKAGE, pick);
-  }, []);
-
-  const pkgName = PACKAGES.find((p) => p.slug === f.pkg)?.name;
   const lines = [
     "Project quote request from the Transworld website",
     "",
@@ -69,14 +51,13 @@ export function ProjectQuote({
   if (f.phone.trim()) lines.push(`Phone: ${f.phone.trim()}`);
   if (f.city.trim()) lines.push(`City: ${f.city.trim()}`);
   if (f.industry) lines.push(`Industry: ${f.industry}`);
-  if (pkgName) lines.push(`Package: ${pkgName}`);
   if (f.rooms.trim()) lines.push(`Rooms / units: ${f.rooms.trim()}`);
   if (f.budget.trim()) lines.push(`Budget: ${f.budget.trim()}`);
   if (f.opening.trim()) lines.push(`Opening date: ${f.opening.trim()}`);
   if (f.needs.trim()) lines.push("", "What's needed:", f.needs.trim());
   if (withCart && items.length) lines.push("", ...cartLines(items));
   const body = lines.join("\n");
-  const subject = `Project quote - ${pkgName || f.industry || "website"} - ${f.company || f.name}`;
+  const subject = `Project quote - ${f.industry || "website"} - ${f.company || f.name}`;
 
   const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-sky-400";
   const lbl = "block text-sm font-medium text-slate-700";
@@ -135,13 +116,6 @@ export function ProjectQuote({
                 {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
               </select>
             </label>
-            <label className={`${lbl} sm:col-span-2`}>
-              Package
-              <select value={f.pkg} onChange={set("pkg")} className={field}>
-                <option value="">Not sure yet / custom</option>
-                {PACKAGES.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-              </select>
-            </label>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className={lbl}>Rooms / units<input inputMode="numeric" value={f.rooms} onChange={set("rooms")} placeholder="e.g. 120" className={field} /></label>
@@ -165,18 +139,5 @@ export function ProjectQuote({
         </form>
       )}
     </section>
-  );
-}
-
-/** A button that picks a package in the form above and scrolls to it. */
-export function PickPackage({ slug, className = "", children }: { slug: string; className?: string; children: React.ReactNode }) {
-  return (
-    <a
-      href="#quote"
-      className={className}
-      onClick={() => window.dispatchEvent(new CustomEvent(PICK_PACKAGE, { detail: slug }))}
-    >
-      {children}
-    </a>
   );
 }

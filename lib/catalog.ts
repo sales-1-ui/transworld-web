@@ -7,7 +7,6 @@ import "server-only";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
 import refile from "@/data/refile.json";
-import clearance from "@/data/clearance.json";
 import type { LiteCatalog } from "@/lib/types";
 
 // Photos are copied from the old site into public/products (scripts/download-photos.py).
@@ -340,20 +339,6 @@ export function getFeaturedProducts(limit = 8): Product[] {
     if (p && !picked.includes(p)) picked.push(p);
   }
   return picked.slice(0, limit);
-}
-
-export type ClearanceItem = { product: Product; price: number; qty: number; note?: string };
-
-/** The Clearance page's items (data/clearance.json). An unknown item # fails the build. */
-export function getClearance(): ClearanceItem[] {
-  const items = (clearance as { items: { sku: string; price: number; qty: number; note?: string }[] }).items;
-  const bySku = new Map([...db.products.values()].map((p) => [p.sku, p]));
-  return items.map(({ sku, price, qty, note }) => {
-    const product = bySku.get(sku);
-    if (!product) throw new Error(`data/clearance.json: no product with item # ${sku}`);
-    if (!(price > 0) || !(qty >= 0)) throw new Error(`data/clearance.json: check the price and qty for item # ${sku}`);
-    return { product, price, qty, note };
-  });
 }
 
 export function getProductCount(): number {

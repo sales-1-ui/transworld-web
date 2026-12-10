@@ -16,7 +16,7 @@ function tabFor(pathname: string) {
   if (section === "c" || section === "product") return "Categories";
   if (section === "search") return "Search";
   if (section === "cart") return "Cart";
-  return null; // About, industries, packages, clearance: not in the bar.
+  return null; // About and the industry pages: not in the bar.
 }
 
 /** The App layout's bottom tab bar on phones, with the current page's tab lit up. */

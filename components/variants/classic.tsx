@@ -190,7 +190,7 @@ export function Home() {
             [`${site.yearsInBusiness} years`, "supplying hospitality"],
             [count.toLocaleString(), "products in our catalog"],
             ["Richmond, BC", "our own warehouse"],
-            ["Room-in-a-Box", "full room setups"],
+            ["Trade pricing", "volume quotes"],
           ].map(([a, b]) => (
             <div key={a}>
               <dt className="text-lg font-extrabold text-navy-900">{a}</dt>
@@ -219,8 +219,8 @@ export function Home() {
           <div>
             <h2 className="text-2xl font-bold sm:text-3xl">Opening or renovating a property?</h2>
             <p className="mt-3 text-slate-300">
-              Our Room-in-a-Box and Suite-in-a-Box programs set up complete rooms: furniture, furnishings, appliances,
-              electronics, linens, amenities and housewares, tailored to your specs and your budget.
+              We can supply complete rooms: furniture, furnishings, appliances, electronics, linens, amenities and
+              housewares, tailored to your specs and your budget.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href={h("/cart/")} className={btn.primary}>Request a quote</Link>

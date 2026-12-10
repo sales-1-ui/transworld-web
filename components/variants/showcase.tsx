@@ -85,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 px-6 py-8 text-white sm:px-10 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Setting up or restocking a property?</h2>
-            <p className="mt-2 text-slate-300">Trade pricing, volume orders and Room-in-a-Box setups. One request covers everything.</p>
+            <p className="mt-2 text-slate-300">Trade pricing, volume orders and full room setups. One request covers everything.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2.5">
             <Link href={h("/cart/")} className={pill.red}>Request a quote</Link>

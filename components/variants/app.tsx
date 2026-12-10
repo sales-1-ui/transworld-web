@@ -35,7 +35,7 @@ import { AppTabBar } from "@/components/AppTabBar";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
-import { INDUSTRY_PAGES, PACKAGES } from "@/lib/solutions";
+import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Grid, Row, Chips, wrap } from "./app-views";
 
 const V = "app" as const;
@@ -98,9 +98,6 @@ function IndustriesMenu() {
             </li>
           ))}
         </ul>
-        <Link href={h("/room-in-a-box/")} className="mt-1 flex items-center justify-between rounded-lg border-t border-slate-100 px-3 py-2.5 text-sm font-semibold text-brand-red hover:bg-slate-50">
-          Room-in-a-Box packages <ArrowIcon />
-        </Link>
       </div>
     </div>
   );
@@ -206,10 +203,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </div>
-          <div className="hidden shrink-0 items-center xl:flex">
-            <Link href={h("/room-in-a-box/")} className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-navy-900 hover:text-brand-red">Room-in-a-Box</Link>
-            <Link href={h("/clearance/")} className="whitespace-nowrap px-3 py-3 text-sm font-semibold text-brand-red hover:underline">Clearance</Link>
-          </div>
         </div>
       </nav>
 
@@ -221,8 +214,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <p className="text-sm">{addressLines().join(", ")}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <Link href={h("/c")} className="hover:text-white">All Categories</Link>
-            <Link href={h("/room-in-a-box/")} className="hover:text-white">Room-in-a-Box</Link>
-            <Link href={h("/clearance/")} className="hover:text-white">Clearance</Link>
             <Link href={h("/company/")} className="hover:text-white">About Us</Link>
             <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
             <a href={site.phoneHref} className="font-semibold text-white">{site.phone}</a>
@@ -294,16 +285,12 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
         </Link>
         <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
         <ul className="mt-2">
-          {[
-            ...INDUSTRY_PAGES.map((i) => ({ name: i.name, href: industryHref(i.slug) })),
-            { name: "Room-in-a-Box packages", href: h("/room-in-a-box/") },
-            { name: "Clearance", href: h("/clearance/") },
-          ].map((l) => (
+          {INDUSTRY_PAGES.map((i) => ({ name: i.name, href: industryHref(i.slug) })).map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
                 aria-current={current === l.href ? "page" : undefined}
-                className={`${row} hover:bg-slate-100 ${current === l.href ? "font-semibold text-navy-900" : l.name === "Clearance" ? "font-semibold text-brand-red" : "text-slate-700"}`}
+                className={`${row} hover:bg-slate-100 ${current === l.href ? "font-semibold text-navy-900" : "text-slate-700"}`}
               >
                 {l.name}
               </Link>
@@ -316,22 +303,13 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
 }
 
 /**
- * The home page industry cards: every industry, then Room-in-a-Box. Each card
- * shows two pictures from its own categories, skipping any picture an earlier
- * card already used, so the same sheets photo doesn't repeat down the grid.
+ * The home page industry cards. Each card shows two pictures from its own
+ * categories, skipping any picture an earlier card already used, so the same
+ * sheets photo doesn't repeat down the grid.
  */
 function industryCards() {
   const used = new Set<string>();
-  return [
-    ...INDUSTRY_PAGES.map((i) => ({ key: i.slug, name: i.name, intro: i.intro, href: industryHref(i.slug), cats: i.cats })),
-    {
-      key: "room-in-a-box",
-      name: "Room-in-a-Box packages",
-      intro: "Complete property packages for hotels, rentals, camps, senior living, apartments and restaurants.",
-      href: h("/room-in-a-box/"),
-      cats: PACKAGES[0].includes.map((x) => x.cat),
-    },
-  ].map((card) => {
+  return INDUSTRY_PAGES.map((i) => ({ key: i.slug, name: i.name, intro: i.intro, href: industryHref(i.slug), cats: i.cats })).map((card) => {
     const cats = card.cats.map(catOf).filter((c) => c.image);
     const fresh = cats.filter((c) => !used.has(c.image!));
     // Fall back to repeats only if a card runs out of new pictures.
@@ -370,7 +348,7 @@ function ValueStrip() {
     { title: `${site.yearsInBusiness} years in hospitality`, sub: "Supplying properties across Western Canada" },
     { title: `${getProductCount().toLocaleString()} products`, sub: "From our own Richmond, BC warehouse" },
     { title: "Trade pricing", sub: "Volume quotes on every order" },
-    { title: "Room-in-a-Box", sub: "Full room setups to your specs" },
+    { title: "Shop by industry", sub: "Hotels, rentals, camps, senior living and more" },
   ];
   return (
     <ul className="mt-4 grid grid-cols-2 gap-y-3 border-y border-slate-200 py-3 lg:grid-cols-4 lg:divide-x lg:divide-slate-200">
@@ -452,7 +430,7 @@ export function Home() {
 
         <section className="pt-8">
           <SectionHeader title="Shop by industry" />
-          {/* Eight cards: full rows at 2 and 4 across. */}
+          {/* Seven industries and a "talk to us" card: full rows at 2 and 4 across. */}
           <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
             {industryCards().map((i) => (
               <li key={i.key}>
@@ -470,32 +448,31 @@ export function Home() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href={`${h("/company/")}#contact`} className="group block">
+                {/* Two empty squares give the box the same height as the picture cards. */}
+                <span className="relative grid grid-cols-2 gap-1 rounded-xl bg-navy-900 p-2 transition group-hover:bg-navy-800">
+                  <span className="aspect-square" />
+                  <span className="aspect-square" />
+                  <span className="absolute inset-0 grid place-items-center p-3 text-center text-xs font-semibold leading-snug text-white sm:text-sm xl:text-base">
+                    Restaurants, laundries &amp; more
+                  </span>
+                </span>
+                <span className="mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red">Don&apos;t see your industry?</span>
+                <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">Tell us what you&apos;re supplying and our sales team will put it on one quote.</span>
+                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Contact us <ArrowIcon /></span>
+              </Link>
+            </li>
           </ul>
         </section>
 
-        <div className="pt-4">
+        <div className="pb-8 pt-4">
           <Row title="Guest room favourites" products={featured} contained={false} />
           {top.slice(0, 4).map((c) => (
             <Row key={c.href} title={c.name} href={h(c.href)} products={getSampleProducts(c, 12)} contained={false} />
           ))}
         </div>
 
-        <section className="mb-8 mt-2 grid gap-3 lg:grid-cols-2">
-          <div className="flex flex-col justify-between gap-4 rounded-xl bg-navy-900 px-5 py-4 text-white sm:flex-row sm:items-center">
-            <p>
-              <span className="font-bold">Room-in-a-Box.</span>{" "}
-              <span className="text-white/80">Complete property packages: rooms, budget and opening date, one quote.</span>
-            </p>
-            <Link href={h("/room-in-a-box/")} className="shrink-0 rounded-lg bg-white px-4 py-2 text-center text-sm font-semibold text-navy-900 hover:bg-slate-100">See packages</Link>
-          </div>
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-5 py-4 sm:flex-row sm:items-center">
-            <p>
-              <span className="font-bold text-brand-red">Wholesale Deals. Limited Quantities.</span>{" "}
-              <span className="text-slate-700">Overstock and discontinued collections.</span>
-            </p>
-            <Link href={h("/clearance/")} className="shrink-0 rounded-lg bg-brand-red px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-red-dark">Shop Clearance</Link>
-          </div>
-        </section>
       </div>
     </div>
   );
