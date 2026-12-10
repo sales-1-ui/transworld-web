@@ -345,14 +345,18 @@ function industryCards() {
 function PartnersStrip() {
   if (!site.partners.length) return null;
   return (
-    <section aria-labelledby="partners-title" className="mt-4 flex flex-col items-center gap-3 lg:flex-row lg:gap-6">
-      <h2 id="partners-title" className="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500">
+    <section aria-labelledby="partners-title" className="mt-6">
+      <h2 id="partners-title" className="text-center text-xs font-bold uppercase tracking-wider text-slate-500">
         {site.partnersTitle}
       </h2>
-      <ul className="grid w-full flex-1 grid-cols-3 items-center gap-x-4 gap-y-3 sm:grid-cols-6">
+      {/*
+        The label sits above the logos so they get the full width: six in a row
+        on wide screens, two rows of three below that, where six would be tiny.
+      */}
+      <ul className="mt-3 grid grid-cols-3 items-center gap-x-4 gap-y-5 xl:grid-cols-6">
         {site.partners.map((p) => (
-          <li key={p.name} className="flex h-12 items-center justify-center lg:h-14">
-            <img src={asset(p.logo)} alt={p.name} title={p.name} loading="lazy" className="max-h-full max-w-[130px] object-contain lg:max-w-[150px]" />
+          <li key={p.name} className="flex h-14 items-center justify-center sm:h-16 lg:h-[72px]">
+            <img src={asset(p.logo)} alt={p.name} title={p.name} loading="lazy" className="max-h-full max-w-[min(100%,200px)] object-contain" />
           </li>
         ))}
       </ul>
