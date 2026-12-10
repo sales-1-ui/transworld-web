@@ -34,7 +34,7 @@ import { CartButton } from "@/components/cart";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
-import { INDUSTRY_PAGES } from "@/lib/solutions";
+import { INDUSTRY_PAGES, PACKAGES } from "@/lib/solutions";
 import { Grid, Row, Chips, wrap } from "./app-views";
 
 const V = "app" as const;
@@ -371,20 +371,30 @@ export function Home() {
         </section>
 
         <section className="pt-8">
-          <SectionHeader title="Shop by industry" href={h("/room-in-a-box/")} linkText="Room-in-a-Box packages" />
-          <ul className="mt-4 grid gap-x-4 gap-y-6 md:grid-cols-3">
-            {INDUSTRY_PAGES.map((i) => (
-              <li key={i.slug}>
-                <Link href={industryHref(i.slug)} className="group block">
-                  <span className="grid grid-cols-4 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100">
+          <SectionHeader title="Shop by industry" />
+          {/* Every industry, then Room-in-a-Box: six cards, full rows at 2 and 3 across. */}
+          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-4">
+            {[
+              ...INDUSTRY_PAGES.map((i) => ({ key: i.slug, name: i.name, intro: i.intro, href: industryHref(i.slug), cats: i.cats })),
+              {
+                key: "room-in-a-box",
+                name: "Room-in-a-Box packages",
+                intro: "Complete property packages for hotels, rentals, camps, senior living, apartments and restaurants.",
+                href: h("/room-in-a-box/"),
+                cats: PACKAGES[0].includes.map((x) => x.cat),
+              },
+            ].map((i) => (
+              <li key={i.key}>
+                <Link href={i.href} className="group block">
+                  <span className="grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100 max-md:[&>*:nth-child(n+3)]:hidden md:grid-cols-4">
                     {i.cats.slice(0, 4).map((k) => (
                       <span key={k} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
                         <CategoryImage cat={catOf(k)} className="size-full" />
                       </span>
                     ))}
                   </span>
-                  <span className="mt-3 block font-bold text-navy-900 group-hover:text-brand-red">{i.name}</span>
-                  <span className="mt-0.5 line-clamp-2 block text-sm text-slate-500">{i.intro}</span>
+                  <span className="mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red">{i.name}</span>
+                  <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">{i.intro}</span>
                   <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Shop now <ArrowIcon /></span>
                 </Link>
               </li>

@@ -52,7 +52,7 @@ function Frame({ current, children }: { current: string; children: React.ReactNo
 
 export function IndustryPage({ industry: i }: { industry: Industry }) {
   const cats = i.cats.map(catOf);
-  const pkg = packageBySlug(i.pkg);
+  const pkg = i.pkg ? packageBySlug(i.pkg) : undefined;
   const others = INDUSTRY_PAGES.filter((x) => x.slug !== i.slug);
   return (
     <Frame current={industryHref(i.slug)}>
@@ -77,11 +77,16 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
             )}
           </div>
         </div>
-        <div className="hidden grid-cols-2 gap-2 lg:grid">
-          {cats.slice(0, 4).map((c) => (
-            <span key={c.href} className="aspect-square rounded-xl bg-white p-3"><CategoryImage cat={c} className="size-full" /></span>
-          ))}
-        </div>
+        {i.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={asset(i.photo.src)} alt={i.photo.alt} className="hidden aspect-square w-full rounded-xl object-cover lg:block" />
+        ) : (
+          <div className="hidden grid-cols-2 gap-2 lg:grid">
+            {cats.slice(0, 4).map((c) => (
+              <span key={c.href} className="aspect-square rounded-xl bg-white p-3"><CategoryImage cat={c} className="size-full" /></span>
+            ))}
+          </div>
+        )}
       </header>
 
       <section className="pt-8">
@@ -110,7 +115,7 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
       <div className="mt-4">
         <ProjectQuote
           industry={i.formIndustry}
-          pkg={i.pkg}
+          pkg={i.pkg ?? ""}
           title={`Get a quote for your ${i.noun}`}
           intro="Tell us how many rooms or units, your budget and your opening date. Our sales team will put everything on one quote."
         />

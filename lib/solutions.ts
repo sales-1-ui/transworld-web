@@ -32,12 +32,14 @@ export type Industry = {
   points: string[];
   /** Category keys to show, best first. The first two also get product rows. */
   cats: string[];
-  /** The matching Room-in-a-Box package. */
-  pkg: string;
+  /** The matching Room-in-a-Box package, if there is one. */
+  pkg?: string;
+  /** A header photo; without one the header shows four category pictures. */
+  photo?: { src: string; alt: string };
 };
 
-// Start with three; the plan lists more (senior living, student housing, spas,
-// gyms...). Add one by copying an entry; the client should approve each.
+// From the plan's list; more to come (student housing, gyms, developers...).
+// Add one by copying an entry; the client should approve each.
 export const INDUSTRY_PAGES: Industry[] = [
   {
     slug: "hotels-and-resorts",
@@ -116,6 +118,59 @@ export const INDUSTRY_PAGES: Industry[] = [
       "foodservice",
     ],
     pkg: "workforce",
+  },
+  {
+    slug: "senior-living",
+    name: "Senior Living",
+    audience: "senior living",
+    noun: "residence",
+    formIndustry: "Senior living",
+    title: "Senior living supplies",
+    intro:
+      "Comfortable, easy-care bedding, bath linens and personal care supplies for residents' suites, plus the laundry and housekeeping supplies to keep them fresh.",
+    points: ["Easy-care bedding and mattress pads", "Personal care and first aid", "Laundry and housekeeping supplies"],
+    cats: [
+      "bath-and-bed-linens/bed-linens/sheets",
+      "bath-and-bed-linens/bed-linens/mattress-pads",
+      "amenities/personal-care",
+      "bath-and-bed-linens/bath-linens/bath-towels",
+      "bath-and-bed-linens/bed-linens/blankets",
+      "bath-and-bed-linens/bed-linens/pillows",
+      "bath-and-bed-linens/bath-linens/wash-cloths",
+      "guest-bath/shower-items",
+      "appliances/kettles",
+      "electronics/clock-radios",
+      "laundry",
+      "housekeeping-and-maintenance/cleaning",
+    ],
+    pkg: "senior-living",
+  },
+  {
+    slug: "spas-and-wellness",
+    name: "Spas & Wellness",
+    audience: "spas and wellness centres",
+    noun: "spa",
+    formIndustry: "Spa or wellness",
+    title: "Spa & wellness supplies",
+    intro:
+      "Plush robes and slippers, spa towels and premium amenity collections for day spas, wellness centres and hotel spas.",
+    points: ["Robes and slippers", "Bath sheets and spa towels", "Premium amenity collections"],
+    cats: [
+      "bath-and-bed-linens/spa-linens/bathrobes",
+      "bath-and-bed-linens/spa-linens/slippers",
+      "bath-and-bed-linens/bath-linens/bath-sheets",
+      "bath-and-bed-linens/bath-linens/bath-towels",
+      "bath-and-bed-linens/bath-linens/hand-towels",
+      "amenities/amenity-collections",
+      "amenities/personal-care/personal-grooming",
+      "guest-bath/hair-dryers",
+      "guest-bath/mirrors",
+      "guest-bath/shower-items",
+      "amenities/baskets",
+      "food-and-snacks/tea",
+    ],
+    // The plan asks for distinct, premium imagery for spas: Transworld's own robe and towel photo.
+    photo: { src: "/img/spa-linens-large.jpg", alt: "White bathrobe, towels and slippers on a spa bench" },
   },
 ];
 
