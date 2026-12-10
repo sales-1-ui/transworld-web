@@ -315,14 +315,15 @@ export function CartPage() {
   const lbl = "block text-sm font-semibold text-slate-700";
 
   // Wide screens: the request form is the big panel on the left; the cart is a
-  // narrow list on the right with its own scroll, so a long list never pushes
-  // the form down. Phones: the short list first, then the form.
+  // narrow column on the right, as tall as the form, whose list scrolls on its
+  // own, so a long list never makes the page longer. Phones: a short list
+  // first, then the form.
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
       <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Request a quote</h1>
       <p className="mt-1 text-slate-600">Send your list to our sales team for trade pricing and stock.</p>
 
-      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="mt-5 grid items-start gap-6 lg:items-stretch lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
         <section aria-labelledby="quote-form-title" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
           <h2 id="quote-form-title" className="text-xl font-bold text-navy-900">Your details</h2>
           {sent ? (
@@ -378,13 +379,19 @@ export function CartPage() {
           )}
         </section>
 
-        <aside aria-labelledby="cart-list-title" className="order-first overflow-hidden rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-28 lg:order-none">
+        <aside aria-labelledby="cart-list-title" className="order-first flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:order-none">
           <div className="flex items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3">
             <h2 id="cart-list-title" className="font-bold text-navy-900">Your cart</h2>
             <p className="text-sm text-slate-500">{plural(items.length, "product")}</p>
           </div>
-          {/* Its own scroll: about four rows show, the next one peeks out to say there's more. */}
-          <ul className="max-h-80 divide-y divide-slate-200 overflow-y-auto overscroll-contain">
+          {/*
+            Its own scroll. Phones: about four rows, the next one peeking out.
+            Wide screens: the list fills the column down to the footer; it's
+            positioned absolutely so a long list can't stretch the column
+            (and the page) past the form.
+          */}
+          <div className="relative lg:min-h-64 lg:flex-1">
+          <ul className="max-h-80 divide-y divide-slate-200 overflow-y-auto overscroll-contain lg:absolute lg:inset-0 lg:max-h-none">
             {items.map((i) => (
               <li key={i.slug} className="flex items-center gap-3 px-3 py-2.5">
                 <Link href={productHref(i.slug)} className="size-12 shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-100">
@@ -404,6 +411,7 @@ export function CartPage() {
               </li>
             ))}
           </ul>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm">
             <Link href="/c/" className="font-semibold text-navy-900 hover:text-brand-red">← Keep shopping</Link>
             <button type="button" onClick={() => cart.clear()} className="font-semibold text-slate-500 hover:text-brand-red">
