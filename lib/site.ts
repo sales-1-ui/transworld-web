@@ -47,6 +47,18 @@ export const site = {
     "Lancaster Colony",
     "Forbes Industries",
   ],
+  // Hotel groups shown in the "Our partners" strip under the App home slider.
+  // Confirm each is a current customer and that its logo may be used before
+  // launch. Logos live in public/img/partners. An empty list hides the strip.
+  partnersTitle: "Our partners",
+  partners: [
+    { name: "Pan Pacific Hotels Group", logo: "/img/partners/pan-pacific.webp" },
+    { name: "Holiday Inn", logo: "/img/partners/holiday-inn.webp" },
+    { name: "Best Western Hotels & Resorts", logo: "/img/partners/best-western.webp" },
+    { name: "Hilton Hotels & Resorts", logo: "/img/partners/hilton.webp" },
+    { name: "Marriott", logo: "/img/partners/marriott.webp" },
+    { name: "Sandman Hotel Group", logo: "/img/partners/sandman.webp" },
+  ],
 };
 
 export const variants = [

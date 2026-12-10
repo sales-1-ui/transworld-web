@@ -358,6 +358,25 @@ function industryCards() {
   });
 }
 
+/** The hotel groups Transworld supplies, as a logo strip under the slider. */
+function PartnersStrip() {
+  if (!site.partners.length) return null;
+  return (
+    <section aria-labelledby="partners-title" className="mt-4 flex flex-col items-center gap-3 lg:flex-row lg:gap-6">
+      <h2 id="partners-title" className="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500">
+        {site.partnersTitle}
+      </h2>
+      <ul className="grid w-full flex-1 grid-cols-3 items-center gap-x-4 gap-y-3 sm:grid-cols-6">
+        {site.partners.map((p) => (
+          <li key={p.name} className="flex h-12 items-center justify-center lg:h-14">
+            <img src={asset(p.logo)} alt={p.name} title={p.name} loading="lazy" className="max-h-full max-w-[130px] object-contain lg:max-w-[150px]" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The selling points, as one flat line under the slider. */
 function ValueStrip() {
   const items = [
@@ -387,6 +406,7 @@ export function Home() {
       <div className="min-w-0 flex-1">
         <div className="mb-3 md:hidden"><SearchBar v={V} id="q-hero" /></div>
         <HeroSlider slides={heroSlides(V)} look="app" />
+        <PartnersStrip />
         <ValueStrip />
 
         <section className="pt-6">

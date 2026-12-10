@@ -38,6 +38,7 @@ writes the site to `out/`.
 | `data/refile.json` | Website-only filing changes on top of the Blue Link categories (e.g. every edible item under Food & Snacks). Blue Link is not changed. |
 | `components/cart.tsx` | The cart and "Request a quote". The cart is kept in the visitor's browser (products only); the request opens the visitor's email app with the list filled in. Nothing is sent to or stored by the website. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
+| `site.partners` in `lib/site.ts`, `public/img/partners/` | The "Our partners" logo strip under the App home slider. The logos were cut from a mockup screenshot, so ask the client for the official logo files, and confirm each hotel group is a current customer that is OK with being shown, before launch. An empty list hides the strip. |
 | `public/img/feature-*.webp` | The photos on the two big "Popular categories" tiles (App home page), made from the catalog's own sharpest product shots. Swap in real photography by replacing the files, or change which file each tile uses in `FEATURED` in `components/variants/app.tsx`. |
 | `components/ui.tsx` | The shared design: colours, type, cards, buttons, search. Change the look here. |
 | `lib/solutions.ts` | The "Shop by industry" pages and Room-in-a-Box packages (from the client's improvement plan): names, wording and which categories each shows. Add an industry by copying an entry. App layout only. |
