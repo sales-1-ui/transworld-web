@@ -76,6 +76,17 @@ their Quote Basket; those live in the current site's session. The current
 site's developer could add a tiny read-only status address (logged in or not,
 basket count) to allow that later.
 
+## Cost
+
+- Cloudflare Pages: free.
+- The Worker runs for every file the new pages load. A first visit to the home
+  page makes about 100 requests (page, code and photos). Return visits make
+  far fewer, because `public/_headers` lets browsers keep those files. The free
+  Workers plan allows 100,000 requests a day, so roughly 1,000 new visitors a
+  day. Above that, Workers Paid is US$5 a month for 10 million. Set the routes'
+  failure mode to "fail open": then, if the limit is ever hit, visitors get the
+  current home page instead of an error.
+
 ## Checks
 
 `npm run check` runs after a build. GitHub Actions runs it before every deploy.

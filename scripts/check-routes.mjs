@@ -26,7 +26,7 @@ const files = [];
 })(OUT);
 
 // 1a. Top-level files and folders: each must be served by the Worker, or be one the host uses itself.
-const HOST_ONLY = new Set([".nojekyll", "404", "404.html", "_not-found"]);
+const HOST_ONLY = new Set([".nojekyll", "_headers", "404", "404.html", "_not-found"]);
 for (const name of readdirSync(OUT)) {
   if (HOST_ONLY.has(name)) continue;
   const path = statSync(join(OUT, name)).isDirectory() ? `/${name}/x` : `/${name}`;
