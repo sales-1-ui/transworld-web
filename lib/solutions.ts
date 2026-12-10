@@ -38,7 +38,7 @@ export type Industry = {
   photo?: { src: string; alt: string };
 };
 
-// From the plan's list; more to come (student housing, gyms, developers...).
+// From the plan's list; still to come: property developers, restaurants, commercial laundries.
 // Add one by copying an entry; the client should approve each.
 export const INDUSTRY_PAGES: Industry[] = [
   {
@@ -146,6 +146,33 @@ export const INDUSTRY_PAGES: Industry[] = [
     pkg: "senior-living",
   },
   {
+    slug: "student-housing",
+    name: "Student Housing",
+    audience: "student housing",
+    noun: "residence",
+    formIndustry: "Student housing",
+    title: "Student housing supplies",
+    intro:
+      "Twin bedding, towels, beds and suite essentials for student residences, ordered in bulk and ready for move-in day.",
+    points: ["Twin bedding and mattress pads", "Beds, lamps, fridges and microwaves", "Bulk orders for move-in"],
+    cats: [
+      "bath-and-bed-linens/bed-linens/sheets",
+      "bath-and-bed-linens/bed-linens/pillows",
+      "furnishings/beds-and-mattresses",
+      "appliances/refrigerators",
+      "bath-and-bed-linens/bed-linens/mattress-pads",
+      "bath-and-bed-linens/bed-linens/blankets",
+      "bath-and-bed-linens/bed-linens/bed-bug-encasements",
+      "bath-and-bed-linens/bath-linens/bath-towels",
+      "furnishings/lamps",
+      "appliances/microwaves",
+      "furnishings/hangers",
+      "housekeeping-and-maintenance/waste-and-recycling",
+    ],
+    // Furnished suites: the closest of the plan's six packages.
+    pkg: "furnished-apartment",
+  },
+  {
     slug: "spas-and-wellness",
     name: "Spas & Wellness",
     audience: "spas and wellness centres",
@@ -171,6 +198,31 @@ export const INDUSTRY_PAGES: Industry[] = [
     ],
     // The plan asks for distinct, premium imagery for spas: Transworld's own robe and towel photo.
     photo: { src: "/img/spa-linens-large.jpg", alt: "White bathrobe, towels and slippers on a spa bench" },
+  },
+  {
+    slug: "gyms-and-fitness",
+    name: "Gyms & Fitness",
+    audience: "gyms and fitness facilities",
+    noun: "facility",
+    formIndustry: "Gym or fitness facility",
+    title: "Gym & fitness facility supplies",
+    intro:
+      "Locker-room and front-desk supplies: towels by the case, shower amenities, hair dryers and the cleaning supplies to keep every room spotless.",
+    points: ["Hand and bath towels by the case", "Locker-room amenities and hair dryers", "Cleaning and waste supplies"],
+    cats: [
+      "bath-and-bed-linens/bath-linens/hand-towels",
+      "bath-and-bed-linens/bath-linens/bath-towels",
+      "housekeeping-and-maintenance/cleaning",
+      "guest-bath/hair-dryers",
+      "guest-bath/shower-items",
+      "amenities/amenity-collections",
+      "guest-bath/mirrors",
+      "amenities/personal-care",
+      "housekeeping-and-maintenance/carts",
+      "housekeeping-and-maintenance/waste-and-recycling",
+      "housekeeping-and-maintenance/vacuums",
+      "lobby/matting",
+    ],
   },
 ];
 

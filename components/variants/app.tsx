@@ -321,6 +321,32 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
   );
 }
 
+/**
+ * The home page industry cards: every industry, then Room-in-a-Box. Each card
+ * shows two pictures from its own categories, skipping any picture an earlier
+ * card already used, so the same sheets photo doesn't repeat down the grid.
+ */
+function industryCards() {
+  const used = new Set<string>();
+  return [
+    ...INDUSTRY_PAGES.map((i) => ({ key: i.slug, name: i.name, intro: i.intro, href: industryHref(i.slug), cats: i.cats })),
+    {
+      key: "room-in-a-box",
+      name: "Room-in-a-Box packages",
+      intro: "Complete property packages for hotels, rentals, camps, senior living, apartments and restaurants.",
+      href: h("/room-in-a-box/"),
+      cats: PACKAGES[0].includes.map((x) => x.cat),
+    },
+  ].map((card) => {
+    const cats = card.cats.map(catOf).filter((c) => c.image);
+    const fresh = cats.filter((c) => !used.has(c.image!));
+    // Fall back to repeats only if a card runs out of new pictures.
+    const pics = [...fresh, ...cats.filter((c) => !fresh.includes(c))].slice(0, 2);
+    pics.forEach((c) => used.add(c.image!));
+    return { ...card, pics };
+  });
+}
+
 /** The selling points, as one flat line under the slider. */
 function ValueStrip() {
   const items = [
@@ -372,24 +398,15 @@ export function Home() {
 
         <section className="pt-8">
           <SectionHeader title="Shop by industry" />
-          {/* Every industry, then Room-in-a-Box: six cards, full rows at 2 and 3 across. */}
-          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-4">
-            {[
-              ...INDUSTRY_PAGES.map((i) => ({ key: i.slug, name: i.name, intro: i.intro, href: industryHref(i.slug), cats: i.cats })),
-              {
-                key: "room-in-a-box",
-                name: "Room-in-a-Box packages",
-                intro: "Complete property packages for hotels, rentals, camps, senior living, apartments and restaurants.",
-                href: h("/room-in-a-box/"),
-                cats: PACKAGES[0].includes.map((x) => x.cat),
-              },
-            ].map((i) => (
+          {/* Eight cards: full rows at 2 and 4 across. */}
+          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
+            {industryCards().map((i) => (
               <li key={i.key}>
                 <Link href={i.href} className="group block">
-                  <span className="grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100 max-md:[&>*:nth-child(n+3)]:hidden md:grid-cols-4">
-                    {i.cats.slice(0, 4).map((k) => (
-                      <span key={k} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
-                        <CategoryImage cat={catOf(k)} className="size-full" />
+                  <span className="grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100">
+                    {i.pics.map((c) => (
+                      <span key={c.href} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
+                        <CategoryImage cat={c} className="size-full" />
                       </span>
                     ))}
                   </span>
