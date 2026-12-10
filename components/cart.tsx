@@ -121,6 +121,8 @@ export function CartButton({
   showLabel = true,
   labelClass = "",
   badgeClass = "bg-brand-red text-white",
+  iconClass = "",
+  current = false,
 }: {
   v: VariantId;
   className?: string;
@@ -129,17 +131,29 @@ export function CartButton({
   /** e.g. "max-lg:sr-only" to show the word only on wide screens. */
   labelClass?: string;
   badgeClass?: string;
+  /** Extra classes for the box around the icon (the phone tab bar's highlight). */
+  iconClass?: string;
+  /** True on the cart page itself. */
+  current?: boolean;
 }) {
   const { count } = useCart();
   return (
-    <Link href={vh(v, "/cart/")} className={`relative inline-flex items-center gap-2 ${className}`} aria-label={`${label}, ${plural(count, "item")}`}>
-      <span className="relative">
-        <CartIcon />
-        {count > 0 && (
-          <span className={`absolute -right-2.5 -top-2 grid min-w-[1.15rem] place-items-center rounded-full px-1 text-[10px] font-bold leading-[1.15rem] ${badgeClass}`}>
-            {count > 99 ? "99+" : count}
-          </span>
-        )}
+    <Link
+      href={vh(v, "/cart/")}
+      aria-current={current ? "page" : undefined}
+      className={`relative inline-flex items-center gap-2 ${className}`}
+      aria-label={`${label}, ${plural(count, "item")}`}
+    >
+      {/* The badge hangs off the icon itself, not the (possibly wider) box around it. */}
+      <span className={iconClass}>
+        <span className="relative block">
+          <CartIcon />
+          {count > 0 && (
+            <span className={`absolute -right-2.5 -top-2 grid min-w-[1.15rem] place-items-center rounded-full px-1 text-[10px] font-bold leading-[1.15rem] ${badgeClass}`}>
+              {count > 99 ? "99+" : count}
+            </span>
+          )}
+        </span>
       </span>
       {showLabel && <span className={labelClass}>{label}</span>}
     </Link>

@@ -31,6 +31,7 @@ import {
 } from "@/components/shared";
 import { SearchBar, SectionHeader, Wordmark, text } from "@/components/ui";
 import { CartButton } from "@/components/cart";
+import { AppTabBar } from "@/components/AppTabBar";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { plural } from "@/lib/format";
@@ -229,25 +230,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        <ul className="grid grid-cols-5 text-[11px] font-semibold text-slate-600">
-          {[
-            { name: "Home", href: h("/"), icon: <HomeIcon /> },
-            { name: "Categories", href: h("/c"), icon: <GridIcon /> },
-            { name: "Search", href: h("/search"), icon: <SearchIcon /> },
-          ].map((t) => (
-            <li key={t.name}>
-              <Link href={t.href} className="flex flex-col items-center gap-1 py-2.5 hover:text-navy-900">{t.icon}{t.name}</Link>
-            </li>
-          ))}
-          <li>
-            <CartButton v={V} className="w-full flex-col !gap-1 py-2.5 hover:text-navy-900" />
-          </li>
-          <li>
-            <a href={site.phoneHref} className="flex flex-col items-center gap-1 py-2.5 text-brand-red"><PhoneIcon className="size-5" />Call</a>
-          </li>
-        </ul>
-      </nav>
+      <AppTabBar />
     </div>
   );
 }
