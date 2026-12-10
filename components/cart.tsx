@@ -304,59 +304,29 @@ export function CartPage() {
         <h1 className={`mt-4 ${text.h2}`}>Your cart is empty</h1>
         <p className="mt-2 text-slate-600">Add products to your cart, then send us one quote request for everything.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={"/c/"} className={btn.primary}>Browse products</Link>
+          <Link href="/c/" className={btn.primary}>Browse products</Link>
           <a href={site.phoneHref} className={btn.secondary}><PhoneIcon /> Call {site.phone}</a>
         </div>
       </div>
     );
   }
 
-  const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-sky-400";
-  const lbl = "block text-sm font-medium text-slate-700";
+  const field = "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 focus:outline-2 focus:outline-sky-400";
+  const lbl = "block text-sm font-semibold text-slate-700";
 
+  // Wide screens: the request form is the big panel on the left; the cart is a
+  // narrow list on the right with its own scroll, so a long list never pushes
+  // the form down. Phones: the short list first, then the form.
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Your cart</h1>
-        <p className="text-sm text-slate-500">{plural(items.length, "product")}</p>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Request a quote</h1>
+      <p className="mt-1 text-slate-600">Send your list to our sales team for trade pricing and stock.</p>
 
-      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <ul className="divide-y divide-slate-200">
-            {items.map((i) => (
-              <li key={i.slug} className="flex items-center gap-3 p-3 sm:gap-4">
-                <Link href={productHref(i.slug)} className="size-16 shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-100">
-                  <ProductImage product={i} className="size-full" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <Link href={productHref(i.slug)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-navy-700">
-                    {i.name}
-                  </Link>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => cart.remove(i.slug)}
-                  aria-label={`Remove ${i.name}`}
-                  className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-brand-red"
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm">
-            <Link href={"/c/"} className="font-semibold text-navy-900 hover:text-brand-red">← Keep shopping</Link>
-            <button type="button" onClick={() => cart.clear()} className="font-semibold text-slate-500 hover:text-brand-red">
-              Empty cart
-            </button>
-          </div>
-        </div>
-
-        <aside className="rounded-xl border border-slate-200 bg-white p-5 lg:sticky lg:top-28">
-          <h2 className="text-lg font-bold text-navy-900">Request a quote</h2>
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <section aria-labelledby="quote-form-title" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+          <h2 id="quote-form-title" className="text-xl font-bold text-navy-900">Your details</h2>
           {sent ? (
-            <div className="mt-3 space-y-3 text-sm text-slate-700" role="status">
+            <div className="mt-4 space-y-3 text-slate-700" role="status">
               <p>
                 Your email app should now be open with your request filled in.{" "}
                 <strong>Press Send there to finish.</strong>
@@ -372,7 +342,7 @@ export function CartPage() {
             </div>
           ) : (
             <form
-              className="mt-3 space-y-3"
+              className="mt-4 space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 const to = site.email ? encodeURIComponent(site.email) : "";
@@ -380,15 +350,14 @@ export function CartPage() {
                 setSent(true);
               }}
             >
-              <p className="text-sm text-slate-600">Send this list to our sales team for trade pricing and stock.</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className={lbl}>Your name *<input required autoComplete="name" value={contact.name} onChange={set("name")} className={field} /></label>
                 <label className={lbl}>Property / company *<input required autoComplete="organization" value={contact.company} onChange={set("company")} className={field} /></label>
                 <label className={lbl}>Email *<input required type="email" autoComplete="email" value={contact.email} onChange={set("email")} className={field} /></label>
                 <label className={lbl}>Phone<input type="tel" autoComplete="tel" value={contact.phone} onChange={set("phone")} className={field} /></label>
               </div>
-              <label className={lbl}>City<input autoComplete="address-level2" value={contact.city} onChange={set("city")} className={field} /></label>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className={lbl}>City<input autoComplete="address-level2" value={contact.city} onChange={set("city")} className={field} /></label>
                 <label className={lbl}>
                   Industry
                   <select value={contact.industry} onChange={set("industry")} className={field}>
@@ -398,13 +367,49 @@ export function CartPage() {
                 </label>
                 <label className={lbl}>Rooms / units<input inputMode="numeric" value={contact.rooms} onChange={set("rooms")} placeholder="e.g. 120" className={field} /></label>
               </div>
-              <label className={lbl}>Notes<textarea rows={3} value={contact.notes} onChange={set("notes")} placeholder="Delivery date, sizes, colours…" className={field} /></label>
-              <button type="submit" className={`${btn.primary} w-full`}>Request a quote</button>
-              <p className="text-xs leading-relaxed text-slate-500">
-                Opens your email app with the request ready to send. Nothing you type here is stored on this website.
-              </p>
+              <label className={lbl}>Notes<textarea rows={5} value={contact.notes} onChange={set("notes")} placeholder="Delivery date, sizes, colours…" className={field} /></label>
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
+                <button type="submit" className={`${btn.primary} w-full shrink-0 whitespace-nowrap sm:w-auto sm:px-10`}>Request a quote</button>
+                <p className="text-xs leading-relaxed text-slate-500">
+                  Opens your email app with the request ready to send. Nothing you type here is stored on this website.
+                </p>
+              </div>
             </form>
           )}
+        </section>
+
+        <aside aria-labelledby="cart-list-title" className="order-first overflow-hidden rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-28 lg:order-none">
+          <div className="flex items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3">
+            <h2 id="cart-list-title" className="font-bold text-navy-900">Your cart</h2>
+            <p className="text-sm text-slate-500">{plural(items.length, "product")}</p>
+          </div>
+          {/* Its own scroll: about four rows show, the next one peeks out to say there's more. */}
+          <ul className="max-h-80 divide-y divide-slate-200 overflow-y-auto overscroll-contain">
+            {items.map((i) => (
+              <li key={i.slug} className="flex items-center gap-3 px-3 py-2.5">
+                <Link href={productHref(i.slug)} className="size-12 shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-100">
+                  <ProductImage product={i} className="size-full" />
+                </Link>
+                <Link href={productHref(i.slug)} className="line-clamp-2 min-w-0 flex-1 text-sm font-medium leading-snug text-slate-900 hover:text-navy-700">
+                  {i.name}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => cart.remove(i.slug)}
+                  aria-label={`Remove ${i.name}`}
+                  className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-brand-red"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+            <Link href="/c/" className="font-semibold text-navy-900 hover:text-brand-red">← Keep shopping</Link>
+            <button type="button" onClick={() => cart.clear()} className="font-semibold text-slate-500 hover:text-brand-red">
+              Empty cart
+            </button>
+          </div>
         </aside>
       </div>
     </div>
