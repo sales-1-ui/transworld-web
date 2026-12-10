@@ -4,6 +4,10 @@
 // holds product details only: no names, emails or prices. "Request a quote"
 // opens the visitor's email app with the list filled in, so nothing is sent to
 // or stored by this website, and nothing is written into Blue Link.
+//
+// Like the old site's "Request Quote", it is a list of products with no
+// quantities: a product is either in the cart or not, and sales works out
+// quantities with the customer.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { site, type VariantId } from "@/lib/site";
@@ -12,12 +16,11 @@ import { btn, text } from "@/components/styles";
 import { plural } from "@/lib/format";
 import { INDUSTRIES } from "@/lib/solutions";
 
-export type CartItem = { slug: string; sku: string; name: string; image: string | null; qty: number };
-type CartProduct = Omit<CartItem, "qty">;
+export type CartItem = { slug: string; sku: string; name: string; image: string | null };
+type CartProduct = CartItem;
 
 const KEY = "transworld-quote-cart";
 const CHANGED = "transworld-cart-changed";
-const MAX_QTY = 9999;
 const EMPTY: CartItem[] = [];
 
 let cachedRaw: string | null = null;
@@ -31,9 +34,7 @@ const isItem = (x: unknown): x is CartItem => {
     typeof i.sku === "string" &&
     typeof i.name === "string" &&
     // Only our own product photos; anything else shows the placeholder.
-    (i.image === null || (typeof i.image === "string" && i.image.startsWith("/products/"))) &&
-    Number.isInteger(i.qty) &&
-    i.qty > 0
+    (i.image === null || (typeof i.image === "string" && i.image.startsWith("/products/")))
   );
 };
 
@@ -48,7 +49,8 @@ function read(): CartItem[] {
   cachedRaw = raw;
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    cached = Array.isArray(parsed) ? parsed.filter(isItem) : EMPTY;
+    // Keep only the fields we use (carts saved before quantities were removed had a qty).
+    cached = Array.isArray(parsed) ? parsed.filter(isItem).map(({ slug, sku, name, image }) => ({ slug, sku, name, image })) : EMPTY;
   } catch {
     cached = EMPTY;
   }
@@ -73,20 +75,12 @@ function subscribe(onChange: () => void) {
   };
 }
 
-const clampQty = (n: number) => Math.min(MAX_QTY, Math.max(1, Math.round(n) || 1));
-
 export const cart = {
-  add(p: CartProduct, qty = 1) {
+  /** Adds a product once; adding one that's already in the cart changes nothing. */
+  add(p: CartProduct) {
     const items = read();
-    const found = items.find((i) => i.slug === p.slug);
-    write(
-      found
-        ? items.map((i) => (i === found ? { ...i, qty: clampQty(i.qty + qty) } : i))
-        : [...items, { slug: p.slug, sku: p.sku, name: p.name, image: p.image, qty: clampQty(qty) }],
-    );
-  },
-  setQty(slug: string, qty: number) {
-    write(read().map((i) => (i.slug === slug ? { ...i, qty: clampQty(qty) } : i)));
+    if (items.some((i) => i.slug === p.slug)) return;
+    write([...items, { slug: p.slug, sku: p.sku, name: p.name, image: p.image }]);
   },
   remove(slug: string) {
     write(read().filter((i) => i.slug !== slug));
@@ -98,7 +92,7 @@ export const cart = {
 
 export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
-  return { items, count: items.reduce((n, i) => n + i.qty, 0) };
+  return { items, count: items.length };
 }
 
 const productHref = (v: VariantId, slug: string) => vh(v, `/product/?p=${encodeURIComponent(slug)}`);
@@ -142,7 +136,7 @@ export function CartButton({
       href={vh(v, "/cart/")}
       aria-current={current ? "page" : undefined}
       className={`relative inline-flex items-center gap-2 ${className}`}
-      aria-label={`${label}, ${plural(count, "item")}`}
+      aria-label={`${label}, ${plural(count, "product")}`}
     >
       {/* The badge hangs off the icon itself, not the (possibly wider) box around it. */}
       <span className={iconClass}>
@@ -171,8 +165,9 @@ function useFlash(ms = 1600): [boolean, () => void] {
 }
 
 /**
- * One-tap "Add to cart" (adds 1). "card": small, full width, at the bottom of
- * a product card. "bar": the red button in the App layout's phone action bar.
+ * One-tap "Add to cart". Once the product is in the cart the button shows
+ * "In cart" and does nothing more. "card": small, full width, at the bottom
+ * of a product card. "bar": the red button in the App layout's phone action bar.
  */
 export function AddToCartSmall({
   product,
@@ -185,92 +180,74 @@ export function AddToCartSmall({
 }) {
   const { items } = useCart();
   const [added, flash] = useFlash();
-  const inCart = items.find((i) => i.slug === product.slug)?.qty ?? 0;
+  const inCart = items.some((i) => i.slug === product.slug);
   const look =
     variant === "bar"
-      ? "h-11 shrink-0 rounded-lg bg-brand-red px-4 text-sm text-white hover:bg-brand-red-dark"
+      ? `h-11 shrink-0 rounded-lg px-4 text-sm text-white ${inCart ? "bg-navy-900" : "bg-brand-red hover:bg-brand-red-dark"}`
       : `h-8 w-full rounded-lg border text-xs ${
-          added || inCart ? "border-navy-900 bg-navy-900 text-white" : "border-slate-300 bg-white text-navy-900 hover:border-navy-900"
+          inCart ? "border-navy-900 bg-navy-900 text-white" : "border-slate-300 bg-white text-navy-900 hover:border-navy-900"
         }`;
+  const icon = variant === "bar" ? "size-4" : "size-3.5";
   return (
     <button
       type="button"
+      disabled={inCart}
       onClick={() => {
         cart.add(product);
         flash();
       }}
-      className={`relative z-10 flex items-center justify-center gap-1.5 font-semibold transition ${look} ${className}`}
+      className={`relative z-10 flex items-center justify-center gap-1.5 font-semibold transition disabled:cursor-default ${look} ${className}`}
     >
-      <CartIcon className={variant === "bar" ? "size-4" : "size-3.5"} />
-      {added ? "Added" : inCart ? `In cart (${inCart}) · Add 1` : "Add to cart"}
+      {inCart ? <CheckIcon className={icon} /> : <CartIcon className={icon} />}
+      {added ? "Added" : inCart ? "In cart" : "Add to cart"}
     </button>
   );
 }
 
-/** Quantity box and "Add to cart" for product pages. */
-export function AddToCart({ v, product, className = "" }: { v: VariantId; product: CartProduct; className?: string }) {
-  const [qty, setQty] = useState(1);
-  const [added, flash] = useFlash(4000);
-  const { items } = useCart();
-  const inCart = items.find((i) => i.slug === product.slug)?.qty ?? 0;
+function CheckIcon({ className = "size-5" }: { className?: string }) {
   return (
-    <div className={className}>
-      <div className="flex gap-2">
-        <QtyBox value={qty} onChange={setQty} label={`Quantity of ${product.name}`} />
-        <button
-          type="button"
-          onClick={() => {
-            cart.add(product, qty);
-            flash();
-          }}
-          className={`${btn.primary} flex-1`}
-        >
-          <CartIcon /> Add to cart
-        </button>
-      </div>
-      <p className="mt-2 min-h-5 text-sm text-slate-600" role="status">
-        {added ? (
-          <>
-            Added {qty} to your cart.{" "}
-            <Link href={vh(v, "/cart/")} className="font-semibold text-brand-red hover:underline">
-              View cart &amp; request a quote →
-            </Link>
-          </>
-        ) : inCart > 0 ? (
-          <>
-            {inCart} in your cart.{" "}
-            <Link href={vh(v, "/cart/")} className="font-semibold text-brand-red hover:underline">
-              Request a quote →
-            </Link>
-          </>
-        ) : (
-          "Add items to your cart, then request one quote for all of them."
-        )}
-      </p>
-    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className={className} aria-hidden>
+      <path d="m5 12 5 5 9-10" />
+    </svg>
   );
 }
 
-function QtyBox({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
-  const step = "grid size-full place-items-center text-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30";
+/**
+ * "Add to cart" for product pages. No quantity: once the product is in the
+ * cart, the button turns into a link to the cart to request the quote.
+ */
+export function AddToCart({ v, product, className = "" }: { v: VariantId; product: CartProduct; className?: string }) {
+  const [added, flash] = useFlash(4000);
+  const { items } = useCart();
+  const inCart = items.some((i) => i.slug === product.slug);
   return (
-    <div className="grid h-12 w-32 shrink-0 grid-cols-3 items-center overflow-hidden rounded-lg border border-slate-300 bg-white">
-      <button type="button" className={step} onClick={() => onChange(clampQty(value - 1))} disabled={value <= 1} aria-label="One less">
-        −
-      </button>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={MAX_QTY}
-        value={value}
-        onChange={(e) => onChange(clampQty(Number(e.target.value)))}
-        aria-label={label}
-        className="h-full w-full appearance-none bg-transparent text-center font-semibold text-slate-900 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
-      />
-      <button type="button" className={step} onClick={() => onChange(clampQty(value + 1))} aria-label="One more">
-        +
-      </button>
+    <div className={className}>
+      {inCart ? (
+        <Link
+          href={vh(v, "/cart/")}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-5 py-3 font-semibold text-white transition hover:bg-navy-800"
+        >
+          <CheckIcon /> In your cart · Request a quote
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            cart.add(product);
+            flash();
+          }}
+          className={`${btn.primary} w-full`}
+        >
+          <CartIcon /> Add to cart
+        </button>
+      )}
+      <p className="mt-2 min-h-5 text-sm text-slate-600" role="status">
+        {added
+          ? "Added to your cart. Add anything else you need, then request one quote for everything."
+          : inCart
+            ? "Already in your cart."
+            : "Add items to your cart, then request one quote for all of them."}
+      </p>
     </div>
   );
 }
@@ -279,7 +256,7 @@ type Contact = { name: string; company: string; email: string; phone: string; ci
 
 /** The cart as lines of a quote request. Item numbers are for sales; shoppers don't see them on the site. */
 export function cartLines(items: CartItem[]) {
-  return [`Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.name}  x ${i.qty}  (item # ${i.sku})`)];
+  return [`Items (${items.length}):`, ...items.map((i, n) => `${n + 1}. ${i.name}  (item # ${i.sku})`)];
 }
 
 function requestText(items: CartItem[], c: Contact) {
@@ -299,9 +276,9 @@ function requestText(items: CartItem[], c: Contact) {
   return lines.join("\n");
 }
 
-/** The cart page: the list, quantities, and the quote request form. */
+/** The cart page: the list and the quote request form. */
 export function CartPage({ v }: { v: VariantId }) {
-  const { items, count } = useCart();
+  const { items } = useCart();
   const [contact, setContact] = useState<Contact>({ name: "", company: "", email: "", phone: "", city: "", industry: "", rooms: "", notes: "" });
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -343,9 +320,7 @@ export function CartPage({ v }: { v: VariantId }) {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Your cart</h1>
-        <p className="text-sm text-slate-500">
-          {plural(items.length, "product")} · {plural(count, "unit")}
-        </p>
+        <p className="text-sm text-slate-500">{plural(items.length, "product")}</p>
       </div>
 
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_380px]">
@@ -361,18 +336,14 @@ export function CartPage({ v }: { v: VariantId }) {
                     {i.name}
                   </Link>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                  <div className="scale-90 sm:scale-100">
-                    <QtyBox value={i.qty} onChange={(n) => cart.setQty(i.slug, n)} label={`Quantity of ${i.name}`} />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => cart.remove(i.slug)}
-                    className="rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-brand-red"
-                  >
-                    Remove
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => cart.remove(i.slug)}
+                  aria-label={`Remove ${i.name}`}
+                  className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-brand-red"
+                >
+                  Remove
+                </button>
               </li>
             ))}
           </ul>
