@@ -1,4 +1,4 @@
-// Shared class names for buttons and text, used by every layout and by the
+// Shared class names for buttons and text, used by the pages and by the
 // client-side cart. Kept apart from ui.tsx so client components can use them
 // without importing the whole UI kit.
 export const btn = {

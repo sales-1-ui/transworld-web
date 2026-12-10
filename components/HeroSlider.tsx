@@ -21,37 +21,15 @@ export type Slide = {
   cta2?: { label: string; href: string };
 };
 
-const looks = {
-  // Classic: contained, squarer corners, moderate type.
-  classic: {
-    frame: "min-h-[340px] rounded-xl sm:min-h-[360px]",
-    pad: "px-6 sm:px-10",
-    title: "text-[1.7rem] sm:text-4xl",
-    textSize: "text-sm sm:text-base",
-    btn1: "rounded-lg",
-    btn2: "rounded-lg",
-    chip: "rounded-md bg-white/10",
-  },
-  // Showcase: full width, big type, pills.
-  showcase: {
-    frame: "min-h-[360px] rounded-3xl sm:min-h-[420px]",
-    pad: "px-6 sm:px-12 lg:px-16",
-    title: "text-[1.9rem] sm:text-5xl",
-    textSize: "text-base sm:text-lg",
-    btn1: "rounded-full",
-    btn2: "rounded-full",
-    chip: "rounded-full bg-white/15 backdrop-blur",
-  },
-  // App: short and tight.
-  app: {
-    frame: "min-h-[300px] rounded-2xl sm:min-h-[320px]",
-    pad: "px-5 sm:px-8",
-    title: "text-[1.6rem] sm:text-4xl",
-    textSize: "text-sm sm:text-base",
-    btn1: "rounded-lg",
-    btn2: "rounded-lg",
-    chip: "rounded-full bg-white/10",
-  },
+// Short and tight, to leave room for the categories below.
+const L = {
+  frame: "min-h-[300px] rounded-2xl sm:min-h-[320px]",
+  pad: "px-5 sm:px-8",
+  title: "text-[1.6rem] sm:text-4xl",
+  textSize: "text-sm sm:text-base",
+  btn1: "rounded-lg",
+  btn2: "rounded-lg",
+  chip: "rounded-full bg-white/10",
 };
 
 /** next/link for pages on this site, a plain link for tel: and the like. */
@@ -71,8 +49,7 @@ function Arrow({ dir }: { dir: "prev" | "next" }) {
   );
 }
 
-export function HeroSlider({ slides, look }: { slides: Slide[]; look: keyof typeof looks }) {
-  const L = looks[look];
+export function HeroSlider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const go = (n: number) => setI((n + slides.length) % slides.length);

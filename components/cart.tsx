@@ -10,8 +10,8 @@
 // quantities with the customer.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { site, type VariantId } from "@/lib/site";
-import { PhoneIcon, ProductImage, vh } from "@/components/shared";
+import { site } from "@/lib/site";
+import { PhoneIcon, ProductImage } from "@/components/shared";
 import { btn, text } from "@/components/styles";
 import { plural } from "@/lib/format";
 import { INDUSTRIES } from "@/lib/solutions";
@@ -95,7 +95,7 @@ export function useCart() {
   return { items, count: items.length };
 }
 
-const productHref = (v: VariantId, slug: string) => vh(v, `/product/?p=${encodeURIComponent(slug)}`);
+const productHref = (slug: string) => `/product/?p=${encodeURIComponent(slug)}`;
 
 export function CartIcon({ className = "size-5" }: { className?: string }) {
   return (
@@ -109,7 +109,6 @@ export function CartIcon({ className = "size-5" }: { className?: string }) {
 
 /** Header link to the cart, with a count badge. */
 export function CartButton({
-  v,
   className = "",
   label = "Cart",
   showLabel = true,
@@ -118,7 +117,6 @@ export function CartButton({
   iconClass = "",
   current = false,
 }: {
-  v: VariantId;
   className?: string;
   label?: string;
   showLabel?: boolean;
@@ -133,7 +131,7 @@ export function CartButton({
   const { count } = useCart();
   return (
     <Link
-      href={vh(v, "/cart/")}
+      href={"/cart/"}
       aria-current={current ? "page" : undefined}
       className={`relative inline-flex items-center gap-2 ${className}`}
       aria-label={`${label}, ${plural(count, "product")}`}
@@ -216,7 +214,7 @@ function CheckIcon({ className = "size-5" }: { className?: string }) {
  * "Add to cart" for product pages. No quantity: once the product is in the
  * cart, the button turns into a link to the cart to request the quote.
  */
-export function AddToCart({ v, product, className = "" }: { v: VariantId; product: CartProduct; className?: string }) {
+export function AddToCart({ product, className = "" }: { product: CartProduct; className?: string }) {
   const [added, flash] = useFlash(4000);
   const { items } = useCart();
   const inCart = items.some((i) => i.slug === product.slug);
@@ -224,7 +222,7 @@ export function AddToCart({ v, product, className = "" }: { v: VariantId; produc
     <div className={className}>
       {inCart ? (
         <Link
-          href={vh(v, "/cart/")}
+          href={"/cart/"}
           className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-navy-900 px-5 py-3 font-semibold text-white transition hover:bg-navy-800"
         >
           <CheckIcon /> In your cart · Request a quote
@@ -277,7 +275,7 @@ function requestText(items: CartItem[], c: Contact) {
 }
 
 /** The cart page: the list and the quote request form. */
-export function CartPage({ v }: { v: VariantId }) {
+export function CartPage() {
   const { items } = useCart();
   const [contact, setContact] = useState<Contact>({ name: "", company: "", email: "", phone: "", city: "", industry: "", rooms: "", notes: "" });
   const [sent, setSent] = useState(false);
@@ -306,7 +304,7 @@ export function CartPage({ v }: { v: VariantId }) {
         <h1 className={`mt-4 ${text.h2}`}>Your cart is empty</h1>
         <p className="mt-2 text-slate-600">Add products to your cart, then send us one quote request for everything.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={vh(v, "/c/")} className={btn.primary}>Browse products</Link>
+          <Link href={"/c/"} className={btn.primary}>Browse products</Link>
           <a href={site.phoneHref} className={btn.secondary}><PhoneIcon /> Call {site.phone}</a>
         </div>
       </div>
@@ -328,11 +326,11 @@ export function CartPage({ v }: { v: VariantId }) {
           <ul className="divide-y divide-slate-200">
             {items.map((i) => (
               <li key={i.slug} className="flex items-center gap-3 p-3 sm:gap-4">
-                <Link href={productHref(v, i.slug)} className="size-16 shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-100">
+                <Link href={productHref(i.slug)} className="size-16 shrink-0 rounded-lg bg-white p-1 ring-1 ring-slate-100">
                   <ProductImage product={i} className="size-full" />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <Link href={productHref(v, i.slug)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-navy-700">
+                  <Link href={productHref(i.slug)} className="line-clamp-2 text-sm font-medium text-slate-900 hover:text-navy-700">
                     {i.name}
                   </Link>
                 </div>
@@ -348,7 +346,7 @@ export function CartPage({ v }: { v: VariantId }) {
             ))}
           </ul>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm">
-            <Link href={vh(v, "/c/")} className="font-semibold text-navy-900 hover:text-brand-red">← Keep shopping</Link>
+            <Link href={"/c/"} className="font-semibold text-navy-900 hover:text-brand-red">← Keep shopping</Link>
             <button type="button" onClick={() => cart.clear()} className="font-semibold text-slate-500 hover:text-brand-red">
               Empty cart
             </button>

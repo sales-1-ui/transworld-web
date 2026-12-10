@@ -4,15 +4,13 @@ import Link from "next/link";
 import { getSampleProducts } from "@/lib/catalog";
 import { asset } from "@/lib/site";
 import { INDUSTRY_PAGES, type Industry } from "@/lib/solutions";
-import { CategoryImage, vh } from "@/components/shared";
+import { CategoryImage } from "@/components/shared";
 import { SectionHeader } from "@/components/ui";
 import { ProjectQuote } from "@/components/ProjectQuote";
 import { plural } from "@/lib/format";
 import { Row, wrap } from "./app-views";
 import { Sidebar, catOf, industryHref } from "./app";
 
-const V = "app" as const;
-const h = (p: string) => vh(V, p);
 
 function Check() {
   return (
@@ -52,7 +50,7 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
   const others = INDUSTRY_PAGES.filter((x) => x.slug !== i.slug);
   return (
     <Frame current={industryHref(i.slug)}>
-      <Trail items={[{ name: "Home", href: h("/") }, { name: "Shop by industry" }, { name: i.name }]} />
+      <Trail items={[{ name: "Home", href: "/" }, { name: "Shop by industry" }, { name: i.name }]} />
 
       <header className="mt-3 grid items-center gap-6 overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 to-navy-800 p-6 text-white sm:p-8 lg:grid-cols-[1fr_320px]">
         <div>
@@ -81,11 +79,11 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
       </header>
 
       <section className="pt-8">
-        <SectionHeader title={`Popular for ${i.audience}`} href={h("/c")} linkText="All Categories" />
+        <SectionHeader title={`Popular for ${i.audience}`} href={"/c"} linkText="All Categories" />
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
           {cats.map((c) => (
             <li key={c.href}>
-              <Link href={h(c.href)} className="group block text-center">
+              <Link href={c.href} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                   <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                 </span>
@@ -99,7 +97,7 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
 
       <div className="pt-4">
         {cats.slice(0, 2).map((c) => (
-          <Row key={c.href} title={c.name} href={h(c.href)} products={getSampleProducts(c, 12)} contained={false} />
+          <Row key={c.href} title={c.name} href={c.href} products={getSampleProducts(c, 12)} contained={false} />
         ))}
       </div>
 

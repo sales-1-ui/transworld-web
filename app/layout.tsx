@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { Shell } from "@/components/variants/app";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} h-full`}
     >
       <body className="min-h-full flex flex-col font-sans text-slate-900">
-        {children}
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

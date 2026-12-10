@@ -4,12 +4,10 @@ import Link from "next/link";
 import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
 import { site } from "@/lib/site";
-import { CategoryImage, Crumbs, PhoneIcon, ProductImage, detailParts, vh } from "@/components/shared";
+import { CategoryImage, Crumbs, PhoneIcon, ProductImage, detailParts } from "@/components/shared";
 import { ProductCard, SearchBar, SearchNote, SectionHeader, btn, cartProduct, text } from "@/components/ui";
 import { AddToCart, AddToCartSmall } from "@/components/cart";
 
-const V = "app" as const;
-const h = (p: string) => vh(V, p);
 
 /** Page width for the App layout (wider than the others, like a trade catalogue). */
 export const wrap = "mx-auto max-w-[1440px] px-4 sm:px-6";
@@ -17,7 +15,7 @@ export const wrap = "mx-auto max-w-[1440px] px-4 sm:px-6";
 export function Grid({ products }: { products: Product[] }) {
   return (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-      {products.map((p) => <ProductCard key={p.id} v={V} p={p} flat />)}
+      {products.map((p) => <ProductCard key={p.id} p={p} flat />)}
     </div>
   );
 }
@@ -38,7 +36,7 @@ export function Row({ title, href, products, contained = true }: { title: string
         className={`no-scrollbar mt-3 flex snap-x gap-2 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible xl:grid-cols-6 lg:max-xl:[&>*:nth-child(n+5)]:hidden xl:[&>*:nth-child(n+7)]:hidden ${pad}`}
       >
         {products.map((p) => (
-          <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48 lg:w-auto"><ProductCard v={V} p={p} flat /></div>
+          <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48 lg:w-auto"><ProductCard p={p} flat /></div>
         ))}
       </div>
     </section>
@@ -51,7 +49,7 @@ export function Chips({ items, activeHref }: { items: CatLink[]; activeHref?: st
       {items.map((c) => (
         <Link
           key={c.href}
-          href={h(c.href)}
+          href={c.href}
           className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-sm font-medium transition ${c.href === activeHref ? "border-navy-900 bg-navy-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-navy-700"}`}
         >
           <span className="size-7 overflow-hidden rounded-full bg-slate-50 p-0.5"><CategoryImage cat={c} className="size-full" /></span>
@@ -69,7 +67,7 @@ export function ProductView({ product, trail, related }: { product: Product; tra
   return (
     <>
       <div className={`${wrap} py-4`}>
-        <Link href={h(leaf.href)} className="inline-flex items-center gap-1 text-sm font-semibold text-navy-900 hover:text-brand-red">
+        <Link href={leaf.href} className="inline-flex items-center gap-1 text-sm font-semibold text-navy-900 hover:text-brand-red">
           <span aria-hidden>←</span> {leaf.name}
         </Link>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
@@ -87,13 +85,13 @@ export function ProductView({ product, trail, related }: { product: Product; tra
             )}
             <div className="mt-5 rounded-xl border border-slate-200 bg-white p-4">
               <p className="font-semibold text-navy-900">Get pricing &amp; stock</p>
-              <AddToCart v={V} product={cartProduct(product)} className="mt-3" />
+              <AddToCart product={cartProduct(product)} className="mt-3" />
               <a href={site.phoneHref} className={`${btn.secondary} mt-1 w-full py-2.5 text-sm max-md:hidden`}><PhoneIcon /> Call {site.phone}</a>
             </div>
           </div>
         </div>
       </div>
-      {related.length > 0 && <Row title={`More ${leaf.name.toLowerCase()}`} href={h(leaf.href)} products={related} />}
+      {related.length > 0 && <Row title={`More ${leaf.name.toLowerCase()}`} href={leaf.href} products={related} />}
 
       <div className="fixed inset-x-3 bottom-[4.5rem] z-30 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2 pl-4 shadow-xl md:hidden">
         <span className="line-clamp-2 text-sm font-semibold leading-5 text-navy-900">{product.name}</span>
@@ -109,7 +107,7 @@ export function ProductView({ product, trail, related }: { product: Product; tra
 export function SearchView({ q, results, approx = false, corrected, tops = [] }: { q: string; results: Product[]; approx?: boolean; corrected?: string; tops?: CatLink[] }) {
   return (
     <div className={`${wrap} py-6`}>
-      <div className="max-w-2xl"><SearchBar key={q} v={V} id="q-page" size="lg" defaultValue={q} /></div>
+      <div className="max-w-2xl"><SearchBar key={q} id="q-page" size="lg" defaultValue={q} /></div>
       {q && <h1 className={`mt-6 ${text.h2}`}>{results.length} results for &ldquo;{q}&rdquo;</h1>}
       <SearchNote approx={approx} corrected={corrected} />
       <div className="mt-5">

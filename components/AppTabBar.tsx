@@ -4,13 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
 import { CartButton } from "@/components/cart";
-import { GridIcon, HomeIcon, PhoneIcon, SearchIcon, vh } from "@/components/shared";
+import { GridIcon, HomeIcon, PhoneIcon, SearchIcon } from "@/components/shared";
 
-const V = "app" as const;
 
 /** Which tab the current page belongs to, from its path (/app/<section>/...). */
 function tabFor(pathname: string) {
-  const section = pathname.split("/").filter(Boolean)[1] ?? "";
+  const section = pathname.split("/").filter(Boolean)[0] ?? "";
   if (section === "") return "Home";
   // A product page is reached by browsing, so it lights up Categories.
   if (section === "c" || section === "product") return "Categories";
@@ -30,9 +29,9 @@ export function AppTabBar() {
     <nav aria-label="Quick links" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-5 text-[11px] font-semibold text-slate-600">
         {[
-          { name: "Home", href: vh(V, "/"), icon: <HomeIcon /> },
-          { name: "Categories", href: vh(V, "/c"), icon: <GridIcon /> },
-          { name: "Search", href: vh(V, "/search"), icon: <SearchIcon /> },
+          { name: "Home", href: "/", icon: <HomeIcon /> },
+          { name: "Categories", href: "/c", icon: <GridIcon /> },
+          { name: "Search", href: "/search", icon: <SearchIcon /> },
         ].map((t) => (
           <li key={t.name}>
             <Link href={t.href} aria-current={active === t.name ? "page" : undefined} className={tab(active === t.name)}>
@@ -43,7 +42,7 @@ export function AppTabBar() {
         ))}
         <li>
           <CartButton
-            v={V}
+           
             current={active === "Cart"}
             className={`w-full flex-col !gap-1 py-2 transition-colors ${active === "Cart" ? "text-navy-900" : "hover:text-navy-900"}`}
             iconClass={pill(active === "Cart")}

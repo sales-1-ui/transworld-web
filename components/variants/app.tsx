@@ -27,7 +27,6 @@ import {
   PhoneIcon,
   SearchIcon,
   addressLines,
-  vh,
 } from "@/components/shared";
 import { SearchBar, SectionHeader, Wordmark, text } from "@/components/ui";
 import { CartButton } from "@/components/cart";
@@ -38,8 +37,6 @@ import { plural } from "@/lib/format";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Grid, Row, Chips, wrap } from "./app-views";
 
-const V = "app" as const;
-const h = (p: string) => vh(V, p);
 // Hospitality first, after the improvement plan's suggested navigation (linens,
 // amenities, housekeeping, dinnerware, appliances), then by size. Reorder freely
 // once real sales figures are known.
@@ -78,7 +75,7 @@ export function catOf(key: string): Category {
   return c;
 }
 
-export const industryHref = (slug: string) => h(`/industries/${slug}/`);
+export const industryHref = (slug: string) => `/industries/${slug}/`;
 
 /** The Industries menu: opens on hover, keyboard focus or a tap. */
 function IndustriesMenu() {
@@ -109,7 +106,7 @@ function AllCategoriesMenu() {
   return (
     <div className="group relative">
       <Link
-        href={h("/c")}
+        href={"/c"}
         className="my-1.5 flex items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
@@ -122,16 +119,16 @@ function AllCategoriesMenu() {
         <div className="grid grid-cols-3 gap-x-8 gap-y-5 xl:grid-cols-4">
           {top.map((c) => (
             <div key={c.href}>
-              <Link href={h(c.href)} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</Link>
+              <Link href={c.href} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</Link>
               <ul className="mt-1 space-y-0.5">
                 {c.children.slice(0, 5).map((s) => (
                   <li key={s.href}>
-                    <Link href={h(s.href)} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</Link>
+                    <Link href={s.href} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</Link>
                   </li>
                 ))}
                 {c.children.length > 5 && (
                   <li>
-                    <Link href={h(c.href)} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</Link>
+                    <Link href={c.href} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</Link>
                   </li>
                 )}
               </ul>
@@ -139,7 +136,7 @@ function AllCategoriesMenu() {
           ))}
         </div>
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <Link href={h("/c")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
+          <Link href={"/c"} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
             Browse all categories <ArrowIcon />
           </Link>
         </div>
@@ -166,16 +163,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <nav aria-label="Company" className="flex items-center gap-4 sm:gap-5">
-            <Link href={h("/company/")} className="hover:text-white">About Us</Link>
-            <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
+            <Link href={"/company/"} className="hover:text-white">About Us</Link>
+            <Link href={`${"/company/"}#contact`} className="hover:text-white">Contact Us</Link>
           </nav>
         </div>
       </div>
 
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
         <div className={`${wrap} flex h-14 items-center gap-4 md:h-[72px] lg:gap-8`}>
-          <Wordmark v={V} className="h-8 md:h-10" />
-          <div className="hidden flex-1 md:block"><SearchBar v={V} id="q-header" /></div>
+          <Wordmark className="h-8 md:h-10" />
+          <div className="hidden flex-1 md:block"><SearchBar id="q-header" /></div>
           <div className="ml-auto flex items-center gap-1 md:ml-0 lg:gap-5">
             <a href={site.phoneHref} className="hidden items-center gap-2.5 lg:flex">
               <span className="grid size-10 place-items-center rounded-full bg-red-50 text-brand-red"><PhoneIcon className="size-5" /></span>
@@ -184,8 +181,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span className="block text-lg font-extrabold text-navy-900">{site.phone}</span>
               </span>
             </a>
-            <CartButton v={V} className="gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100" labelClass="max-lg:sr-only" />
-            <Link href={h("/search")} className="rounded-lg p-2 text-navy-900 md:hidden" aria-label="Search">
+            <CartButton className="gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100" labelClass="max-lg:sr-only" />
+            <Link href={"/search"} className="rounded-lg p-2 text-navy-900 md:hidden" aria-label="Search">
               <SearchIcon />
             </Link>
           </div>
@@ -198,7 +195,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <IndustriesMenu />
           <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)]">
             {nav.map((c) => (
-              <Link key={c.href} href={h(c.href)} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
+              <Link key={c.href} href={c.href} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
                 {c.name}
               </Link>
             ))}
@@ -210,12 +207,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <footer className="bg-navy-950 pb-24 text-slate-400 md:pb-0">
         <div className={`${wrap} flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between`}>
-          <Wordmark v={V} light />
+          <Wordmark light />
           <p className="text-sm">{addressLines().join(", ")}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link href={h("/c")} className="hover:text-white">All Categories</Link>
-            <Link href={h("/company/")} className="hover:text-white">About Us</Link>
-            <Link href={`${h("/company/")}#contact`} className="hover:text-white">Contact Us</Link>
+            <Link href={"/c"} className="hover:text-white">All Categories</Link>
+            <Link href={"/company/"} className="hover:text-white">About Us</Link>
+            <Link href={`${"/company/"}#contact`} className="hover:text-white">Contact Us</Link>
             <a href={site.phoneHref} className="font-semibold text-white">{site.phone}</a>
           </div>
         </div>
@@ -243,7 +240,7 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
             if (!c.children.length)
               return (
                 <li key={c.href}>
-                  <Link href={h(c.href)} aria-current={open ? "page" : undefined} className={`${row} hover:bg-slate-100 ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
+                  <Link href={c.href} aria-current={open ? "page" : undefined} className={`${row} hover:bg-slate-100 ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
                     {c.name} <span className="text-xs text-slate-400">{c.count}</span>
                   </Link>
                 </li>
@@ -260,7 +257,7 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
                   </summary>
                   <ul className="mb-1 ml-3 border-l border-slate-200 py-0.5 pl-2">
                     <li>
-                      <Link href={h(c.href)} aria-current={open && active.length === 1 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${open && active.length === 1 ? "font-semibold text-brand-red" : "text-slate-600"}`}>
+                      <Link href={c.href} aria-current={open && active.length === 1 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${open && active.length === 1 ? "font-semibold text-brand-red" : "text-slate-600"}`}>
                         All {c.name}
                       </Link>
                     </li>
@@ -268,7 +265,7 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
                       const on = open && active[1] === s.slug;
                       return (
                         <li key={s.href}>
-                          <Link href={h(s.href)} aria-current={on && active.length === 2 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${on ? "font-semibold text-brand-red" : "text-slate-600"}`}>
+                          <Link href={s.href} aria-current={on && active.length === 2 ? "page" : undefined} className={`block rounded px-2 py-1 text-[13px] hover:text-brand-red ${on ? "font-semibold text-brand-red" : "text-slate-600"}`}>
                             {s.name}
                           </Link>
                         </li>
@@ -280,7 +277,7 @@ export function Sidebar({ active = [], current }: { active?: string[]; current?:
             );
           })}
         </ul>
-        <Link href={h("/c")} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
+        <Link href={"/c"} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
           All Categories <ArrowIcon />
         </Link>
         <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
@@ -369,13 +366,15 @@ export function Home() {
     <div className={`${wrap} flex gap-8 pt-4 lg:pt-6`}>
       <Sidebar />
       <div className="min-w-0 flex-1">
-        <div className="mb-3 md:hidden"><SearchBar v={V} id="q-hero" /></div>
-        <HeroSlider slides={heroSlides(V)} look="app" />
+        {/* The page's main heading, for search engines and screen readers; the slider titles are h2s. */}
+        <h1 className="sr-only">Transworld Imports / Hospitality: wholesale hotel and hospitality supplies</h1>
+        <div className="mb-3 md:hidden"><SearchBar id="q-hero" /></div>
+        <HeroSlider slides={heroSlides()} />
         <PartnersStrip />
         <ValueStrip />
 
         <section className="pt-6">
-          <SectionHeader title="Popular categories" href={h("/c")} linkText="All Categories" />
+          <SectionHeader title="Popular categories" href={"/c"} linkText="All Categories" />
           {/*
             Two big tiles, then smaller ones, with every row full:
             phone: 2 big side by side, then 9 small 3 across (the 12th is hidden);
@@ -388,7 +387,7 @@ export function Home() {
               n < 2 ? (
                 <li key={c.href} className="col-span-3 md:col-span-2 md:row-span-2">
                   <Link
-                    href={h(c.href)}
+                    href={c.href}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl bg-slate-100/70 transition hover:bg-slate-100"
                   >
                     <span className="block aspect-square overflow-hidden md:aspect-[4/3] xl:aspect-auto xl:min-h-0 xl:flex-1">
@@ -415,7 +414,7 @@ export function Home() {
                 </li>
               ) : (
               <li key={c.href} className="col-span-2 md:col-span-1">
-                <Link href={h(c.href)} className="group block text-center">
+                <Link href={c.href} className="group block text-center">
                   <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                     <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                   </span>
@@ -449,7 +448,7 @@ export function Home() {
               </li>
             ))}
             <li>
-              <Link href={`${h("/company/")}#contact`} className="group block">
+              <Link href={`${"/company/"}#contact`} className="group block">
                 {/* Two empty squares give the box the same height as the picture cards. */}
                 <span className="relative grid grid-cols-2 gap-1 rounded-xl bg-navy-900 p-2 transition group-hover:bg-navy-800">
                   <span className="aspect-square" />
@@ -469,7 +468,7 @@ export function Home() {
         <div className="pb-8 pt-4">
           <Row title="Guest room favourites" products={featured} contained={false} />
           {top.slice(0, 4).map((c) => (
-            <Row key={c.href} title={c.name} href={h(c.href)} products={getSampleProducts(c, 12)} contained={false} />
+            <Row key={c.href} title={c.name} href={c.href} products={getSampleProducts(c, 12)} contained={false} />
           ))}
         </div>
 
@@ -488,7 +487,7 @@ export function CategoryView({ cat }: { cat: Category }) {
       <Sidebar active={cat.path} />
       <div className="min-w-0 flex-1">
         <div className="pt-3 lg:pt-0">
-          <Crumbs v={V} trail={trail.slice(0, -1)} current={cat.name} className="text-xs text-slate-500" linkClass="hover:text-navy-900" />
+          <Crumbs trail={trail.slice(0, -1)} current={cat.name} className="text-xs text-slate-500" linkClass="hover:text-navy-900" />
           <div className="mt-2 flex items-baseline gap-3">
             <h1 className="text-3xl font-extrabold tracking-tight text-navy-900">{cat.name}</h1>
             <span className="text-sm text-slate-500">{plural(cat.count, "product")}</span>
@@ -518,7 +517,7 @@ export function CategoryIndex() {
       <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {top.map((c) => (
           <li key={c.href} className="border-t border-slate-200 pt-4">
-            <Link href={h(c.href)} className="group flex items-center gap-3">
+            <Link href={c.href} className="group flex items-center gap-3">
               <span className="size-14 shrink-0 rounded-lg bg-slate-50 p-1.5"><CategoryImage cat={c} className="size-full mix-blend-multiply" /></span>
               <span className="min-w-0">
                 <span className="block font-bold text-navy-900 group-hover:text-brand-red">{c.name}</span>
@@ -529,7 +528,7 @@ export function CategoryIndex() {
               <ul className="mt-3 space-y-1">
                 {c.children.map((s) => (
                   <li key={s.href}>
-                    <Link href={h(s.href)} className="text-sm text-slate-600 hover:text-brand-red">
+                    <Link href={s.href} className="text-sm text-slate-600 hover:text-brand-red">
                       {s.name} <span className="text-xs text-slate-400">({s.count})</span>
                     </Link>
                   </li>

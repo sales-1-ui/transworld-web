@@ -1,10 +1,9 @@
-import { site, type VariantId, asset } from "@/lib/site";
+import { site, asset } from "@/lib/site";
 import { PhoneIcon, addressLines } from "@/components/shared";
 import { btn, text } from "@/components/ui";
 
-/** About + contact. Same design in every layout. */
-export function Company({ v }: { v: VariantId }) {
-  void v;
+/** About + contact. */
+export function Company() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
       <p className={text.eyebrow}>Hospitality &amp; foodservice supply · Richmond, BC</p>

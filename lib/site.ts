@@ -61,36 +61,6 @@ export const site = {
   ],
 };
 
-export const variants = [
-  {
-    id: "classic",
-    name: "Classic",
-    pitch: "Familiar online-store layout. Everything one click away.",
-    description:
-      "Logo, big search, cart and a call button across the top, a category bar with a drop-down of every category, and a sidebar on category pages. Best for repeat buyers who know what they want.",
-  },
-  {
-    id: "showcase",
-    name: "Showcase",
-    pitch: "Modern, photo-led layout with rounded, app-style details.",
-    description:
-      "Slim frosted header with a pill search and category pills, a full-width photo slider, a bento grid of big category tiles and pill buttons. Best for winning new properties and showing range.",
-  },
-  {
-    id: "app",
-    name: "App",
-    pitch: "Clean trade-supplier layout with a category sidebar. Works like an app on phones.",
-    description:
-      "Phone, email, About Us and Contact Us across the top, a big search with suggestions as you type, an All Categories menu, a category sidebar you expand with a click, flat product rows, Shop by industry pages, and a bottom tab bar with Cart and Call on phones.",
-  },
-] as const;
-
-export type VariantId = (typeof variants)[number]["id"];
-
-export function isVariant(v: string): v is VariantId {
-  return variants.some((x) => x.id === v);
-}
-
 /**
  * The site can live in a sub-folder (GitHub Pages serves it at /transworld-web).
  * Links made with next/link get that prefix automatically; plain <img src> and

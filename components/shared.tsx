@@ -1,14 +1,9 @@
 import Link from "next/link";
 import type { Category, Product } from "@/lib/catalog";
-import { site, type VariantId } from "@/lib/site";
+import { site } from "@/lib/site";
 import { ProductImage } from "@/components/ProductImage";
 
 export { ProductImage };
-
-/** Prefix a site path with the layout variant, e.g. /c/laundry -> /bold/c/laundry */
-export function vh(v: VariantId, path: string) {
-  return path === "/" ? `/${v}` : `/${v}${path}`;
-}
 
 export function CategoryImage({
   cat,
@@ -21,22 +16,20 @@ export function CategoryImage({
 }
 
 export function Crumbs({
-  v,
   trail,
   className = "",
   linkClass = "hover:underline",
   current,
 }: {
-  v: VariantId;
   trail: Pick<Category, "name" | "href">[];
   className?: string;
   linkClass?: string;
   current?: string;
 }) {
   const items = [
-    { name: "Home", href: vh(v, "/") },
-    { name: "Products", href: vh(v, "/c") },
-    ...trail.map((c) => ({ name: c.name, href: vh(v, c.href) })),
+    { name: "Home", href: "/" },
+    { name: "Products", href: "/c" },
+    ...trail.map((c) => ({ name: c.name, href: c.href })),
   ];
   return (
     <nav aria-label="Breadcrumb" className={className}>

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/lib/catalog";
 import type { CatLink } from "@/lib/types";
-import { asset, type VariantId } from "@/lib/site";
+import { asset } from "@/lib/site";
 import { loadCatalog } from "@/lib/catalog-client";
 import { stem, words } from "@/lib/search";
 
@@ -18,8 +18,6 @@ type Option =
   | { kind: "product"; href: string; p: Product; cat?: string }
   | { kind: "all"; href: string };
 type Found = { q: string; options: Option[]; corrected?: string };
-
-const vh = (v: VariantId, path: string) => `/${v}${path}`;
 
 function Thumb({ p }: { p: Product }) {
   const [failed, setFailed] = useState(false);
@@ -30,7 +28,7 @@ function Thumb({ p }: { p: Product }) {
   );
 }
 
-export function SearchInput({ v, id, defaultValue = "", className = "" }: { v: VariantId; id: string; defaultValue?: string; className?: string }) {
+export function SearchInput({ id, defaultValue = "", className = "" }: { id: string; defaultValue?: string; className?: string }) {
   const router = useRouter();
   const listId = useId();
   const [value, setValue] = useState(defaultValue);
@@ -74,7 +72,7 @@ export function SearchInput({ v, id, defaultValue = "", className = "" }: { v: V
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(vh(v, href));
+    router.push(href);
   };
 
   return (
@@ -131,7 +129,7 @@ export function SearchInput({ v, id, defaultValue = "", className = "" }: { v: V
             {options.map((o, i) => (
               <li key={o.kind + o.href} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
                 <Link
-                  href={vh(v, o.href)}
+                  href={o.href}
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setOpen(false)}

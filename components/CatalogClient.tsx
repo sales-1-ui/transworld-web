@@ -7,19 +7,19 @@ import { use, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { CatLink } from "@/lib/types";
-import { site, type VariantId } from "@/lib/site";
+import { site } from "@/lib/site";
 import { loadCatalog as load } from "@/lib/catalog-client";
-import { pageViews } from "@/components/variants/page-views";
+import { ProductView, SearchView } from "@/components/variants/app-views";
 import { btn } from "@/components/ui";
 
 const TITLE = "Transworld Imports / Hospitality";
 
-function Message({ v, title, children }: { v: VariantId; title: string; children: React.ReactNode }) {
+function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 text-center">
       <h1 className="text-2xl font-bold text-navy-900">{title}</h1>
       <p className="mt-2 text-slate-600">{children}</p>
-      <Link href={`/${v}/c/`} className={`${btn.primary} mt-6`}>Browse all categories</Link>
+      <Link href="/c/" className={`${btn.primary} mt-6`}>Browse all categories</Link>
     </div>
   );
 }
@@ -35,7 +35,7 @@ export function PageLoading() {
   );
 }
 
-export function ProductPageClient({ v }: { v: VariantId }) {
+export function ProductPageClient() {
   const slug = useSearchParams().get("p") ?? "";
   const data = use(load());
   const product = data?.bySlug.get(slug);
@@ -43,8 +43,8 @@ export function ProductPageClient({ v }: { v: VariantId }) {
     if (product) document.title = `${product.name} | ${TITLE}`;
   }, [product]);
 
-  if (!data) return <Message v={v} title="Couldn't load the catalog">Check your connection and refresh the page, or call {site.phone}.</Message>;
-  if (!product) return <Message v={v} title="Product not found">It may have been renamed or removed. Try searching, or call {site.phone}.</Message>;
+  if (!data) return <Message title="Couldn't load the catalog">Check your connection and refresh the page, or call {site.phone}.</Message>;
+  if (!product) return <Message title="Product not found">It may have been renamed or removed. Try searching, or call {site.phone}.</Message>;
 
   const trail: CatLink[] = [];
   for (let i = 1; i <= product.categoryPath.length; i++) {
@@ -52,18 +52,16 @@ export function ProductPageClient({ v }: { v: VariantId }) {
     if (c) trail.push(c);
   }
   const related = (data.byCat.get(product.categoryPath.join("/")) ?? []).filter((p) => p.id !== product.id).slice(0, 12);
-  const { ProductView } = pageViews[v];
   return <ProductView product={product} trail={trail} related={related} />;
 }
 
-export function SearchPageClient({ v, tops }: { v: VariantId; tops: CatLink[] }) {
+export function SearchPageClient({ tops }: { tops: CatLink[] }) {
   const q = (useSearchParams().get("q") ?? "").trim().slice(0, 100);
   const data = use(load());
   useEffect(() => {
     document.title = `${q ? `“${q}”` : "Search"} | ${TITLE}`;
   }, [q]);
-  if (!data) return <Message v={v} title="Couldn't load the catalog">Check your connection and refresh the page, or call {site.phone}.</Message>;
-  const { SearchView } = pageViews[v];
+  if (!data) return <Message title="Couldn't load the catalog">Check your connection and refresh the page, or call {site.phone}.</Message>;
   const { results, approx, corrected } = q ? data.search(q) : { results: [], approx: false, corrected: undefined };
   return <SearchView q={q} results={results} approx={approx} corrected={corrected} tops={tops} />;
 }
