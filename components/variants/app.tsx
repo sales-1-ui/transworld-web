@@ -9,9 +9,8 @@
 import Link from "next/link";
 import {
   getCategory,
-  getFeaturedProducts,
-  getProductCountRounded,
-  getSampleProducts,
+  getCategoryOrder,
+  getHomeRows,
   getTopCategories,
   type Category,
 } from "@/lib/catalog";
@@ -34,23 +33,6 @@ import { heroSlides } from "@/components/hero-slides";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Row, wrap } from "./app-views";
 
-// Hospitality first, after the improvement plan's suggested navigation (linens,
-// amenities, housekeeping, dinnerware, appliances), then by size. Reorder freely
-// once real sales figures are known.
-const PRIORITY = [
-  "bath-and-bed-linens",
-  "amenities",
-  "housekeeping-and-maintenance",
-  "housewares",
-  "appliances",
-  "guest-bath",
-  "furnishings",
-  "foodservice",
-  "laundry",
-  "lobby",
-  "electronics",
-  "food-and-snacks",
-];
 /**
  * The two big tiles that open "Popular categories". Most catalog photos are
  * only about 300px, too soft to show large, so these use sharper photos made
@@ -62,7 +44,11 @@ const FEATURED: Record<string, { src: string; alt: string }> = {
   amenities: { src: "/home-assets/img/feature-amenities.webp", alt: "EcoLogical shampoo, conditioner, lotion and body wash bottles" },
 };
 
-const rank = (c: Category) => (PRIORITY.includes(c.slug) ? PRIORITY.indexOf(c.slug) : PRIORITY.length);
+// The order of the category bar and the Popular categories tiles is picked in
+// data/home.json ("categoryOrder"): hospitality first, after the improvement
+// plan's suggested navigation. Any category not listed there follows, largest first.
+const ORDER = getCategoryOrder();
+const rank = (c: Category) => (ORDER.includes(c.slug) ? ORDER.indexOf(c.slug) : ORDER.length);
 const ranked = (cs: Category[]) => [...cs].sort((a, b) => rank(a) - rank(b) || b.count - a.count);
 
 /** A category by key ("guest-bath/hair-dryers"). A key that no longer exists fails the build. */
@@ -379,7 +365,11 @@ function industryCards() {
   });
 }
 
-/** The hotel groups Transworld supplies, as a logo strip under the slider. */
+/**
+ * The hotel groups Transworld supplies, as a logo strip under the slider.
+ * Hidden while site.partners is empty: logos go back only with each group's
+ * written permission.
+ */
 function PartnersStrip() {
   if (!site.partners.length) return null;
   return (
@@ -406,7 +396,7 @@ function PartnersStrip() {
 function ValueStrip() {
   const items = [
     { title: `${site.yearsInBusiness} years in hospitality`, sub: "Supplying properties across Western Canada" },
-    { title: `${getProductCountRounded()} products`, sub: "From our own Richmond, BC warehouse" },
+    { title: `${site.productRange} products`, sub: "From our own Richmond, BC warehouse" },
     // Prices show on the current site once a customer logs in.
     { title: "Trade pricing", sub: "Log in to see your prices", href: old(oldPages.login) },
     { title: "Shop by industry", sub: "Hotels, rentals, camps, senior living and more" },
@@ -434,7 +424,7 @@ function ValueStrip() {
 
 export function Home() {
   const top = ranked(getTopCategories());
-  const featured = getFeaturedProducts(12);
+  const rows = getHomeRows();
   return (
     <div className={`${wrap} flex gap-8 pt-4 lg:pt-6`}>
       <Sidebar />
@@ -534,9 +524,9 @@ export function Home() {
         </section>
 
         <div className="pb-8 pt-4">
-          <Row title="Guest room favourites" products={featured} contained={false} />
-          {top.slice(0, 4).map((c) => (
-            <Row key={c.href} title={c.name} href={c.href} products={getSampleProducts(c, 12)} contained={false} />
+          {/* Hand-picked in data/home.json. */}
+          {rows.map((r) => (
+            <Row key={r.title} title={r.title} href={r.href} products={r.products} contained={false} />
           ))}
         </div>
 

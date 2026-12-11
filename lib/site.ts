@@ -14,51 +14,24 @@ export const site = {
   },
   mapsHref:
     "https://www.google.com/maps/search/?api=1&query=22071+Fraserwood+Way+Richmond+BC+V6W+1J5",
-  // The general inbox published on the current site (Terms and FAQ pages).
-  // Change to a sales@ or orders@ address if one is set up. Empty hides email links.
-  email: "web@transworldimports.com",
+  // The sales inbox, as on Transworld's flyers (the current website's Terms
+  // and FAQ pages show web@transworldimports.com, a general inbox). Shown in
+  // the top bar and footer. Empty hides the email links.
+  email: "sales-1@transworldimports.com",
   yearsInBusiness: "40+",
-  serves: [
-    "Hotels",
-    "Motels",
-    "Resorts",
-    "Vacation rentals",
-    "Foodservice",
-    "Healthcare",
-  ],
-  // From the brand banner on the current homepage.
-  brands: [
-    "Hamilton Beach",
-    "Proctor Silex",
-    "Conair",
-    "Sunbeam",
-    "Cuisinart",
-    "Libbey",
-    "Rubbermaid Commercial",
-    "Andis",
-    "Marietta",
-    "Jerdon",
-    "Danby",
-    "Samsung",
-    "Sony",
-    "Umbra",
-    "Windsor",
-    "Taymor",
-    "Lancaster Colony",
-    "Forbes Industries",
-  ],
-  // Hotel groups shown in the "Our partners" strip under the App home slider.
-  // Confirm each is a current customer and that its logo may be used before
-  // launch. Logos live in public/img/partners. An empty list hides the strip.
+  // How the home page describes the range: "<productRange> products". The
+  // current website lists about 5,900 products, but Transworld's own notes say
+  // "tens of thousands of items". Until Transworld confirms the right number,
+  // this says "Thousands of", which is true either way. Change it here, e.g. to
+  // "5,900+" or "Tens of thousands of".
+  productRange: "Thousands of",
+  // Hotel groups for an "Our partners" logo strip under the home-page slider.
+  // Empty until each group gives written permission to show its logo: using
+  // their logos without it is a legal risk. When permission arrives, add
+  // { name, logo } entries and the logo files under public/home-assets/img/partners
+  // (the earlier files are in the git history). An empty list hides the strip.
   partnersTitle: "Our partners",
-  partners: [
-    { name: "Pan Pacific Hotels Group", logo: "/home-assets/img/partners/pan-pacific.webp" },
-    { name: "Holiday Inn", logo: "/home-assets/img/partners/holiday-inn.webp" },
-    { name: "Best Western Hotels & Resorts", logo: "/home-assets/img/partners/best-western.webp" },
-    { name: "Hilton Hotels & Resorts", logo: "/home-assets/img/partners/hilton.webp" },
-    { name: "Marriott", logo: "/home-assets/img/partners/marriott.webp" },
-    { name: "Sandman Hotel Group", logo: "/home-assets/img/partners/sandman.webp" },
-  ],
+  partners: [] as { name: string; logo: string }[],
 };
 
 /**

@@ -92,9 +92,13 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
               className={`absolute inset-0 size-full object-cover transition-transform duration-[7000ms] ease-out ${on ? "scale-105" : "scale-100"}`}
               style={{ objectPosition: s.focus ?? "50% 50%" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/55 to-navy-950/10 sm:bg-gradient-to-r sm:from-navy-950/90 sm:via-navy-950/60 sm:to-transparent" />
+            {/* On phones the words sit over the lower half of the photo, so it darkens upward from the bottom. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/65 to-navy-950/25 sm:bg-gradient-to-r sm:from-navy-950/90 sm:via-navy-950/60 sm:to-transparent" />
             <div className={`relative flex h-full max-w-4xl flex-col justify-end pb-14 pt-8 text-white sm:justify-center sm:pt-10 ${L.pad}`}>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{s.eyebrow}</p>
+              {/* On phones the small heading gets its own dark label so it reads over any photo. */}
+              <p className="self-start rounded-md bg-navy-950/80 px-2.5 py-1 text-[11px] font-semibold uppercase leading-snug tracking-wider text-white sm:rounded-none sm:bg-transparent sm:p-0 sm:text-xs sm:tracking-[0.2em] sm:text-sky-300">
+                {s.eyebrow}
+              </p>
               <h2 className={`mt-2 font-extrabold leading-[1.08] tracking-tight ${L.title}`}>{s.title}</h2>
               <p className={`mt-3 max-w-xl text-slate-200 ${L.textSize}`}>{s.text}</p>
               {s.points && (

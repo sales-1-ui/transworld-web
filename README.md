@@ -111,15 +111,16 @@ basket count) to allow that later.
 
 | Path | What it is |
 |---|---|
+| `data/home.json` | What the home page shows, hand-picked: the product rows (by item #), the order of the category bar and tiles, and a few tile photos. Edit the item numbers to change a row; send Transworld this list to approve. A picked item that is no longer on the current site is left out and named in the build log; a row left with fewer than 4 stops the build. |
 | `data/catalog.json` | Snapshot of the current site's categories and products, used to choose what the home page shows. Categories are exactly as the current site (Blue Link) files them, and each keeps its current-site address (`href`, `oldUrl`). |
 | `data/photos.json`, `public/home-assets/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
-| `lib/site.ts` | Phone, email, address, partners, and `oldPages`: every current-site page this site links to. |
+| `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
-| `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. The logos were cut from a mockup screenshot. Before launch, get the official files and confirm each hotel group is a current customer happy to be shown. An empty list hides the strip. |
+| `site.partners` in `lib/site.ts` | The "Our partners" logo strip. Empty, so hidden: hotel groups' logos go back only with each group's written permission, using their official files (add them under `public/home-assets/img/partners/`). |
 | `components/ui.tsx` | The shared design: colours, type, product cards, search. |
 | `cloudflare/` | The Worker, its routes and settings, and its tests. |
 | `app/not-found.tsx` | Sends links shared during the prototype (`/app/…`, `/c/…`, `/search/?q=…`, `/cart/`, `/company/`) to the matching page. |
@@ -129,5 +130,13 @@ basket count) to allow that later.
 - **Product rows** come from a snapshot. If a product is removed from the
   current site, its card goes dead until the snapshot is refreshed. A weekly
   refresh and link check is the next step.
-- **Partner logos**: official files and permission (see above).
+- **Partner logos**: removed until each hotel group gives written permission.
+- **Product count**: the home page says "Thousands of products". The current
+  site lists about 5,900; Transworld's own notes say tens of thousands. Once
+  Transworld confirms, set `productRange` in `lib/site.ts`.
+- **Sales email**: the site shows sales-1@transworldimports.com (as on the
+  flyers). Confirm that inbox is watched; `email` in `lib/site.ts` changes it.
+- **Hand-picked products** in `data/home.json` need Transworld's OK.
+- **Industry pages** still fill their rows automatically from two categories,
+  so some rows repeat near-identical items (e.g. hand towels by weight).
 - **Logo** uses the two 300 px files from the current site. Ask for a vector file.

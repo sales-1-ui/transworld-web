@@ -8,6 +8,7 @@
 import "server-only";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
+import home from "@/data/home.json";
 import { old } from "@/lib/site";
 
 // Photos are copied from the old site into public/home-assets/products
@@ -180,7 +181,17 @@ function build() {
   }
   roots.forEach(index);
 
-  return { roots, products, categoryByKey };
+  // Hand-picked tile photos (data/home.json): a product's photo for a category.
+  const bySku = new Map([...products.values()].map((p) => [p.sku, p]));
+  for (const [key, sku] of Object.entries(home.categoryPhotos)) {
+    const c = categoryByKey.get(key);
+    if (!c) throw new Error(`data/home.json categoryPhotos: no category "${key}"`);
+    const photo = bySku.get(sku)?.image;
+    if (photo) c.image = photo;
+    else console.warn(`data/home.json categoryPhotos: item # ${sku} (for ${key}) is not on the current site or has no photo`);
+  }
+
+  return { roots, products, categoryByKey, bySku };
 }
 
 const db = build();
@@ -228,43 +239,39 @@ export function getSampleProducts(cat: Category, limit: number): Product[] {
   return out;
 }
 
-// The products featured on the current homepage, plus a few hospitality staples.
-const FEATURED_SKUS = [
-  "1055-87615",
-  "1020-17320",
-  "1025-83208",
-  "2525-P24SDH8224",
-  "1055-87612",
-];
+export type HomeRow = { title: string; href?: string; products: Product[] };
 
-export function getFeaturedProducts(limit = 8): Product[] {
-  const all = [...db.products.values()];
-  const picked = FEATURED_SKUS.map((s) => all.find((p) => p.sku === s)).filter(
-    (p): p is Product => Boolean(p),
-  );
-  // Top up with one product from each of the biggest guest-room categories.
-  for (const key of [
-    "guest-bath/hair-dryers",
-    "appliances/kettles/electric-kettles",
-    "bath-and-bed-linens/spa-linens/bathrobes",
-    "bath-and-bed-linens/spa-linens/slippers",
-    "furnishings/luggage-racks",
-    "laundry/irons",
-    "appliances/coffee-makers/1-cup-coffee-maker",
-  ]) {
-    if (picked.length >= limit) break;
-    const c = db.categoryByKey.get(key);
-    const p = c && getProductsIn(c, 1)[0];
-    if (p && !picked.includes(p)) picked.push(p);
-  }
-  return picked.slice(0, limit);
+/**
+ * The product rows on the home page, hand-picked in data/home.json. A product
+ * that is no longer on the current site is left out (and named in the build
+ * log); a row left with fewer than 4 stops the build.
+ */
+export function getHomeRows(): HomeRow[] {
+  return home.rows.map((row: { title: string; category?: string; skus: string[] }) => {
+    const products: Product[] = [];
+    for (const sku of row.skus) {
+      const p = db.bySku.get(sku);
+      if (p) products.push(p);
+      else console.warn(`data/home.json "${row.title}": item # ${sku} is not on the current site, so it's left out`);
+    }
+    if (products.length < 4) throw new Error(`data/home.json "${row.title}": only ${products.length} products left; pick at least 4`);
+    let href: string | undefined;
+    if (row.category) {
+      const c = getCategory(row.category.split("/"));
+      if (!c) throw new Error(`data/home.json "${row.title}": no category "${row.category}"`);
+      href = c.href;
+    }
+    return { title: row.title, href, products };
+  });
+}
+
+/** The order of the Popular categories tiles and the category bar (data/home.json). */
+export function getCategoryOrder(): string[] {
+  for (const key of home.categoryOrder)
+    if (!getCategory([key])) throw new Error(`data/home.json categoryOrder: no top category "${key}"`);
+  return home.categoryOrder;
 }
 
 export function getProductCount(): number {
   return db.products.size;
-}
-
-/** The product count rounded down, e.g. "5,900+", so it stays true as the range changes a little. */
-export function getProductCountRounded(): string {
-  return `${(Math.floor(getProductCount() / 100) * 100).toLocaleString()}+`;
 }

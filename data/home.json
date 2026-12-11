@@ -1,0 +1,50 @@
+{
+  "_about": "What the home page shows, hand-picked. Edit this file to change it; nothing else needs to change. Products are listed by item number, exactly as on the current website. Category keys are the category names in lower case with dashes (for example guest-bath or bath-and-bed-linens). A product that is no longer on the current website is left out and named in the build log; a row with fewer than 4 products, or a category key that doesn't exist, stops the build so nothing goes live half-empty.",
+  "categoryOrder": [
+    "bath-and-bed-linens",
+    "amenities",
+    "housekeeping-and-maintenance",
+    "housewares",
+    "appliances",
+    "guest-bath",
+    "furnishings",
+    "foodservice",
+    "laundry",
+    "lobby",
+    "electronics",
+    "hardware"
+  ],
+  "_categoryOrder": "The order of the Popular categories tiles (the first 12) and the category bar under the header (the first 6). Categories not listed come after, largest first.",
+  "categoryPhotos": {
+    "housekeeping-and-maintenance": "1445-2103",
+    "guest-bath": "6305-134WC",
+    "foodservice": "1470-CEC"
+  },
+  "_categoryPhotos": "The photo on a category's tile: category key -> item number of a product whose photo to use. Bath & Bed Linens and Amenities use the large photos in public/home-assets/img/feature-*.webp instead.",
+  "rows": [
+    {
+      "title": "Guest room favourites",
+      "skus": ["2355-11451-01US", "6310-W1CM5SXC", "6305-247BWC", "6330-HIR200R", "6330-HCR410", "1001-21550", "1005-31400-L", "1007-18450"]
+    },
+    {
+      "title": "Bath & Bed Linens",
+      "category": "bath-and-bed-linens",
+      "skus": ["1008-65501", "1008-65701", "1040-51834", "1061-250WPLEQ", "2525-P24HD46223", "1020-17320", "1025-83208", "1005-F101L"]
+    },
+    {
+      "title": "Guest Amenities",
+      "category": "amenities",
+      "skus": ["4700-AVEDA001-00", "4845-ECOL-SHAM02", "4845-F-BGEL0933", "4845-NOUR-SHAM07", "5248-98600", "4845-F-SOAP0934", "1565-7280", "1365-23-0133"]
+    },
+    {
+      "title": "Housekeeping",
+      "category": "housekeeping-and-maintenance",
+      "skus": ["1445-2103", "1445-2109-EN-GY", "1138-3213", "6115-SC6600A", "2270-069733", "2350-DP07331-GRY", "2350-F310S", "1240-3100032"]
+    },
+    {
+      "title": "Tableware & Kitchen",
+      "category": "housewares",
+      "skus": ["2132-72296", "1210-20CCEVW139", "1210-20CCEVW131", "1210-P67077", "1001-10034", "1210-66CCMOB035", "4865-98215", "2132-11227"]
+    }
+  ]
+}

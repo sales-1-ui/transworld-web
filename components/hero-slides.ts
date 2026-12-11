@@ -1,12 +1,13 @@
 // What the home-page slides say. Photos are Transworld's own, from the
 // slideshow on the current site. The headline comes from the client's
 // improvement plan; then the warehouse and the head office.
-import { getProductCountRounded } from "@/lib/catalog";
 import { old, oldPages, site } from "@/lib/site";
 import type { Slide } from "@/components/HeroSlider";
 
 export function heroSlides(): Slide[] {
-  const roundCount = getProductCountRounded();
+  // "Thousands of products": the wording is a setting in lib/site.ts until
+  // Transworld confirms the real size of the range.
+  const range = site.productRange;
   // The buttons open the current site's own pages: its categories, its
   // Easy Quote form (a quote request goes to the sales team) and About Us.
   const browse = { label: "Browse Products", href: old(oldPages.categories) };
@@ -19,7 +20,7 @@ export function heroSlides(): Slide[] {
       eyebrow: `Serving the hospitality industry for over ${site.yearsInBusiness.replace("+", "")} years`,
       title: "Your Trusted Wholesale Hospitality Supplier",
       text: "Premium linens, guest amenities, housekeeping supplies and complete property solutions.",
-      points: ["Richmond, BC warehouse", `${roundCount} products`, `${site.yearsInBusiness} years`],
+      points: ["Richmond, BC warehouse", `${range} products`, `${site.yearsInBusiness} years`],
       cta: browse,
       cta2: quote,
     },
@@ -29,7 +30,7 @@ export function heroSlides(): Slide[] {
       focus: "60% 70%",
       eyebrow: "Our distribution centre · Richmond, BC",
       title: "Everything your property needs, from one supplier.",
-      text: `${roundCount} hospitality products from our own Richmond, BC warehouse: linens, amenities, appliances, housekeeping and foodservice supplies.`,
+      text: `${range} hospitality products from our own Richmond, BC warehouse: linens, amenities, appliances, housekeeping and foodservice supplies.`,
       points: [`${site.yearsInBusiness} years in hospitality`, "Trade pricing & volume quotes", "One order for every room"],
       cta: { ...browse, label: "Shop products" },
       cta2: { ...quote, label: "Request a quote" },
