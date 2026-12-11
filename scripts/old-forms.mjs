@@ -35,6 +35,21 @@ export const QUOTE = {
 /** The Quote Basket page, which posts back to itself. */
 export const BASKET = { path: "/cart/cart.php", action: "/cart/cart.php" };
 
+/**
+ * The "Request Quote" form on every product page of the current site: it sends
+ * the product number to the Quote Basket. This site's product page
+ * (components/ItemPage.tsx) has the same form on its "Add to Quote Basket"
+ * button. productsID is the product's number (the id in its page address).
+ */
+export const ADD_TO_BASKET = {
+  action: "/cart/cart.php",
+  fields: [
+    { name: "productsID", type: "hidden" },
+    { name: "addProduct", type: "hidden", value: "1" },
+    { name: "quantity", type: "hidden", value: "1" },
+  ],
+};
+
 const attr = (tag, name) => {
   const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
   return m ? (m[1] ?? m[2] ?? m[3]) : undefined;

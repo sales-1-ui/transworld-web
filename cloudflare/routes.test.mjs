@@ -22,6 +22,10 @@ test("the new site answers the home page, industry pages and their files", () =>
     "/home-assets/products/1001-10033.webp",
     "/industries/hotels-and-resorts/",
     "/industries/hotels-and-resorts/index.txt",
+    "/item/?p=325843",
+    "/item/index.txt",
+    "/home-assets/data/item-index.json?v=abc",
+    "/home-assets/data/items/12.json",
   ])
     assert.equal(r(p), "new", p);
   assert.equal(r("/", "HEAD"), "new");

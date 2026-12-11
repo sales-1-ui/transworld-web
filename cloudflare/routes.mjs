@@ -6,7 +6,7 @@
 // scripts/check-routes.mjs), so they can't drift apart.
 
 /** Folders and files the new site owns. None of them exist on the current site (checked: all 404 there). */
-export const NEW_PREFIXES = ["/_next/", "/home-assets/", "/industries/"];
+export const NEW_PREFIXES = ["/_next/", "/home-assets/", "/industries/", "/item/"];
 /** Next.js page data for the home page, fetched when moving between new pages. */
 export const NEW_ROOT_FILES = /^\/(index\.txt|__next\.[\w.$-]+\.txt)$/;
 

@@ -76,7 +76,7 @@ export function SearchBar({
  */
 export function ProductCard({ p, className = "" }: { p: Product; className?: string }) {
   return (
-    <a
+    <SmartLink
       href={p.href}
       className={`group flex h-full flex-col rounded-xl border border-transparent bg-white p-2.5 transition hover:border-slate-200 hover:shadow-md focus:outline-none focus-visible:outline-2 focus-visible:outline-sky-400 ${className}`}
     >
@@ -85,9 +85,9 @@ export function ProductCard({ p, className = "" }: { p: Product; className?: str
       </span>
       <span className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-slate-900 group-hover:text-navy-700">{p.name}</span>
       <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-semibold text-brand-red">
-        Price &amp; quote <ArrowIcon className="size-3.5" />
+        Details &amp; quote <ArrowIcon className="size-3.5" />
       </span>
-    </a>
+    </SmartLink>
   );
 }
 

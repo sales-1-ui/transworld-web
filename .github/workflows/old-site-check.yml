@@ -1,8 +1,9 @@
 # The daily robot check. Every morning it looks at the current site's login
-# page, Easy Quote form and Quote Basket (scripts/check-old-forms.mjs) and
-# fails if any of them changed, so GitHub emails a "run failed" warning.
-# It only reads the three pages: it never logs in, sends a quote or types
-# anything. Run it by hand from the Actions tab with "Run workflow".
+# page, Easy Quote form, Quote Basket and one product page's Request Quote form
+# (scripts/check-old-forms.mjs) and fails if any of them changed, so GitHub
+# emails a "run failed" warning. It only reads the four pages: it never logs
+# in, adds to the basket, sends a quote or types anything. Run it by hand
+# from the Actions tab with "Run workflow".
 name: Daily check of the current site's forms
 
 on:

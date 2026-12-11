@@ -13,7 +13,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { route } from "../cloudflare/routes.mjs";
-import { LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
+import { ADD_TO_BASKET, LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
 
 const OUT = "out";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -74,7 +74,9 @@ for (const file of files) {
       } else if (f.method === "post" && f.action === `${OLD}${LOGIN.path}`) {
         for (const p of fieldProblems(f, LOGIN.fields)) problems.push(`${where}: login box doesn't match the current site's login (${p})`);
         if (f.fields.map((x) => x.name).join() !== LOGIN.fields.map((x) => x.name).join()) problems.push(`${where}: login box fields are out of order`);
-      } else problems.push(`${where}: a form that isn't the product search or the login box: ${tag}`);
+      } else if (f.method === "post" && f.action === `${OLD}${ADD_TO_BASKET.action}`) {
+        for (const p of fieldProblems(f, ADD_TO_BASKET.fields)) problems.push(`${where}: "Add to Quote Basket" doesn't match the current site's (${p})`);
+      } else problems.push(`${where}: a form that isn't the product search, the login box or "Add to Quote Basket": ${tag}`);
     }
     if (/<input\b[^>]*type="password"/.test(rest)) problems.push(`${where}: has a password box outside the login box`);
     if (/<(?:input|textarea|select)\b[^>]*name="(?!keywords")[^"]*"/.test(rest)) problems.push(`${where}: has a form field outside the search and login forms`);

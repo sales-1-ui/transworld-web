@@ -1,15 +1,15 @@
 # Transworld Imports: new home page
 
-Next.js 16 + Tailwind 4. This site is **only the new home page and the "Shop by
-industry" pages**. Every other click opens the current transworldimports.com
-page that does the job: categories, products, search, the Quote Basket, Easy
-Quote, login, favourites, newsletter, live chat. Quotes, orders, accounts and
-stock therefore stay in Transworld's existing systems (the current PHP site and
-Blue Link behind it).
+Next.js 16 + Tailwind 4. This site is **the new home page, the "Shop by
+industry" pages and a product page** (`/item/?p=<product number>`). Every other
+click opens the current transworldimports.com page that does the job:
+categories, search, the Quote Basket, Easy Quote, favourites, newsletter, live
+chat. Quotes, orders, accounts and stock therefore stay in Transworld's existing
+systems (the current PHP site and Blue Link behind it).
 
 This site has:
 
-- only two kinds of form:
+- only three kinds of form:
   - the product search, which sends the words to the current site's own
     search (`/products.php?keywords=…`, a plain GET);
   - the **Login** box in the top bar (`components/LoginBox.tsx`), which sends
@@ -17,7 +17,11 @@ This site has:
     current site's own login page, with exactly the fields that page's form
     sends. No code here reads, keeps or forwards them, and no page loads a
     script from another site. The customer lands on the current site, logged in;
-- no cart, no quote form and no prices;
+  - **Add to Quote Basket** on the product page (`components/ItemPage.tsx`),
+    the same form as the current site's own "Request Quote" button: it sends
+    the product number to the current site's Quote Basket, where the customer
+    lands with the item added;
+- no cart of its own, no quote form and no prices;
 - nothing saved in the visitor's browser, and no customer details anywhere.
 
 `npm run check` enforces all of that on every build (see "Checks" below).
@@ -122,7 +126,8 @@ basket count) to allow that later.
 
 `.github/workflows/old-site-check.yml` runs `scripts/check-old-forms.mjs`
 every morning (about 5 to 6 am Vancouver time). It reads the current site's
-login page, Easy Quote form and Quote Basket, like any visitor, and fails if
+login page, Easy Quote form, Quote Basket and one product page's Request
+Quote form, like any visitor, and fails if
 they no longer ask for what `scripts/old-forms.mjs` lists: for example, if the
 login form's boxes change, which would stop the Login box working. GitHub then
 emails a "run failed" warning to the account that set up the check. It never
@@ -141,6 +146,7 @@ in the Actions tab restarts it.
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
 | `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
+| `components/ItemPage.tsx`, `app/item/`, `app/home-assets/data/` | The product page. It reads the product from small JSON files written at build time (`getItemData()` in `lib/catalog.ts`): an index of product numbers and one file per category. Not indexed by search engines: the current site keeps its product pages in Google. |
 | `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it and the daily check rely on. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
@@ -152,9 +158,9 @@ in the Actions tab restarts it.
 
 ## Known gaps before launch
 
-- **Product rows** come from a snapshot. If a product is removed from the
-  current site, its card goes dead until the snapshot is refreshed. A weekly
-  refresh and link check is the next step.
+- **Products** come from a snapshot (`data/catalog.json`). If a product is
+  removed from the current site, our product page still shows it until the
+  snapshot is refreshed. A weekly refresh is the next step.
 - **Partner logos** are cut from a mockup screenshot; ask each group for its official logo file.
 - **Product count**: the home page says "Thousands of products". The current
   site lists about 5,900; Transworld's own notes say tens of thousands. Once

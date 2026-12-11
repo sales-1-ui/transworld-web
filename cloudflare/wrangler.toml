@@ -10,6 +10,7 @@ workers_dev = false
 # after the industry pages have been checked on the real domain.
 routes = [
   { pattern = "www.transworldimports.com/industries/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/item/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/home-assets/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/_next/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/__next*", zone_name = "transworldimports.com" },

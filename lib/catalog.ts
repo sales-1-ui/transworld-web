@@ -1,11 +1,12 @@
 // The catalog data layer. Everything the pages need goes through this file.
 //
 // It reads data/catalog.json, a snapshot of the current public site's
-// categories and products, used only to choose what the home page shows.
-// Categories are kept exactly as the current site (and Blue Link) files them,
-// and every category and product links to its page on the current site, so a
-// click always lands on the same thing the shopper saw here.
+// categories and products. Categories are kept exactly as the current site
+// (and Blue Link) files them, and every category links to its page on the
+// current site. Products open this site's product page (/item/?p=<id>), whose
+// "Add to Quote Basket" button uses the current site's own Quote Basket.
 import "server-only";
+import { createHash } from "node:crypto";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
 import home from "@/data/home.json";
@@ -57,7 +58,7 @@ export type Product = {
   name: string;
   details: string;
   image: string | null;
-  /** The product's page on the current site, where its Request Quote button is. */
+  /** The product's page on this site (/item/?p=<id>). */
   href: string;
   /** Slugs of the category this product is filed under. */
   categoryPath: string[];
@@ -141,7 +142,9 @@ function build() {
       details: rp.details,
       // The old site uses a "photo not available" image for ~250 products.
       image: rp.image && !/notavailable/i.test(rp.image) ? photoFor(rp.image) : null,
-      href: old(rp.oldUrl),
+      // The product page on this site; its "Add to Quote Basket" button puts
+      // the item in the current site's own Quote Basket.
+      href: `/item/?p=${encodeURIComponent(rp.id)}`,
       categoryPath,
     };
     products.set(p.id, p);
@@ -274,4 +277,38 @@ export function getCategoryOrder(): string[] {
 
 export function getProductCount(): number {
   return db.products.size;
+}
+
+/**
+ * Data for the product page (/item/?p=<id>), split so that a visit loads only
+ * what it needs: a small index (product number -> file number) and one file
+ * per category, holding that category's products and its trail of links to
+ * the current site's category pages. Written out as plain JSON files at build
+ * time (app/home-assets/data/). `version` changes whenever the data does, so
+ * browsers never mix an old index with new files.
+ */
+export type ItemRow = [id: string, sku: string, name: string, details: string, image: string | null];
+export type ItemFile = { trail: [name: string, href: string][]; items: ItemRow[] };
+let itemData: { version: string; index: Record<string, number>; files: ItemFile[] } | null = null;
+
+export function getItemData() {
+  if (itemData) return itemData;
+  const byLeaf = new Map<string, Product[]>();
+  for (const p of db.products.values()) {
+    const key = p.categoryPath.join("/");
+    byLeaf.set(key, [...(byLeaf.get(key) ?? []), p]);
+  }
+  const index: Record<string, number> = {};
+  const files: ItemFile[] = [...byLeaf.keys()].sort().map((key, n) => {
+    const trail: ItemFile["trail"] = [];
+    for (let c = db.categoryByKey.get(key) ?? null; c; c = c.parent) trail.unshift([c.name, c.href]);
+    const items = byLeaf.get(key)!.map((p): ItemRow => {
+      index[p.id] = n;
+      return [p.id, p.sku, p.name, p.details, p.image];
+    });
+    return { trail, items };
+  });
+  const version = createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 12);
+  itemData = { version, index, files };
+  return itemData;
 }
