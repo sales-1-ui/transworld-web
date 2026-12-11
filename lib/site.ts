@@ -25,13 +25,20 @@ export const site = {
   // this says "Thousands of", which is true either way. Change it here, e.g. to
   // "5,900+" or "Tens of thousands of".
   productRange: "Thousands of",
-  // Hotel groups for an "Our partners" logo strip under the home-page slider.
-  // Empty until each group gives written permission to show its logo: using
-  // their logos without it is a legal risk. When permission arrives, add
-  // { name, logo } entries and the logo files under public/home-assets/img/partners
-  // (the earlier files are in the git history). An empty list hides the strip.
+  // Hotel groups in the "Our partners" logo strip under the home-page slider.
+  // Transworld has asked each of these customers and they agreed to be shown
+  // (December 2026); keep their written OKs on file. Logos live in
+  // public/home-assets/img/partners. Remove an entry to drop a logo; an empty
+  // list hides the strip.
   partnersTitle: "Our partners",
-  partners: [] as { name: string; logo: string }[],
+  partners: [
+    { name: "Pan Pacific Hotels Group", logo: "/home-assets/img/partners/pan-pacific.webp" },
+    { name: "Holiday Inn", logo: "/home-assets/img/partners/holiday-inn.webp" },
+    { name: "Best Western Hotels & Resorts", logo: "/home-assets/img/partners/best-western.webp" },
+    { name: "Hilton Hotels & Resorts", logo: "/home-assets/img/partners/hilton.webp" },
+    { name: "Marriott", logo: "/home-assets/img/partners/marriott.webp" },
+    { name: "Sandman Hotel Group", logo: "/home-assets/img/partners/sandman.webp" },
+  ] as { name: string; logo: string }[],
 };
 
 /**

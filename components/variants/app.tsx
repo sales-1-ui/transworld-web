@@ -365,11 +365,7 @@ function industryCards() {
   });
 }
 
-/**
- * The hotel groups Transworld supplies, as a logo strip under the slider.
- * Hidden while site.partners is empty: logos go back only with each group's
- * written permission.
- */
+/** The hotel groups Transworld supplies, as a logo strip under the slider. Hidden if site.partners is empty. */
 function PartnersStrip() {
   if (!site.partners.length) return null;
   return (

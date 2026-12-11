@@ -120,7 +120,7 @@ basket count) to allow that later.
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
-| `site.partners` in `lib/site.ts` | The "Our partners" logo strip. Empty, so hidden: hotel groups' logos go back only with each group's written permission, using their official files (add them under `public/home-assets/img/partners/`). |
+| `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. Each hotel group agreed to be shown (keep the written OKs on file). The logos were cut from a mockup screenshot: swap in each group's official logo file when you have it. An empty list hides the strip. |
 | `components/ui.tsx` | The shared design: colours, type, product cards, search. |
 | `cloudflare/` | The Worker, its routes and settings, and its tests. |
 | `app/not-found.tsx` | Sends links shared during the prototype (`/app/…`, `/c/…`, `/search/?q=…`, `/cart/`, `/company/`) to the matching page. |
@@ -130,7 +130,7 @@ basket count) to allow that later.
 - **Product rows** come from a snapshot. If a product is removed from the
   current site, its card goes dead until the snapshot is refreshed. A weekly
   refresh and link check is the next step.
-- **Partner logos**: removed until each hotel group gives written permission.
+- **Partner logos** are cut from a mockup screenshot; ask each group for its official logo file.
 - **Product count**: the home page says "Thousands of products". The current
   site lists about 5,900; Transworld's own notes say tens of thousands. Once
   Transworld confirms, set `productRange` in `lib/site.ts`.
