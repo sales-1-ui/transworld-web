@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
 import home from "@/data/home.json";
+import industries from "@/data/industries.json";
 import { old } from "@/lib/site";
 
 // Photos are copied from the old site into public/home-assets/products
@@ -207,65 +208,43 @@ export function getCategory(path: string[]): Category | null {
   return db.categoryByKey.get(path.join("/")) ?? null;
 }
 
-/** Every product in a category and its subcategories. */
-export function getProductsIn(cat: Category, limit = Infinity): Product[] {
-  const out: Product[] = [];
-  const walk = (c: Category) => {
-    for (const id of c.productIds) {
-      if (out.length >= limit) return;
-      out.push(db.products.get(id)!);
-    }
-    for (const child of c.children) {
-      if (out.length >= limit) return;
-      walk(child);
-    }
-  };
-  walk(cat);
-  return out;
-}
-
-/** A spread of products across a category's subcategories, for previews. */
-export function getSampleProducts(cat: Category, limit: number): Product[] {
-  if (!cat.children.length) return getProductsIn(cat, limit);
-  const lists = cat.children.map((c) => getProductsIn(c, limit));
-  const out: Product[] = [];
-  for (let i = 0; out.length < limit; i++) {
-    let added = false;
-    for (const l of lists) {
-      if (l[i] && out.length < limit) {
-        out.push(l[i]);
-        added = true;
-      }
-    }
-    if (!added) break;
-  }
-  return out;
-}
-
 export type HomeRow = { title: string; href?: string; products: Product[] };
+type PickedRow = { title: string; category?: string; skus: string[] };
 
 /**
- * The product rows on the home page, hand-picked in data/home.json. A product
- * that is no longer on the current site is left out (and named in the build
- * log); a row left with fewer than 4 stops the build.
+ * Hand-picked product rows. A product that is no longer on the current site
+ * is left out (and named in the build log); a row left with fewer than 4, or
+ * a category key that doesn't exist, stops the build.
  */
-export function getHomeRows(): HomeRow[] {
-  return home.rows.map((row: { title: string; category?: string; skus: string[] }) => {
+function pickedRows(rows: PickedRow[], file: string): HomeRow[] {
+  return rows.map((row) => {
     const products: Product[] = [];
     for (const sku of row.skus) {
       const p = db.bySku.get(sku);
       if (p) products.push(p);
-      else console.warn(`data/home.json "${row.title}": item # ${sku} is not on the current site, so it's left out`);
+      else console.warn(`${file} "${row.title}": item # ${sku} is not on the current site, so it's left out`);
     }
-    if (products.length < 4) throw new Error(`data/home.json "${row.title}": only ${products.length} products left; pick at least 4`);
+    if (products.length < 4) throw new Error(`${file} "${row.title}": only ${products.length} products left; pick at least 4`);
     let href: string | undefined;
     if (row.category) {
       const c = getCategory(row.category.split("/"));
-      if (!c) throw new Error(`data/home.json "${row.title}": no category "${row.category}"`);
+      if (!c) throw new Error(`${file} "${row.title}": no category "${row.category}"`);
       href = c.href;
     }
     return { title: row.title, href, products };
   });
+}
+
+/** The product rows on the home page, hand-picked in data/home.json. */
+export function getHomeRows(): HomeRow[] {
+  return pickedRows(home.rows, "data/home.json");
+}
+
+/** The product rows on an industry page, hand-picked in data/industries.json. */
+export function getIndustryRows(slug: string): HomeRow[] {
+  const rows = (industries as unknown as Record<string, PickedRow[] | string>)[slug];
+  if (!Array.isArray(rows)) throw new Error(`data/industries.json: no rows for "${slug}"`);
+  return pickedRows(rows, `data/industries.json ${slug}`);
 }
 
 /** The order of the Popular categories tiles and the category bar (data/home.json). */

@@ -1,0 +1,208 @@
+{
+  "_about": "The product rows on each \"Shop by industry\" page, hand-picked. Edit this file to change them; nothing else needs to change. Two rows per industry (the keys match the page addresses, e.g. industries/hotels-and-resorts). Products are listed by item number, exactly as on the current website; \"category\" adds a \"See all\" link to that category on the current website. A product that is no longer on the current website is left out and named in the build log; a row with fewer than 4 products, or a category key that doesn't exist, stops the build so nothing goes live half-empty.",
+  "hotels-and-resorts": [
+    {
+      "title": "In every guest room",
+      "skus": [
+        "6330-8251",
+        "5380-KE2900CRC",
+        "6330-49900C",
+        "3650-TA-08H-BK",
+        "6325-3018-099",
+        "1690-PV0210",
+        "1565-7302-BLK",
+        "5190-3300MWB"
+      ]
+    },
+    {
+      "title": "Bath & bed linens",
+      "category": "bath-and-bed-linens",
+      "skus": [
+        "1015-76514",
+        "1006-32303",
+        "1055-87781",
+        "1040-40320",
+        "1061-250WPLEK",
+        "1020-70010",
+        "2525-P24HD57924",
+        "1005-F107LSS"
+      ]
+    }
+  ],
+  "vacation-rentals": [
+    {
+      "title": "Bedding & towels",
+      "category": "bath-and-bed-linens",
+      "skus": [
+        "1040-40320",
+        "1061-250WPLZQ",
+        "1020-70010",
+        "1375-1802Q",
+        "1040-51756",
+        "1025-83208-B",
+        "1015-76514",
+        "1006-32303"
+      ]
+    },
+    {
+      "title": "Stock the kitchen",
+      "category": "housewares",
+      "skus": [
+        "2132-72296",
+        "1235-ESSE-5124",
+        "2180-1069958",
+        "1230-CF002",
+        "1210-HD0701",
+        "6330-49900C",
+        "6310-CPT-122BKC",
+        "1545-4350"
+      ]
+    }
+  ],
+  "mining-and-lng-camps": [
+    {
+      "title": "Camp bedding",
+      "category": "bath-and-bed-linens/bed-linens",
+      "skus": [
+        "1040-40120",
+        "1044-40005",
+        "1025-81406",
+        "1142-13554",
+        "1020-17301",
+        "1075-40071",
+        "1730-T4793-CUSTOM",
+        "1015-76514"
+      ]
+    },
+    {
+      "title": "Laundry & housekeeping",
+      "category": "housekeeping-and-maintenance",
+      "skus": [
+        "1445-2088",
+        "1138-3040",
+        "7070-FG101100BLA",
+        "6150-1.014-013.0",
+        "1866-40300",
+        "1866-3639914",
+        "7070-1971943",
+        "7070-9W63BLACK"
+      ]
+    }
+  ],
+  "senior-living": [
+    {
+      "title": "Bedding & bath",
+      "category": "bath-and-bed-linens",
+      "skus": [
+        "1040-40120",
+        "1375-4104D",
+        "1020-17400",
+        "1025-83206-B",
+        "1142-13554",
+        "1055-87551",
+        "1055-87152",
+        "1005-31400-XXL"
+      ]
+    },
+    {
+      "title": "Personal care & suite comforts",
+      "skus": [
+        "4450-29389",
+        "4450-29034",
+        "2410-K4970-01",
+        "1302-D1601",
+        "5380-KE2900CRC",
+        "3650-TA-08H-BK",
+        "2250-94673A",
+        "5190-3300MWB"
+      ]
+    }
+  ],
+  "student-housing": [
+    {
+      "title": "Dorm bedding",
+      "category": "bath-and-bed-linens/bed-linens",
+      "skus": [
+        "1044-40005",
+        "1040-40120",
+        "1142-13554",
+        "1020-17301",
+        "1025-81406",
+        "1061-250BS3ET",
+        "1075-40071",
+        "1015-76514"
+      ]
+    },
+    {
+      "title": "Room essentials",
+      "skus": [
+        "6315-2.3MF4-7D1S",
+        "4745-GEW1000D",
+        "2250-94673A",
+        "1001-80062",
+        "5380-KE2900CRC",
+        "5725-BPETO",
+        "5345-R3824MP",
+        "1730-T4793-CUSTOM"
+      ]
+    }
+  ],
+  "spas-and-wellness": [
+    {
+      "title": "Robes & slippers",
+      "category": "bath-and-bed-linens/spa-linens",
+      "skus": [
+        "1005-F107LSS",
+        "1005-31400-XXL",
+        "1005-64182",
+        "1005-F101XL",
+        "1142-WS10003A",
+        "1007-18454",
+        "1007-18960",
+        "1120-WR2032C"
+      ]
+    },
+    {
+      "title": "Towels & amenities",
+      "skus": [
+        "1055-87582",
+        "1006-32303",
+        "4700-AVEDA002-00",
+        "4845-ECOL-BLTN01",
+        "4700-AVEDA009-00",
+        "1302-D1601",
+        "6305-169BIWC",
+        "2895-SR-00110"
+      ]
+    }
+  ],
+  "gyms-and-fitness": [
+    {
+      "title": "Towels by the case",
+      "category": "bath-and-bed-linens/bath-linens",
+      "skus": [
+        "1006-32303",
+        "1138-FA561-GY",
+        "1055-87550",
+        "1015-76514",
+        "1055-87582",
+        "1055-87611-NS",
+        "1055-87152",
+        "1055-87781"
+      ]
+    },
+    {
+      "title": "Locker room & cleaning",
+      "skus": [
+        "6330-8251",
+        "4845-PHAR-BGEL03",
+        "1930-31334",
+        "4700-ACC011-00",
+        "1080-B01G8L1GZ2",
+        "1866-3639914",
+        "1866-40300",
+        "7070-1971943"
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export type Industry = {
   title: string;
   intro: string;
   points: string[];
-  /** Category keys to show, best first. The first two also get product rows. */
+  /** Category keys to show, best first. (The product rows are hand-picked in data/industries.json.) */
   cats: string[];
   /** A header photo; without one the header shows four category pictures. */
   photo?: { src: string; alt: string };

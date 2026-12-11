@@ -2,7 +2,7 @@
 // /industries/<slug>/. Like the home page, they only point the way: every
 // category, product and quote link opens the current site's own page.
 import Link from "next/link";
-import { getSampleProducts } from "@/lib/catalog";
+import { getIndustryRows } from "@/lib/catalog";
 import { asset, old, oldPages, site } from "@/lib/site";
 import { INDUSTRY_PAGES, type Industry } from "@/lib/solutions";
 import { ArrowIcon, BasketIcon, CategoryImage, PhoneIcon } from "@/components/shared";
@@ -144,8 +144,9 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
       </section>
 
       <div className="pt-4">
-        {cats.slice(0, 2).map((c) => (
-          <Row key={c.href} title={c.name} href={c.href} products={getSampleProducts(c, 12)} contained={false} />
+        {/* Hand-picked in data/industries.json. */}
+        {getIndustryRows(i.slug).map((r) => (
+          <Row key={r.title} title={r.title} href={r.href} products={r.products} contained={false} />
         ))}
       </div>
 

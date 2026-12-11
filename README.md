@@ -141,6 +141,7 @@ in the Actions tab restarts it.
 | Path | What it is |
 |---|---|
 | `data/home.json` | What the home page shows, hand-picked: the product rows (by item #), the order of the category bar and tiles, and a few tile photos. Edit the item numbers to change a row; send Transworld this list to approve. A picked item that is no longer on the current site is left out and named in the build log; a row left with fewer than 4 stops the build. |
+| `data/industries.json` | The two product rows on each industry page, hand-picked the same way (by item #). |
 | `data/catalog.json` | Snapshot of the current site's categories and products, used to choose what the home page shows. Categories are exactly as the current site (Blue Link) files them, and each keeps its current-site address (`href`, `oldUrl`). |
 | `data/photos.json`, `public/home-assets/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
@@ -167,7 +168,6 @@ in the Actions tab restarts it.
   Transworld confirms, set `productRange` in `lib/site.ts`.
 - **Sales email**: the site shows sales-1@transworldimports.com (as on the
   flyers). Confirm that inbox is watched; `email` in `lib/site.ts` changes it.
-- **Hand-picked products** in `data/home.json` need Transworld's OK.
-- **Industry pages** still fill their rows automatically from two categories,
-  so some rows repeat near-identical items (e.g. hand towels by weight).
+- **Hand-picked products** in `data/home.json` (home page) and
+  `data/industries.json` (industry pages) need Transworld's OK.
 - **Logo** uses the two 300 px files from the current site. Ask for a vector file.
