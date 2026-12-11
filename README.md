@@ -58,7 +58,10 @@ in `cloudflare/wrangler.toml`, and all of them return 404 on the current site to
 3. **Preview the home page on the real domain**: add the `/` route with
    `NEW_HOME = "preview"`. Open `https://www.transworldimports.com/?newhome=1`
    to see the new home page in your browser only (`/?newhome=0` turns it off).
-   Everyone else still gets the current home page. Click through everything.
+   Everyone else still gets the current home page. Click through everything,
+   and test a login: log in with a real customer account, come back to the
+   home page, click into a few products and check that the customer's prices
+   show.
 4. **Switch**: set `NEW_HOME = "on"` and deploy.
 5. **Rollback** at any time: set `NEW_HOME = "off"` and deploy (takes seconds),
    or remove the Worker's routes.
