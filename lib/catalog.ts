@@ -1,7 +1,7 @@
 // The catalog data layer. Everything the pages need goes through this file.
 //
-// It reads data/catalog.json, a snapshot of the current public site's
-// categories and products. Categories are kept exactly as the current site
+// It reads data/catalog.json, a copy of the current public site's
+// categories and products, refreshed weekly (scripts/sync-catalog.py). Categories are kept exactly as the current site
 // (and Blue Link) files them, and every category links to its page on the
 // current site. Products open this site's product page (/item/?p=<id>), whose
 // "Add to Quote Basket" button uses the current site's own Quote Basket.
@@ -14,7 +14,7 @@ import industries from "@/data/industries.json";
 import { old } from "@/lib/site";
 
 // Photos are copied from the old site into public/home-assets/products
-// (scripts/download-photos.py). A product whose photo the old server doesn't
+// (scripts/sync-catalog.py). A product whose photo the old server doesn't
 // have shows a placeholder.
 const PHOTOS = photos as Record<string, string | null>;
 const photoFor = (path: string | null) => (path && PHOTOS[path] ? `/home-assets/products/${PHOTOS[path]}` : null);

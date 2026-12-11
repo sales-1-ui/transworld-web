@@ -136,14 +136,43 @@ logs in, sends a quote or types anything. Run it by hand with
 scheduled checks after 60 days without a push to the repo; "Enable workflow"
 in the Actions tab restarts it.
 
+### Weekly catalogue sync
+
+`.github/workflows/catalog-sync.yml` runs `scripts/sync-catalog.py` every
+Sunday night (about 2 to 3 am Vancouver time). It reads the current site's
+menu and every category page as a guest (about 345 pages, one at a time with a
+pause) and compares them with `data/catalog.json`:
+
+- a new product is added, with its photo (copied as WebP), name, details and
+  item number, so it gets a product page here;
+- a product no longer on the current site is dropped, so no card leads to it;
+- a changed name, details, photo or category is updated.
+
+It then builds the site and runs `npm run check`, saves the changes to `main`
+and starts the deploy. The run's summary in the Actions tab lists what changed.
+
+It changes nothing, and GitHub emails a "run failed" warning, if a page won't
+load, the current site's layout changed (so products can't be read
+reliably), more than 5% of products would go, a top category would go, or the
+build or checks fail. If Transworld really did remove that much, run it by
+hand with **Allow big changes** ticked. It also fails, after saving, when a
+hand-picked product (`data/home.json`, `data/industries.json`) is gone: the
+site leaves it out of its row, and a person should pick a replacement.
+
+It never logs in, so it never sees customer prices, and it never changes
+anything on the current site. Hand-picked rows stay hand-picked: new products
+appear on their product pages and in "More in …" rows, not on the home page.
+Run it by hand with `npm run sync:catalog` (add `-- --dry-run` to only see what
+would change; needs Python 3 with Pillow), or "Run workflow" in the Actions tab.
+
 ## Where things are
 
 | Path | What it is |
 |---|---|
 | `data/home.json` | What the home page shows, hand-picked: the product rows (by item #), the order of the category bar and tiles, and a few tile photos. Edit the item numbers to change a row; send Transworld this list to approve. A picked item that is no longer on the current site is left out and named in the build log; a row left with fewer than 4 stops the build. |
 | `data/industries.json` | The two product rows on each industry page, hand-picked the same way (by item #). |
-| `data/catalog.json` | Snapshot of the current site's categories and products, used to choose what the home page shows. Categories are exactly as the current site (Blue Link) files them, and each keeps its current-site address (`href`, `oldUrl`). |
-| `data/photos.json`, `public/home-assets/products/` | Copies of the product photos (WebP, max 800 px). `python3 -I scripts/download-photos.py` fetches any that are missing. |
+| `data/catalog.json` | Copy of the current site's categories and products, refreshed every week by the catalogue sync. Categories are exactly as the current site (Blue Link) files them, and each keeps its current-site address (`href`, `oldUrl`). |
+| `data/photos.json`, `public/home-assets/products/` | Copies of the product photos (WebP, max 800 px), kept up to date by the catalogue sync. |
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
 | `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
@@ -159,9 +188,10 @@ in the Actions tab restarts it.
 
 ## Known gaps before launch
 
-- **Products** come from a snapshot (`data/catalog.json`). If a product is
-  removed from the current site, our product page still shows it until the
-  snapshot is refreshed. A weekly refresh is the next step.
+- **Products** are copied once a week. A product added or removed on the
+  current site shows up here within a week. A photo replaced on the
+  current site under the same file name isn't noticed; delete its line from
+  `data/photos.json` to copy it again.
 - **Partner logos** are cut from a mockup screenshot; ask each group for its official logo file.
 - **Product count**: the home page says "Thousands of products". The current
   site lists about 5,900; Transworld's own notes say tens of thousands. Once

@@ -1,0 +1,93 @@
+# The weekly catalogue sync. Every Sunday night it reads the current site's
+# public category pages as a guest (scripts/sync-catalog.py) and copies new
+# products and their photos, drops removed ones and updates changed ones. Then
+# it builds the site and runs the checks, saves the changes to main and starts
+# the deploy.
+#
+# It stops without changing anything (and GitHub emails a "run failed"
+# warning) if a page won't load, the current site's layout changed, more than
+# 5% of products would go, a top category would go, or the build or checks
+# fail. It also fails, after saving, when a hand-picked product is no longer on
+# the current site, so a person picks a replacement.
+#
+# Run it by hand from the Actions tab with "Run workflow". The summary of each
+# run lists what changed.
+name: Weekly catalogue sync
+
+on:
+  schedule:
+    # Sunday 10:23 UTC is about 2 to 3 am in Vancouver.
+    - cron: "23 10 * * 0"
+  workflow_dispatch:
+    inputs:
+      allow_big_changes:
+        description: "Allow big changes (only if Transworld really removed many products or a top category)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # save the updated catalogue to main
+  actions: write # start the deploy afterwards
+
+concurrency:
+  group: catalog-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install pillow==13.0.0
+
+      - id: sync
+        run: python3 -I scripts/sync-catalog.py --message-file "$RUNNER_TEMP/message.txt"
+        env:
+          ALLOW_BIG_CHANGES: ${{ inputs.allow_big_changes }}
+
+      # Build and check before saving, so a change that would break the site
+      # (for example a renamed category) is never saved or published.
+      - if: steps.sync.outputs.changed == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.sync.outputs.changed == 'true'
+        run: npm ci
+      - if: steps.sync.outputs.changed == 'true'
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - if: steps.sync.outputs.changed == 'true'
+        run: npm run check
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+
+      - if: steps.sync.outputs.changed == 'true'
+        name: Save the changes to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/photos.json public/home-assets/products
+          git commit -q -F "$RUNNER_TEMP/message.txt"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+      # A push made by this workflow doesn't start other workflows on its own.
+      - if: steps.sync.outputs.changed == 'true'
+        name: Start the deploy
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - if: steps.sync.outputs.picks_missing == 'true'
+        name: Hand-picked products still on the current site
+        run: |
+          echo "::error::Some hand-picked products are no longer on the current site. See the run summary, then pick replacements in data/home.json or data/industries.json."
+          exit 1
