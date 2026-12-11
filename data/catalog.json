@@ -1,6 +1,6 @@
 {
  "source": "https://transworldimports.com",
- "crawledAt": "2026-12-07T19:08:17Z",
+ "crawledAt": "2026-12-11T21:21:57Z",
  "categories": [
   {
    "name": "Amenities",
@@ -2207,6 +2207,7 @@
         "328023",
         "330813",
         "330575",
+        "311000",
         "321608",
         "329589",
         "328841",
@@ -19245,11 +19246,11 @@
   },
   {
    "id": "331339",
-   "sku": "6330-22217F",
+   "sku": "6330-22217",
    "name": "2 Slice Black Toaster w/Chrome",
    "details": "Extra Wide Slots with Toast Boost Cancel Button, Auto Shutoff,Toast shade selector,Cord storage, Crumb tray.",
    "image": "/images/products/6330-22217.jpg",
-   "oldUrl": "/product/331339/6330-22217F/Appliances/Toasters",
+   "oldUrl": "/product/331339/6330-22217/Appliances/Toasters",
    "categories": [
     [
      "Appliances",
@@ -26615,6 +26616,21 @@
    "details": "%100 Geoblend Fill. Sustainably sourced virgin pre-consumer material, which replaces petroleum derived polyester fibers.",
    "image": "/images/products/1375-6018S.jpg",
    "oldUrl": "/product/330575/1375-6018S/Bath-|-Bed-Linens/Bed-Linens",
+   "categories": [
+    [
+     "Bath & Bed Linens",
+     "Bed Linens",
+     "Pillows"
+    ]
+   ]
+  },
+  {
+   "id": "311000",
+   "sku": "1375-7011S",
+   "name": "Standard Hospitality Celestial Pillow",
+   "details": "100% Cotton - Fill is Hollow Conjugated Fibre Grade 233 Sheel.",
+   "image": "/images/products/1375-7011S.jpg",
+   "oldUrl": "/product/311000/1375-7011S/Bath-|-Bed-Linens/Bed-Linens",
    "categories": [
     [
      "Bath & Bed Linens",
