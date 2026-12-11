@@ -9,9 +9,15 @@ Blue Link behind it).
 
 This site has:
 
-- no forms except the product search, which sends the words to the current
-  site's own search (`/products.php?keywords=…`, a plain GET);
-- no cart, no quote form, no login and no prices;
+- only two kinds of form:
+  - the product search, which sends the words to the current site's own
+    search (`/products.php?keywords=…`, a plain GET);
+  - the **Login** box in the top bar (`components/LoginBox.tsx`), which sends
+    the Login ID and password straight from the customer's browser to the
+    current site's own login page, with exactly the fields that page's form
+    sends. No code here reads, keeps or forwards them, and no page loads a
+    script from another site. The customer lands on the current site, logged in;
+- no cart, no quote form and no prices;
 - nothing saved in the visitor's browser, and no customer details anywhere.
 
 `npm run check` enforces all of that on every build (see "Checks" below).
@@ -59,9 +65,11 @@ in `cloudflare/wrangler.toml`, and all of them return 404 on the current site to
    `NEW_HOME = "preview"`. Open `https://www.transworldimports.com/?newhome=1`
    to see the new home page in your browser only (`/?newhome=0` turns it off).
    Everyone else still gets the current home page. Click through everything,
-   and test a login: log in with a real customer account, come back to the
-   home page, click into a few products and check that the customer's prices
-   show.
+   and test the Login box with a real customer account: note the page you land
+   on, then click into a few products and check that the customer's prices
+   show. If the current site sends customers to the home page after logging
+   in, they'd see the new home page (which always says "Login"): fix that
+   before switching, e.g. by having the login go to the customer's account page.
 4. **Switch**: set `NEW_HOME = "on"` and deploy.
 5. **Rollback** at any time: set `NEW_HOME = "off"` and deploy (takes seconds),
    or remove the Worker's routes.
@@ -100,12 +108,28 @@ basket count) to allow that later.
   It also tests the Worker's fallback, redirects and preview switch.
 - `scripts/check-routes.mjs` checks:
   - every file the pages load is one the Worker serves;
-  - the only forms are the GET search, with no password boxes or other fields;
+  - the only forms are the GET search and the login box, which must send
+    exactly the current site's login fields (`scripts/old-forms.mjs`) to its
+    login page; no other password box or field, no iframe, and no script from
+    another site;
   - nothing is saved in the browser;
   - **parity**: every page the current home page links to is still linked
     (login, Quote Basket, Easy Quote, favourites, categories, all items,
     specials, news, newsletter, FAQs, contact, about, history, terms, currency,
     support, live chat and social).
+
+### Daily check of the current site's forms
+
+`.github/workflows/old-site-check.yml` runs `scripts/check-old-forms.mjs`
+every morning (about 5 to 6 am Vancouver time). It reads the current site's
+login page, Easy Quote form and Quote Basket, like any visitor, and fails if
+they no longer ask for what `scripts/old-forms.mjs` lists: for example, if the
+login form's boxes change, which would stop the Login box working. GitHub then
+emails a "run failed" warning to the account that set up the check. It never
+logs in, sends a quote or types anything. Run it by hand with
+`npm run check:old`, or "Run workflow" in the Actions tab. GitHub pauses
+scheduled checks after 60 days without a push to the repo; "Enable workflow"
+in the Actions tab restarts it.
 
 ## Where things are
 
@@ -117,6 +141,7 @@ basket count) to allow that later.
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
 | `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
+| `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it and the daily check rely on. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |

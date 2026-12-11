@@ -1,15 +1,19 @@
 // Checks the built site (out/) for gaps before it goes live:
 //  1. every file the pages load is one the Cloudflare Worker sends to this site
 //     (cloudflare/routes.mjs), so nothing breaks on www.transworldimports.com;
-//  2. there are no forms except the product search, which sends its words to
-//     the current site with GET, and no password boxes: quotes, orders and
-//     logins only ever happen on the current site;
+//  2. the only forms are the product search, which sends its words to the
+//     current site with GET, and the login box, which sends exactly the
+//     current site's own login fields (scripts/old-forms.mjs) straight to its
+//     login page. No other password box, no other field, and no script from
+//     another site on any page: quotes and orders happen on the current site,
+//     and nothing but the browser ever touches a password;
 //  3. the code never saves anything in the visitor's browser;
 //  4. every page the current home page links to is still linked (parity).
 // Run after a build: npm run check   (uses NEXT_PUBLIC_BASE_PATH like the build)
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { route } from "../cloudflare/routes.mjs";
+import { LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
 
 const OUT = "out";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -59,16 +63,24 @@ for (const file of files) {
   }
 
   if (file.endsWith(".html")) {
-    for (const m of text.matchAll(/<form\b[^>]*>/g)) {
+    const where = relative(OUT, file);
+    let rest = text;
+    for (const f of formsIn(text)) {
       forms++;
-      const tag = m[0];
-      const action = tag.match(/action="([^"]*)"/)?.[1] ?? "";
-      const method = (tag.match(/method="([^"]*)"/)?.[1] ?? "get").toLowerCase();
-      if (method !== "get" || action !== `${OLD}/products.php`)
-        problems.push(`${relative(OUT, file)}: a form that isn't the product search: ${tag}`);
+      rest = rest.replace(f.html, "");
+      const tag = f.html.match(/<form\b[^>]*>/)[0];
+      if (f.method === "get" && f.action === `${OLD}/products.php`) {
+        if (f.fields.map((x) => x.name).join() !== "keywords") problems.push(`${where}: the search form has fields other than "keywords"`);
+      } else if (f.method === "post" && f.action === `${OLD}${LOGIN.path}`) {
+        for (const p of fieldProblems(f, LOGIN.fields)) problems.push(`${where}: login box doesn't match the current site's login (${p})`);
+        if (f.fields.map((x) => x.name).join() !== LOGIN.fields.map((x) => x.name).join()) problems.push(`${where}: login box fields are out of order`);
+      } else problems.push(`${where}: a form that isn't the product search or the login box: ${tag}`);
     }
-    if (/<input\b[^>]*type="password"/.test(text)) problems.push(`${relative(OUT, file)}: has a password box`);
-    if (/<input\b[^>]*name="(?!keywords")[^"]*"/.test(text)) problems.push(`${relative(OUT, file)}: has a form field other than the search's "keywords"`);
+    if (/<input\b[^>]*type="password"/.test(rest)) problems.push(`${where}: has a password box outside the login box`);
+    if (/<(?:input|textarea|select)\b[^>]*name="(?!keywords")[^"]*"/.test(rest)) problems.push(`${where}: has a form field outside the search and login forms`);
+    for (const m of text.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g))
+      if (/^(https?:)?\/\//.test(m[1])) problems.push(`${where}: loads a script from another site (${m[1]})`);
+    if (/<iframe\b/i.test(text)) problems.push(`${where}: has an iframe`);
   }
 }
 for (const [path, file] of local) {

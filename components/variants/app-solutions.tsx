@@ -87,7 +87,7 @@ function HowToQuote({ noun }: { noun: string }) {
       </ul>
       <p className="mt-4 text-sm text-slate-600">
         Already a customer?{" "}
-        <a href={old(oldPages.login)} className="font-semibold text-navy-900 underline hover:text-brand-red">Log in</a> to see your prices.
+        <a href={old(oldPages.login)} data-open-login="" className="font-semibold text-navy-900 underline hover:text-brand-red">Log in</a> to see your prices.
       </p>
     </section>
   );

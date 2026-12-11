@@ -5,7 +5,8 @@
 // does something (categories, products, search, the Quote Basket, Easy Quote,
 // login, favourites, newsletter, live chat) opens the current site's own page,
 // so quotes, orders, accounts and stock all stay in Transworld's existing
-// systems. Nothing here takes orders, quotes, logins or customer details.
+// systems. Nothing here takes orders or quotes or keeps customer details; the
+// Login box (components/LoginBox.tsx) sends straight to the current site's login.
 import Link from "next/link";
 import {
   getCategory,
@@ -23,11 +24,11 @@ import {
   ChevronIcon,
   MailIcon,
   PhoneIcon,
-  UserIcon,
   addressLines,
 } from "@/components/shared";
 import { SearchBar, SectionHeader, Wordmark } from "@/components/ui";
 import { AppTabBar } from "@/components/AppTabBar";
+import { LoginBox } from "@/components/LoginBox";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
@@ -180,9 +181,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <a href={old(oldPages.favourites)} className="hidden hover:text-white lg:inline">Favourites</a>
             <a href={old(oldPages.about)} className="hidden hover:text-white sm:inline">About Us</a>
             <a href={old(oldPages.contact)} className="hover:text-white">Contact Us</a>
-            <a href={old(oldPages.login)} className="flex items-center gap-1.5 font-semibold text-white hover:underline">
-              <UserIcon className="size-3.5" /> Login
-            </a>
+            <LoginBox />
           </nav>
         </div>
       </div>
@@ -393,8 +392,8 @@ function ValueStrip() {
   const items = [
     { title: `${site.yearsInBusiness} years in hospitality`, sub: "Supplying properties across Western Canada" },
     { title: `${site.productRange} products`, sub: "From our own Richmond, BC warehouse" },
-    // Prices show on the current site once a customer logs in.
-    { title: "Trade pricing", sub: "Log in to see your prices", href: old(oldPages.login) },
+    // Prices show on the current site once a customer logs in; this opens the login box.
+    { title: "Trade pricing", sub: "Log in to see your prices", href: old(oldPages.login), openLogin: true },
     { title: "Shop by industry", sub: "Hotels, rentals, camps, senior living and more" },
   ];
   return (
@@ -402,7 +401,7 @@ function ValueStrip() {
       {items.map((i) => (
         <li key={i.title} className="px-1 lg:px-4 lg:first:pl-0">
           {i.href ? (
-            <a href={i.href} className="group block">
+            <a href={i.href} data-open-login={i.openLogin ? "" : undefined} className="group block">
               <span className="block text-sm font-bold text-navy-900 group-hover:text-brand-red">{i.title}</span>
               <span className="block text-xs text-brand-red group-hover:underline">{i.sub}</span>
             </a>

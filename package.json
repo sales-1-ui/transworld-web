@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "check": "node --test cloudflare/routes.test.mjs && node scripts/check-routes.mjs"
+    "check": "node --test cloudflare/routes.test.mjs && node scripts/check-routes.mjs",
+    "check:old": "node scripts/check-old-forms.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

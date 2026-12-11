@@ -57,7 +57,8 @@ export function asset(path: string) {
  * industry pages; everything that does something (search, product pages, the
  * Quote Basket, Easy Quote, login, favourites, newsletter, live chat) is the
  * current site's own page, so it all runs through Transworld's existing
- * systems. Nothing here takes orders, quotes, logins or customer details.
+ * systems. Nothing here takes orders or quotes or keeps customer details; the
+ * Login box sends straight to the current site's login page.
  * Set NEXT_PUBLIC_OLD_SITE to "" to make the links relative, once both sites
  * share the domain.
  */
