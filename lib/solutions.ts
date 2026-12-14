@@ -34,9 +34,10 @@ export const INDUSTRY_PAGES: Industry[] = [
     // "Competitive wholesale pricing" and "Canadian warehouse": wording from the
     // website review; Transworld should confirm it.
     points: ["One supplier", "Competitive wholesale pricing", "Canadian warehouse"],
-    // Transworld's own photo, for now. Swap in a large hotel-room photo
-    // (2000 px wide or more) that Transworld owns or has a licence for.
-    photo: { src: "/home-assets/img/spa-linens-large.jpg", alt: "White bathrobe, towels and slippers", focus: "40% 50%" },
+    // The hotel-room photo from the home page's first slide (supplied for the
+    // new site, December 2026): confirm Transworld owns it or has a licence
+    // before launch, as for the home page.
+    photo: { src: "/home-assets/img/hotel-room.jpg", alt: "A hotel guest room with a made-up king bed, white pillows and an upholstered bench", focus: "35% 55%" },
     cats: [
       "amenities/amenity-collections",
       "bath-and-bed-linens/bath-linens",

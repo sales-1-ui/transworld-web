@@ -273,13 +273,15 @@ run for a while.
   Transworld confirms, set `productRange` in `lib/site.ts`.
 - **Sales email**: the site shows sales-1@transworldimports.com (as on the
   flyers). Confirm that inbox is watched; `email` in `lib/site.ts` changes it.
-- **Home page photo**: the first slide uses a hotel-room photo supplied in
-  December 2026 (`public/home-assets/img/hotel-room.jpg`). Before launch,
-  confirm Transworld owns it or has a licence to use it; if not, swap it in
-  `components/hero-slides.ts`.
-- **Hotels & Resorts photo**: the top of the page uses Transworld's robe and
-  towels photo for now. Swap in a large hotel-room photo (2000 px wide or
-  more) that Transworld owns or has a licence for: `photo` in `lib/solutions.ts`.
+- **Hotel-room photo**: the home page's first slide and the top of the Hotels
+  & Resorts page use a hotel-room photo supplied in December 2026
+  (`public/home-assets/img/hotel-room.jpg`). Before launch, confirm Transworld
+  owns it or has a licence to use it; if not, swap it in
+  `components/hero-slides.ts` and `photo` in `lib/solutions.ts`.
+- **Industry page photos**: only Hotels & Resorts and Spas & Wellness have a
+  photo at the top; the other five show four category pictures instead. Add a
+  large photo (2000 px wide or more, owned, licensed or generated, with no
+  logos or real hotel names) as `photo` in `lib/solutions.ts`.
 - **Hotels & Resorts wording** from the website review ("Everything Your Hotel
   Needs. One Trusted Supplier.", "Competitive wholesale pricing", "Canadian
   warehouse") needs Transworld's OK. "Why choose Transworld" uses the home
