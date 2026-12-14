@@ -33,6 +33,7 @@ import { AppTabBar } from "@/components/AppTabBar";
 import { LoginBox } from "@/components/LoginBox";
 import { BasketCount, BasketNote } from "@/components/AddToQuote";
 import { HeroSlider } from "@/components/HeroSlider";
+import { PartnersCarousel } from "@/components/PartnersCarousel";
 import { heroSlides } from "@/components/hero-slides";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Row, wrap } from "./app-views";
@@ -448,7 +449,10 @@ export function IndustryGrid({ current, compact = false }: { current?: string; c
   );
 }
 
-/** The hotel groups Transworld supplies, as a logo strip under the slider. Hidden if site.partners is empty. */
+/**
+ * The hotel groups Transworld supplies, as a slowly moving logo strip under the
+ * slider (components/PartnersCarousel.tsx). Hidden if site.partners is empty.
+ */
 export function PartnersStrip() {
   if (!site.partners.length) return null;
   return (
@@ -456,17 +460,7 @@ export function PartnersStrip() {
       <h2 id="partners-title" className="text-center text-xs font-bold uppercase tracking-wider text-slate-500">
         {site.partnersTitle}
       </h2>
-      {/*
-        The label sits above the logos so they get the full width: six in a row
-        on wide screens, two rows of three below that, where six would be tiny.
-      */}
-      <ul className="mt-3 grid grid-cols-3 items-center gap-x-4 gap-y-5 xl:grid-cols-6">
-        {site.partners.map((p) => (
-          <li key={p.name} className="flex h-14 items-center justify-center sm:h-16 lg:h-[72px]">
-            <img src={asset(p.logo)} alt={p.name} title={p.name} loading="lazy" className="max-h-full max-w-[min(100%,200px)] object-contain" />
-          </li>
-        ))}
-      </ul>
+      <PartnersCarousel logos={site.partners.map((p) => ({ name: p.name, src: asset(p.logo) }))} />
     </section>
   );
 }

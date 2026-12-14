@@ -14,6 +14,16 @@
   --color-navy-50: #f3f5fb;
   --color-brand-red: #d0202f;
   --color-brand-red-dark: #a8141f;
+
+  /* The "Our partners" logos (components/PartnersCarousel.tsx): the row holds the
+     logos twice, so moving it by half its width loops without a jump. The
+     component sets the speed. */
+  --animate-partners: partners-scroll 84s linear infinite;
+  @keyframes partners-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 html {
