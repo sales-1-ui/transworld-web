@@ -10,12 +10,14 @@ export type Industry = {
   audience: string;
   noun: string;
   title: string;
+  /** The big heading at the top of the page; without one, the title is used. */
+  headline?: string;
   intro: string;
   points: string[];
   /** Category keys to show, best first. (The product rows are hand-picked in data/industries.json.) */
   cats: string[];
-  /** A header photo; without one the header shows four category pictures. */
-  photo?: { src: string; alt: string };
+  /** A header photo; without one the header shows four category pictures. focus is a CSS object-position. */
+  photo?: { src: string; alt: string; focus?: string };
 };
 
 // From the plan's list; still to come: property developers, restaurants, commercial laundries.
@@ -27,9 +29,14 @@ export const INDUSTRY_PAGES: Industry[] = [
     audience: "hotels and resorts",
     noun: "hotel or resort",
     title: "Hotel & resort supplies",
-    intro:
-      "Guest rooms, bathrooms, housekeeping and the lobby, supplied from one Richmond, BC warehouse. Tell us your room count and we'll quote the whole list.",
-    points: ["Brand-name guest amenities", "Linens and towels by the case", "One quote for the whole property"],
+    headline: "Everything Your Hotel Needs. One Trusted Supplier.",
+    intro: "Complete hotel supplies, guest amenities, linens and operational essentials, all from one Canadian supplier.",
+    // "Competitive wholesale pricing" and "Canadian warehouse": wording from the
+    // website review; Transworld should confirm it.
+    points: ["One supplier", "Competitive wholesale pricing", "Canadian warehouse"],
+    // Transworld's own photo, for now. Swap in a large hotel-room photo
+    // (2000 px wide or more) that Transworld owns or has a licence for.
+    photo: { src: "/home-assets/img/spa-linens-large.jpg", alt: "White bathrobe, towels and slippers", focus: "40% 50%" },
     cats: [
       "amenities/amenity-collections",
       "bath-and-bed-linens/bath-linens",

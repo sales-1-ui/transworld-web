@@ -179,7 +179,7 @@ would change; needs Python 3 with Pillow), or "Run workflow" in the Actions tab.
 | `components/ItemPage.tsx`, `app/item/`, `app/home-assets/data/` | The product page. It reads the product from small JSON files written at build time (`getItemData()` in `lib/catalog.ts`): an index of product numbers and one file per category. Not indexed by search engines: the current site keeps its product pages in Google. |
 | `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it and the daily check rely on. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
-| `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages. Their "Get a quote" box points to the Quote Basket, Easy Quote and the phone. A category key that no longer exists fails the build. |
+| `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages: a full-width top section (headline, badges and an optional big photo, set per industry in `lib/solutions.ts`), then the category sidebar beside the partner logos, categories, hand-picked rows, "Why choose Transworld" and the "Get a quote" box (Quote Basket, Easy Quote, phone). A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. Each hotel group agreed to be shown (keep the written OKs on file). The logos were cut from a mockup screenshot: swap in each group's official logo file when you have it. An empty list hides the strip. |
 | `components/ui.tsx` | The shared design: colours, type, product cards, search. |
@@ -198,6 +198,13 @@ would change; needs Python 3 with Pillow), or "Run workflow" in the Actions tab.
   Transworld confirms, set `productRange` in `lib/site.ts`.
 - **Sales email**: the site shows sales-1@transworldimports.com (as on the
   flyers). Confirm that inbox is watched; `email` in `lib/site.ts` changes it.
+- **Hotels & Resorts photo**: the top of the page uses Transworld's robe and
+  towels photo for now. Swap in a large hotel-room photo (2000 px wide or
+  more) that Transworld owns or has a licence for: `photo` in `lib/solutions.ts`.
+- **Hotels & Resorts wording** from the website review ("Everything Your Hotel
+  Needs. One Trusted Supplier.", "Competitive wholesale pricing", "Canadian
+  warehouse") needs Transworld's OK. "Why choose Transworld" uses the home
+  page's own claims (40+ years, Western Canada, Richmond, BC warehouse).
 - **Hand-picked products** in `data/home.json` (home page) and
   `data/industries.json` (industry pages) need Transworld's OK.
 - **Logo** uses the two 300 px files from the current site. Ask for a vector file.

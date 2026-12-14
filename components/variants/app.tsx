@@ -365,7 +365,7 @@ function industryCards() {
 }
 
 /** The hotel groups Transworld supplies, as a logo strip under the slider. Hidden if site.partners is empty. */
-function PartnersStrip() {
+export function PartnersStrip() {
   if (!site.partners.length) return null;
   return (
     <section aria-labelledby="partners-title" className="mt-6">
