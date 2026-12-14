@@ -500,78 +500,82 @@ export function Home() {
   const top = ranked(getTopCategories());
   const rows = getHomeRows();
   return (
-    <div className={`${wrap} flex gap-8 pt-4 lg:pt-6`}>
-      <Sidebar />
-      <div className="min-w-0 flex-1">
-        {/* The page's main heading, for search engines and screen readers; the slider titles are h2s. */}
-        <h1 className="sr-only">Transworld Imports / Hospitality: wholesale hotel and hospitality supplies</h1>
-        <HeroSlider slides={heroSlides()} />
+    <>
+      {/* The page's main heading, for search engines and screen readers; the slider titles are h2s. */}
+      <h1 className="sr-only">Transworld Imports / Hospitality: wholesale hotel and hospitality supplies</h1>
+      {/* Full width, like the industry pages: the slider, then the partner logos and selling points, then the category list beside the rest. */}
+      <HeroSlider slides={heroSlides()} />
+      <div className={wrap}>
         <PartnersStrip />
         <ValueStrip />
-
-        <section className="pt-6">
-          <SectionHeader title="Popular categories" href={shopHref("")} linkText="All Categories" />
-          {/*
-            Two big tiles, then smaller ones, with every row full:
-            phone: 2 big side by side, then 9 small 3 across (the 12th is hidden);
-            tablet and laptop: 2 big, then 8 small 4 across (the last 2 are hidden);
-            wide screens: 2 big tiles two rows tall, 4 small beside them, 6 below.
-            The sidebar and "All Categories" still list everything.
-          */}
-          <ul className="mt-4 grid grid-cols-6 gap-x-3 gap-y-5 max-md:[&>*:nth-child(12)]:hidden md:grid-cols-4 md:gap-x-4 md:max-xl:[&>*:nth-child(n+11)]:hidden xl:grid-cols-6">
-            {top.slice(0, 12).map((c, n) =>
-              n < 2 ? (
-                <li key={c.href} className="col-span-3 md:col-span-2 md:row-span-2">
-                  <Link
-                    href={c.href}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl bg-slate-100/70 transition hover:bg-slate-100"
-                  >
-                    <span className="block aspect-square overflow-hidden md:aspect-[4/3] xl:aspect-auto xl:min-h-0 xl:flex-1">
-                      {FEATURED[c.slug] ? (
-                        <img
-                          src={asset(FEATURED[c.slug].src)}
-                          alt={FEATURED[c.slug].alt}
-                          className="size-full object-contain p-3 mix-blend-multiply transition duration-300 group-hover:scale-105 md:p-6"
-                        />
-                      ) : (
-                        <CategoryImage cat={c} className="size-full p-6 mix-blend-multiply transition duration-300 group-hover:scale-105" />
-                      )}
-                    </span>
-                    <span className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1 px-3 pb-3 md:px-5 md:pb-5">
-                      <span className="block font-bold leading-tight text-navy-900 group-hover:text-brand-red md:text-xl">{c.name}</span>
-                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red max-md:hidden">
-                        Shop now <ArrowIcon />
+      </div>
+      <div className={`${wrap} flex gap-8 pt-6 lg:pt-8`}>
+        <Sidebar />
+        <div className="min-w-0 flex-1">
+          <section>
+            <SectionHeader title="Popular categories" href={shopHref("")} linkText="All Categories" />
+            {/*
+              Two big tiles, then smaller ones, with every row full:
+              phone: 2 big side by side, then 9 small 3 across (the 12th is hidden);
+              tablet and laptop: 2 big, then 8 small 4 across (the last 2 are hidden);
+              wide screens: 2 big tiles two rows tall, 4 small beside them, 6 below.
+              The sidebar and "All Categories" still list everything.
+            */}
+            <ul className="mt-4 grid grid-cols-6 gap-x-3 gap-y-5 max-md:[&>*:nth-child(12)]:hidden md:grid-cols-4 md:gap-x-4 md:max-xl:[&>*:nth-child(n+11)]:hidden xl:grid-cols-6">
+              {top.slice(0, 12).map((c, n) =>
+                n < 2 ? (
+                  <li key={c.href} className="col-span-3 md:col-span-2 md:row-span-2">
+                    <Link
+                      href={c.href}
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-slate-100/70 transition hover:bg-slate-100"
+                    >
+                      <span className="block aspect-square overflow-hidden md:aspect-[4/3] xl:aspect-auto xl:min-h-0 xl:flex-1">
+                        {FEATURED[c.slug] ? (
+                          <img
+                            src={asset(FEATURED[c.slug].src)}
+                            alt={FEATURED[c.slug].alt}
+                            className="size-full object-contain p-3 mix-blend-multiply transition duration-300 group-hover:scale-105 md:p-6"
+                          />
+                        ) : (
+                          <CategoryImage cat={c} className="size-full p-6 mix-blend-multiply transition duration-300 group-hover:scale-105" />
+                        )}
                       </span>
+                      <span className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1 px-3 pb-3 md:px-5 md:pb-5">
+                        <span className="block font-bold leading-tight text-navy-900 group-hover:text-brand-red md:text-xl">{c.name}</span>
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand-red max-md:hidden">
+                          Shop now <ArrowIcon />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ) : (
+                <li key={c.href} className="col-span-2 md:col-span-1">
+                  <Link href={c.href} className="group block text-center">
+                    <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
+                      <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                     </span>
+                    <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
                   </Link>
                 </li>
-              ) : (
-              <li key={c.href} className="col-span-2 md:col-span-1">
-                <Link href={c.href} className="group block text-center">
-                  <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
-                    <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
-                  </span>
-                  <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
-                </Link>
-              </li>
-              ),
-            )}
-          </ul>
-        </section>
+                ),
+              )}
+            </ul>
+          </section>
 
-        <section className="pt-8">
-          <SectionHeader title="Shop by industry" />
-          <IndustryGrid />
-        </section>
+          <section className="pt-8">
+            <SectionHeader title="Shop by industry" />
+            <IndustryGrid />
+          </section>
 
-        <div className="pb-8 pt-4">
-          {/* Hand-picked in data/home.json. */}
-          {rows.map((r) => (
-            <Row key={r.title} title={r.title} href={r.href} products={r.products} contained={false} />
-          ))}
+          <div className="pb-8 pt-4">
+            {/* Hand-picked in data/home.json. */}
+            {rows.map((r) => (
+              <Row key={r.title} title={r.title} href={r.href} products={r.products} contained={false} />
+            ))}
+          </div>
+
         </div>
-
       </div>
-    </div>
+    </>
   );
 }

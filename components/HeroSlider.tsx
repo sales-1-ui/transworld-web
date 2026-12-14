@@ -1,12 +1,15 @@
 "use client";
 
-// Home-page hero: a few photo slides of Transworld's own building and stock,
-// each with a short, clear message. Changes every 7 seconds; stops while the
-// pointer or keyboard focus is on it, and never moves for people who ask
-// their device for reduced motion.
+// Home-page hero: a few slides of Transworld's own photos, each with a short,
+// clear message. Full width, in the same design as the industry pages' top
+// section: the words on navy on the left, the photo on the right (on phones,
+// the photo on top). Changes every 7 seconds; stops while the pointer or
+// keyboard focus is on it, and never moves for people who ask their device
+// for reduced motion.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { asset } from "@/lib/site";
+import { wrap } from "@/components/variants/app-views";
 
 export type Slide = {
   image: string;
@@ -19,17 +22,6 @@ export type Slide = {
   points?: string[];
   cta: { label: string; href: string };
   cta2?: { label: string; href: string };
-};
-
-// Short and tight, to leave room for the categories below.
-const L = {
-  frame: "min-h-[300px] rounded-2xl sm:min-h-[320px]",
-  pad: "px-5 sm:px-8",
-  title: "text-[1.6rem] sm:text-4xl",
-  textSize: "text-sm sm:text-base",
-  btn1: "rounded-lg",
-  btn2: "rounded-lg",
-  chip: "rounded-full bg-white/10",
 };
 
 /** next/link for pages on this site, a plain link for tel: and the like. */
@@ -65,7 +57,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Transworld highlights"
-      className={`relative isolate grid overflow-hidden bg-navy-950 ${L.frame}`}
+      className="relative isolate grid overflow-hidden bg-gradient-to-br from-navy-950 to-navy-800 text-white"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -83,42 +75,45 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
             inert={!on}
             className={`relative col-start-1 row-start-1 overflow-hidden transition-opacity duration-700 ${on ? "z-[1] opacity-100" : "opacity-0"}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset(s.image)}
-              alt={s.alt}
-              loading={n === 0 ? "eager" : "lazy"}
-              fetchPriority={n === 0 ? "high" : "auto"}
-              className={`absolute inset-0 size-full object-cover transition-transform duration-[7000ms] ease-out ${on ? "scale-105" : "scale-100"}`}
-              style={{ objectPosition: s.focus ?? "50% 50%" }}
-            />
-            {/* On phones the words sit over the lower half of the photo, so it darkens upward from the bottom. */}
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/65 to-navy-950/25 sm:bg-gradient-to-r sm:from-navy-950/90 sm:via-navy-950/60 sm:to-transparent" />
-            <div className={`relative flex h-full max-w-4xl flex-col justify-end pb-14 pt-8 text-white sm:justify-center sm:pt-10 ${L.pad}`}>
-              {/* On phones the small heading gets its own dark label so it reads over any photo. */}
-              <p className="self-start rounded-md bg-navy-950/80 px-2.5 py-1 text-[11px] font-semibold uppercase leading-snug tracking-wider text-white sm:rounded-none sm:bg-transparent sm:p-0 sm:text-xs sm:tracking-[0.2em] sm:text-sky-300">
-                {s.eyebrow}
-              </p>
-              <h2 className={`mt-2 font-extrabold leading-[1.08] tracking-tight ${L.title}`}>{s.title}</h2>
-              <p className={`mt-3 max-w-xl text-slate-200 ${L.textSize}`}>{s.text}</p>
-              {s.points && (
-                <ul className="mt-4 hidden flex-wrap gap-2 text-sm font-semibold sm:flex">
-                  {s.points.map((pt) => (
-                    <li key={pt} className={`flex items-center gap-1.5 px-3 py-1 ${L.chip}`}>
-                      <span className="text-sky-300" aria-hidden>✓</span> {pt}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                <Go href={s.cta.href} className={`inline-flex items-center bg-brand-red px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-red-dark sm:text-base ${L.btn1}`}>
-                  {s.cta.label}
-                </Go>
-                {s.cta2 && (
-                  <Go href={s.cta2.href} className={`inline-flex items-center border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:text-base ${L.btn2}`}>
-                    {s.cta2.label}
-                  </Go>
+            <div className="h-56 overflow-hidden sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[46%]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={asset(s.image)}
+                alt={s.alt}
+                loading={n === 0 ? "eager" : "lazy"}
+                fetchPriority={n === 0 ? "high" : "auto"}
+                className={`size-full object-cover transition-transform duration-[7000ms] ease-out ${on ? "scale-105" : "scale-100"}`}
+                style={{ objectPosition: s.focus ?? "50% 50%" }}
+              />
+            </div>
+            <div className={`${wrap} relative`}>
+              {/* Room at the bottom for the slide buttons. */}
+              <div className="flex flex-col justify-center pb-16 pt-8 sm:pt-10 lg:min-h-[520px] lg:w-[54%] lg:pr-12 lg:pt-12">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{s.eyebrow}</p>
+                <h2 className="mt-2 text-balance text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.08]">{s.title}</h2>
+                <p className="mt-4 max-w-2xl text-white/85 sm:text-lg">{s.text}</p>
+                {s.points && (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {s.points.map((pt) => (
+                      <li key={pt} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="size-4 shrink-0 text-sky-300" aria-hidden>
+                          <path d="m5 12 5 5L20 7" />
+                        </svg>
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Go href={s.cta.href} className="rounded-lg bg-brand-red px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-red-dark">
+                    {s.cta.label}
+                  </Go>
+                  {s.cta2 && (
+                    <Go href={s.cta2.href} className="rounded-lg border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+                      {s.cta2.label}
+                    </Go>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -126,23 +121,25 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
       })}
 
       {slides.length > 1 && (
-        <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-3">
-          <button type="button" onClick={() => go(i - 1)} className="rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white" aria-label="Previous slide">
-            <Arrow dir="prev" />
-          </button>
-          {slides.map((s, n) => (
-            <button
-              key={s.image}
-              type="button"
-              onClick={() => go(n)}
-              aria-label={`Show slide ${n + 1}: ${s.eyebrow}`}
-              aria-current={n === i}
-              className={`h-2 rounded-full transition-all ${n === i ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`}
-            />
-          ))}
-          <button type="button" onClick={() => go(i + 1)} className="rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white" aria-label="Next slide">
-            <Arrow dir="next" />
-          </button>
+        <div className={`${wrap} absolute inset-x-0 bottom-4 z-10`}>
+          <div className="flex items-center gap-3 lg:w-[54%]">
+            <button type="button" onClick={() => go(i - 1)} className="-ml-1.5 rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white" aria-label="Previous slide">
+              <Arrow dir="prev" />
+            </button>
+            {slides.map((s, n) => (
+              <button
+                key={s.image}
+                type="button"
+                onClick={() => go(n)}
+                aria-label={`Show slide ${n + 1}: ${s.eyebrow}`}
+                aria-current={n === i}
+                className={`h-2 rounded-full transition-all ${n === i ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`}
+              />
+            ))}
+            <button type="button" onClick={() => go(i + 1)} className="rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white" aria-label="Next slide">
+              <Arrow dir="next" />
+            </button>
+          </div>
         </div>
       )}
     </section>
