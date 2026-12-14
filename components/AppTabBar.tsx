@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { old, oldPages, shopHref, site } from "@/lib/site";
 import { BasketIcon, GridIcon, HomeIcon, PhoneIcon, SearchIcon } from "@/components/shared";
+import { BasketCount } from "@/components/AddToQuote";
 
 /** Scrolls to the search box under the header and puts the cursor in it. */
 function focusSearch() {
@@ -47,7 +48,10 @@ export function AppTabBar() {
         </li>
         <li>
           <a href={old(oldPages.quoteBasket)} className={tab}>
-            <span className={icon}><BasketIcon /></span>
+            <span className={`${icon} relative`}>
+              <BasketIcon />
+              <BasketCount className="absolute right-2 -top-1" />
+            </span>
             Quote
           </a>
         </li>

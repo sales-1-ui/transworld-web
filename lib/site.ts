@@ -76,6 +76,17 @@ export function old(path: string) {
   return /^https?:/.test(path) ? path : OLD_SITE + path;
 }
 
+/**
+ * True when this page is on the current site's own address (after launch,
+ * www.transworldimports.com serves both sites), so the browser lets it talk
+ * to the current site in the background with the visitor's own session.
+ * False on previews at another address (GitHub Pages): there, "Add to Quote
+ * Basket" is a plain form that takes the visitor to the Quote Basket.
+ */
+export function onOldSiteAddress() {
+  return typeof window !== "undefined" && (OLD_SITE === "" || window.location.origin === OLD_SITE);
+}
+
 /** The current site's pages, as its own header, footer and home page link them. */
 export const oldPages = {
   login: "/login.php",
@@ -96,6 +107,13 @@ export const oldPages = {
   newsletter: "/news.php#news_letter",
   /** The current site's search (GET, one field: keywords), where account customers see their prices. */
   search: (q: string) => `/products.php?keywords=${encodeURIComponent(q)}`,
+  /**
+   * The current site's background "add to Quote Basket": what its own Request
+   * Quote buttons on its category pages call, without leaving the page (its
+   * addToCart() script). It answers with the number of items now in the
+   * basket, or -1 if the item was already in it. Listed in scripts/old-forms.mjs.
+   */
+  addInBackground: "/inc/addToCart.php",
   /** Switches the current site's prices to US or Canadian dollars. */
   currency: (c: "usd" | "cad") => `/categories.php?currency_sel=${c}`,
   support: "https://support.transworldimports.com",

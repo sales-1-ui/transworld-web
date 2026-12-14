@@ -31,6 +31,7 @@ import {
 import { SearchBar, SectionHeader, SmartLink, Wordmark } from "@/components/ui";
 import { AppTabBar } from "@/components/AppTabBar";
 import { LoginBox } from "@/components/LoginBox";
+import { BasketCount, BasketNote } from "@/components/AddToQuote";
 import { HeroSlider } from "@/components/HeroSlider";
 import { heroSlides } from "@/components/hero-slides";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
@@ -205,7 +206,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </span>
             </a>
             <a href={old(oldPages.quoteBasket)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-100">
-              <BasketIcon className="size-6" />
+              <span className="relative">
+                <BasketIcon className="size-6" />
+                <BasketCount className="absolute -right-2.5 -top-2" />
+              </span>
               <span className="max-lg:sr-only">Quote Basket</span>
             </a>
           </div>
@@ -280,6 +284,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
+      <BasketNote />
       <AppTabBar />
     </div>
   );

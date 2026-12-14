@@ -1,7 +1,7 @@
 // The daily robot check. It looks at the current site's login page, Easy
-// Quote form, Quote Basket and one product page's Request Quote form, and
-// fails (so GitHub emails a warning) if any of them no longer asks for what
-// this site expects (scripts/old-forms.mjs).
+// Quote form, Quote Basket and one product page's Request Quote form and
+// add-in-the-background script, and fails (so GitHub emails a warning) if any
+// of them no longer asks for what this site expects (scripts/old-forms.mjs).
 //
 // It only reads the four pages, like any visitor: it never logs in, never
 // adds to the basket, never sends a quote and never types anything.
@@ -9,7 +9,7 @@
 // Runs every morning from .github/workflows/old-site-check.yml, or by hand:
 //   node scripts/check-old-forms.mjs
 import { readFileSync } from "node:fs";
-import { ADD_TO_BASKET, BASKET, LOGIN, QUOTE, fieldProblems, formsIn } from "./old-forms.mjs";
+import { ADD_IN_BACKGROUND, ADD_TO_BASKET, BASKET, LOGIN, QUOTE, backgroundAddIn, backgroundAddProblems, fieldProblems, formsIn } from "./old-forms.mjs";
 
 const OLD = (process.env.NEXT_PUBLIC_OLD_SITE ?? "https://www.transworldimports.com").replace(/\/+$/, "");
 const problems = [];
@@ -78,8 +78,10 @@ if (basket && !formsIn(basket).some((f) => f.method === "post" && sameAction(f.a
   problems.push(`${BASKET.path}: the Quote Basket form has changed.`);
 await pause(2000);
 
-// 4. A product page's "Request Quote" form, which our "Add to Quote Basket"
-//    button copies. Uses the first hand-picked home-page product.
+// 4. A product page's "Request Quote" form, which our "Add to Quote" buttons
+//    copy, and its script that adds without leaving the page, which they use
+//    once this site shares the current site's address. Uses the first
+//    hand-picked home-page product.
 const catalog = JSON.parse(readFileSync(new URL("../data/catalog.json", import.meta.url)));
 const home = JSON.parse(readFileSync(new URL("../data/home.json", import.meta.url)));
 const bySku = new Map(catalog.products.map((p) => [p.sku, p]));
@@ -93,17 +95,19 @@ if (productPage) {
     const id = form.fields.find((x) => x.name === "productsID")?.value;
     if (id !== sample.id) problems.push(`${sample.oldUrl}: Request Quote now sends product number "${id}", not "${sample.id}".`);
   }
+  for (const p of backgroundAddProblems(backgroundAddIn(productPage)))
+    problems.push(`${sample.oldUrl} (adding to the Quote Basket without leaving the page, ${ADD_IN_BACKGROUND.path}): ${p}.`);
 }
 
 if (problems.length) {
   console.error(`The current site's forms changed (${problems.length}):`);
   for (const p of problems) console.error(`- ${p}`);
   console.error(
-    "\nWhat to do: check the login box (components/LoginBox.tsx), the product page's Add to Quote Basket" +
-      " button (components/ItemPage.tsx) and the list in scripts/old-forms.mjs" +
+    "\nWhat to do: check the login box (components/LoginBox.tsx), the Add to Quote buttons" +
+      " (components/AddToQuote.tsx) and the lists in scripts/old-forms.mjs" +
       " against the current site's pages, then update them. Until then, customers can still log in on" +
       ` the current site itself: ${OLD}${LOGIN.path}`,
   );
   process.exit(1);
 }
-console.log(`All good: the login page, Easy Quote form, Quote Basket and a product's Request Quote form on ${OLD} still ask for the same things.`);
+console.log(`All good: the login page, Easy Quote form, Quote Basket and a product's Request Quote form and script on ${OLD} still ask for the same things.`);

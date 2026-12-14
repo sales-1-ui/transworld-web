@@ -5,15 +5,16 @@
 // (lib/catalog.ts getClientData): an index of product numbers, then the one
 // file for the product's category, which also gives the "More in…" row.
 //
-// "Add to Quote Basket" is a plain form that sends the product number to the
-// current site's own Quote Basket page, exactly as the current site's own
-// product page does, so quotes stay in Transworld's existing system.
+// "Add to Quote Basket" (components/AddToQuote.tsx) puts the item in the
+// current site's own Quote Basket, exactly as the current site's own product
+// page does, so quotes stay in Transworld's existing system.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ItemFile, Product } from "@/lib/catalog";
-import { asset, old, oldPages, shopHref, site } from "@/lib/site";
+import { asset, shopHref, site } from "@/lib/site";
 import { ProductImage } from "@/components/shared";
+import { AddToQuote } from "@/components/AddToQuote";
 import { SearchBar } from "@/components/ui";
 import { Row, wrap } from "@/components/variants/app-views";
 
@@ -182,18 +183,10 @@ function ProductView({ product, trail, related }: { product: Product; trail: Ite
           <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-navy-900 sm:text-3xl">{product.name}</h1>
           {product.details && <p className="mt-4 whitespace-pre-line text-slate-700">{product.details}</p>}
 
-          {/* The current site's own "Request Quote" form: the item goes into its Quote Basket. */}
-          <form method="post" action={old(oldPages.quoteBasket)} className="mt-6">
-            <input type="hidden" name="productsID" defaultValue={product.id} />
-            <input type="hidden" name="addProduct" defaultValue="1" />
-            <input type="hidden" name="quantity" defaultValue="1" />
-            <button
-              type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-red px-6 py-3.5 text-base font-semibold text-white transition hover:bg-brand-red-dark sm:w-auto"
-            >
-              Add to Quote Basket
-            </button>
-          </form>
+          {/* The current site's own "Request Quote": the item goes into its Quote Basket. */}
+          <div className="mt-6">
+            <AddToQuote id={product.id} name={product.name} size="page" />
+          </div>
           <p className="mt-3 text-sm text-slate-600">
             Collect everything you need in your Quote Basket and request one quote for all of it.
           </p>

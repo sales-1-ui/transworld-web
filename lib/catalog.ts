@@ -148,8 +148,9 @@ function build() {
       details: rp.details,
       // The old site uses a "photo not available" image for ~250 products.
       image: rp.image && !/notavailable/i.test(rp.image) ? photoFor(rp.image) : null,
-      // The product page on this site; its "Add to Quote Basket" button puts
-      // the item in the current site's own Quote Basket.
+      // The product page on this site. Its "Add to Quote Basket" button, like
+      // the cards' "Add to Quote", puts the item in the current site's own
+      // Quote Basket (components/AddToQuote.tsx).
       href: `/item/?p=${encodeURIComponent(rp.id)}`,
       categoryPath,
     };

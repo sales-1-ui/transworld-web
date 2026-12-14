@@ -26,10 +26,18 @@ This site has:
     current site's own login page, with exactly the fields that page's form
     sends. No code here reads, keeps or forwards them, and no page loads a
     script from another site. The customer lands on the current site, logged in;
-  - **Add to Quote Basket** on the product page (`components/ItemPage.tsx`),
-    the same form as the current site's own "Request Quote" button: it sends
-    the product number to the current site's Quote Basket, where the customer
-    lands with the item added;
+  - **Add to Quote** on every product card and product page
+    (`components/AddToQuote.tsx`), the same form as the current site's own
+    "Request Quote" button: it sends the product number to the current site's
+    Quote Basket. On the real address (once the Worker is live) it adds the
+    item **without leaving the page**, exactly as the current site's own
+    Request Quote buttons on its category pages do (same address,
+    `/inc/addToCart.php`, same fields, the visitor's own session), then shows
+    "Added", a short message with a link to the Quote Basket, and the basket
+    count from the current site's answer. If that answer is ever anything
+    else, or doesn't come, the button falls back to the plain form and the
+    customer lands on the Quote Basket with the item added. On the GitHub
+    Pages preview (another address) it's always the plain form;
 - no cart of its own, no quote form and no prices;
 - no server: every page is built ahead of time, one per category (about 400).
 - nothing saved in the visitor's browser, and no customer details anywhere.
@@ -78,7 +86,8 @@ in `cloudflare/wrangler.toml`, and all of them return 404 on the current site to
    `https://www.transworldimports.com/industries/hotels-and-resorts/`,
    `/shop/`, a category, `/search/?q=towel` and a product on the real domain.
    They should have the same header, footer and links as the new home page,
-   and the current home page should be unchanged.
+   and the current home page should be unchanged. Then test **Add to Quote**
+   (below).
 3. **Preview the home page on the real domain**: add the `/` route with
    `NEW_HOME = "preview"`. Open `https://www.transworldimports.com/?newhome=1`
    to see the new home page in your browser only (`/?newhome=0` turns it off).
@@ -89,6 +98,28 @@ in `cloudflare/wrangler.toml`, and all of them return 404 on the current site to
    in, they'd see the new home page (which always says "Login"): fix that
    before switching, e.g. by having the login go to the customer's account page.
 4. **Switch**: set `NEW_HOME = "on"` and deploy.
+
+**Testing Add to Quote on the real domain** (step 2, before switching the home
+page). This is the first time the new pages and the current site share an
+address, so the in-page add can only be tried there:
+
+- As a guest, in a private window: on a category page, click "Add to Quote" on
+  two products. Each should say "Added" without leaving the page, and the
+  count by "Quote Basket" should go up. Open the Quote Basket: both items
+  should be there. Click "Add to Quote" on one of them again: the message
+  should say "Already in your Quote Basket".
+- Logged in with a real customer account: the same, then check that the items
+  are in that customer's own Quote Basket and that Request Quote there works
+  as usual.
+- After switching the current site to US dollars: add an item and check it
+  shows in the Quote Basket like the others. (The current site's own script
+  always sends "cad"; this site sends the same.)
+- On the product page: "Add to Quote Basket" should say "Added · View Quote
+  Basket", and clicking it again should open the Quote Basket.
+
+If any of these fails, nothing is lost: the buttons still work as the plain
+form (as on the preview) whenever the current site's answer isn't the one
+expected. Tell the developer which step failed.
 5. **Rollback** at any time: set `NEW_HOME = "off"` and deploy (takes seconds),
    or remove the Worker's routes.
 
@@ -100,10 +131,11 @@ The Worker also:
 - falls back to the current home page if Cloudflare Pages is ever down;
 - passes no cookies to Cloudflare Pages.
 
-The new home page can't show whether a visitor is logged in or how much is in
-their Quote Basket; those live in the current site's session. The current
-site's developer could add a tiny read-only status address (logged in or not,
-basket count) to allow that later.
+The new pages can't show whether a visitor is logged in, and they only show
+the Quote Basket count after an item is added on that page visit (the current
+site's answer to the add); both live in the current site's session. The
+current site's developer could add a tiny read-only status address (logged in
+or not, basket count) to allow that later.
 
 ## Cost
 
@@ -131,10 +163,13 @@ basket count) to allow that later.
 - `scripts/check-routes.mjs` checks:
   - every file the pages load is one the Worker serves;
   - the only forms are the search (GET to this site's `/search/`, one field),
-    "Add to Quote Basket" and the login box, which must send exactly the
+    "Add to Quote" and the login box, which must send exactly the
     current site's fields (`scripts/old-forms.mjs`) to its Quote Basket and
     login page; no other password box or field, no iframe, and no script from
     another site;
+  - "Add to Quote" carries a product number, and the in-page add sends
+    exactly the fields and values of the current site's own script, from one
+    place in the code;
   - nothing is saved in the browser;
   - **parity**: every page the current home page links to is still linked
     (login, Quote Basket, Easy Quote, favourites, categories, specials, news,
@@ -148,9 +183,10 @@ basket count) to allow that later.
 `.github/workflows/old-site-check.yml` runs `scripts/check-old-forms.mjs`
 every morning (about 5 to 6 am Vancouver time). It reads the current site's
 login page, Easy Quote form, Quote Basket and one product page's Request
-Quote form, like any visitor, and fails if
+Quote form and the script behind its button, like any visitor, and fails if
 they no longer ask for what `scripts/old-forms.mjs` lists: for example, if the
-login form's boxes change, which would stop the Login box working. GitHub then
+login form's boxes change, which would stop the Login box working, or if the
+current site's own Request Quote script starts sending something different. GitHub then
 emails a "run failed" warning to the account that set up the check. It never
 logs in, sends a quote or types anything. Run it by hand with
 `npm run check:old`, or "Run workflow" in the Actions tab. GitHub pauses
@@ -198,12 +234,13 @@ would change; needs Python 3 with Pillow), or "Run workflow" in the Actions tab.
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
 | `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
 | `components/ItemPage.tsx`, `app/item/`, `app/home-assets/data/` | The product page. It reads the product from small JSON files written at build time (`getClientData()` in `lib/catalog.ts`): an index of product numbers and one file per category. |
-| `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it and the daily check rely on. |
+| `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it, Add to Quote and the daily check rely on. |
+| `components/AddToQuote.tsx` | "Add to Quote" on cards and product pages, the Quote Basket count by the header link and the phone's Quote tab, and the "Added to your Quote Basket" message. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages: a full-width top section (headline, badges and an optional big photo, set per industry in `lib/solutions.ts`), then the partner logos, every industry as picture cards (`IndustryGrid` in `components/variants/app.tsx`, also on the home page), then the category sidebar beside the categories, hand-picked rows, "Why choose Transworld" and the "Get a quote" box (Quote Basket, Easy Quote, phone). A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. Each hotel group agreed to be shown (keep the written OKs on file). The logos were cut from a mockup screenshot: swap in each group's official logo file when you have it. An empty list hides the strip. |
-| `components/ui.tsx` | The shared design: colours, type, product cards. |
+| `components/ui.tsx` | The shared design: colours, type, product cards (photo and name open the product page; "Add to Quote" below). |
 | `components/variants/app-shop.tsx`, `app/shop/` | The category pages: All Categories (`/shop/`), then one page per category (`/shop/<path>/`). Upper levels show their subcategories as picture tiles; the bottom level shows every product, with its neighbours as buttons to switch between. The sidebar opens on the page's category. |
 | `components/SearchBar.tsx`, `components/SearchPage.tsx`, `lib/search.ts`, `lib/catalog-client.ts`, `app/search/` | Search: the box with suggestions as you type, and the results page. Both read `/home-assets/data/search.json` (every product in short form, about 225 KB compressed), only once someone starts a search. `lib/search.ts` forgives typos, plurals, joined or split words and item numbers without dashes (MiniSearch, MIT licence). |
 | `cloudflare/` | The Worker, its routes and settings, and its tests. |

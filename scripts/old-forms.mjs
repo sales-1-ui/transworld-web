@@ -37,9 +37,9 @@ export const BASKET = { path: "/cart/cart.php", action: "/cart/cart.php" };
 
 /**
  * The "Request Quote" form on every product page of the current site: it sends
- * the product number to the Quote Basket. This site's product page
- * (components/ItemPage.tsx) has the same form on its "Add to Quote Basket"
- * button. productsID is the product's number (the id in its page address).
+ * the product number to the Quote Basket. This site's "Add to Quote" buttons,
+ * on product cards and product pages (components/AddToQuote.tsx), are the
+ * same form. productsID is the product's number (the id in its page address).
  */
 export const ADD_TO_BASKET = {
   action: "/cart/cart.php",
@@ -49,6 +49,68 @@ export const ADD_TO_BASKET = {
     { name: "quantity", type: "hidden", value: "1" },
   ],
 };
+
+/**
+ * The current site's background "add to Quote Basket" (/inc/addToCart.php):
+ * its own Request Quote buttons send these fields without leaving the page
+ * (the addToCart() script on its product and category pages), and it answers
+ * with the number of items now in the basket, or -1 if already there. Once
+ * this site shares the current site's address, components/AddToQuote.tsx
+ * sends exactly the same thing; on any other answer it falls back to the
+ * ADD_TO_BASKET form above. The daily check reads the script on a product
+ * page and fails if any of this changes.
+ */
+export const ADD_IN_BACKGROUND = {
+  path: "/inc/addToCart.php",
+  // In the order the current site's script sends them, with its fixed values.
+  fields: { choose_country: "cad", currencyRate: "1", quantity: "1", addProduct: "1", productsID: null },
+  // The script in the current site's pages: from "function addToCart(" to the next function or the end of the script.
+  script: /function addToCart\s*\(\s*productsID\s*,\s*qty\s*,\s*n_price\s*\)([\s\S]*?)(?=\bfunction\s+\w+\s*\(|<\/script>)/,
+};
+
+/**
+ * Reads the current site's addToCart() script out of one of its pages:
+ * where it sends, which fields with which values, and how it reads the
+ * answer. Returns null if the script is gone.
+ */
+export function backgroundAddIn(html) {
+  const body = html.match(ADD_IN_BACKGROUND.script)?.[1];
+  const url = body?.match(/url:\s*["']([^"']*)["']/);
+  const data = body?.match(/data:\s*\{([^}]*)\}/);
+  if (!url || !data) return null;
+  const fields = {};
+  for (const f of data[1].matchAll(/(\w+)\s*:\s*('([^']*)'|"([^"]*)"|[\w.]+)/g)) fields[f[1]] = f[3] ?? f[4] ?? f[2];
+  const answer = body.slice(data.index);
+  return {
+    path: url[1],
+    fields,
+    // "1 * content >= 1" means added (the answer is the new count); "== -1" means already in it.
+    readsCount: /1\s*\*\s*content\s*>=\s*1/.test(answer) && /cart_items/.test(answer),
+    readsAlready: /1\s*\*\s*content\s*==\s*-1/.test(answer),
+  };
+}
+
+/**
+ * Differences between the script that was read and ADD_IN_BACKGROUND, in
+ * plain words. Fields set from the button (productsID, quantity) only have to
+ * be there; fixed ones must carry the same value.
+ */
+export function backgroundAddProblems(found) {
+  if (!found) return ["the addToCart() script is gone"];
+  const out = [];
+  if (found.path !== ADD_IN_BACKGROUND.path) out.push(`it now sends to "${found.path}", not "${ADD_IN_BACKGROUND.path}"`);
+  const fromButton = { productsID: "productsID", quantity: "qty" };
+  for (const [name, value] of Object.entries(ADD_IN_BACKGROUND.fields)) {
+    if (!(name in found.fields)) out.push(`it no longer sends "${name}"`);
+    else if (name in fromButton) {
+      if (found.fields[name] !== fromButton[name]) out.push(`"${name}" now comes from "${found.fields[name]}"`);
+    } else if (found.fields[name] !== value) out.push(`"${name}" is now "${found.fields[name]}", not "${value}"`);
+  }
+  for (const name of Object.keys(found.fields)) if (!(name in ADD_IN_BACKGROUND.fields)) out.push(`it now also sends "${name}"`);
+  if (!found.readsCount) out.push("it reads the answer differently (no longer the basket count)");
+  if (!found.readsAlready) out.push('it reads the answer differently (no longer -1 for "already in")');
+  return out;
+}
 
 const attr = (tag, name) => {
   const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));

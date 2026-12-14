@@ -2,13 +2,14 @@
 //  1. every file the pages load is one the Cloudflare Worker sends to this site
 //     (cloudflare/routes.mjs), so nothing breaks on www.transworldimports.com;
 //  2. the only forms are the product search, which opens this site's own
-//     /search/ page with GET (one field, q), "Add to Quote Basket", which
-//     sends exactly the current site's own fields to its Quote Basket, and the
+//     /search/ page with GET (one field, q), "Add to Quote", which sends
+//     exactly the current site's own fields to its Quote Basket, and the
 //     login box, which sends exactly the current site's own login fields
 //     (scripts/old-forms.mjs) straight to its login page. No other password
 //     box, no other field, and no script from another site on any page:
 //     quotes and orders happen on the current site, and nothing but the
-//     browser ever touches a password;
+//     browser ever touches a password. "Add to Quote" without leaving the
+//     page sends exactly what the current site's own script sends;
 //  3. the code never saves anything in the visitor's browser;
 //  4. every page the current home page links to is still linked (parity);
 //  5. every link to this site's own pages and files leads to one that exists.
@@ -16,7 +17,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { route } from "../cloudflare/routes.mjs";
-import { ADD_TO_BASKET, LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
+import { ADD_IN_BACKGROUND, ADD_TO_BASKET, LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
 
 const OUT = "out";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -52,6 +53,7 @@ const note = (ref, file) => {
 const oldLinks = new Set();
 const external = new Set();
 let forms = 0;
+let addButtons = 0;
 for (const file of files) {
   if (!/\.(html|txt|css)$/.test(file)) continue;
   const text = readFileSync(file, "utf8");
@@ -78,8 +80,11 @@ for (const file of files) {
         for (const p of fieldProblems(f, LOGIN.fields)) problems.push(`${where}: login box doesn't match the current site's login (${p})`);
         if (f.fields.map((x) => x.name).join() !== LOGIN.fields.map((x) => x.name).join()) problems.push(`${where}: login box fields are out of order`);
       } else if (f.method === "post" && f.action === `${OLD}${ADD_TO_BASKET.action}`) {
-        for (const p of fieldProblems(f, ADD_TO_BASKET.fields)) problems.push(`${where}: "Add to Quote Basket" doesn't match the current site's (${p})`);
-      } else problems.push(`${where}: a form that isn't the product search, the login box or "Add to Quote Basket": ${tag}`);
+        for (const p of fieldProblems(f, ADD_TO_BASKET.fields)) problems.push(`${where}: "Add to Quote" doesn't match the current site's (${p})`);
+        const id = f.fields.find((x) => x.name === "productsID")?.value ?? "";
+        if (!/^\d+$/.test(id)) problems.push(`${where}: "Add to Quote" sends "${id}", not a product number`);
+        else addButtons++;
+      } else problems.push(`${where}: a form that isn't the product search, the login box or "Add to Quote": ${tag}`);
     }
     if (/<input\b[^>]*type="password"/.test(rest)) problems.push(`${where}: has a password box outside the login box`);
     if (/<(?:input|textarea|select)\b[^>]*name="[^"]*"/.test(rest)) problems.push(`${where}: has a form field outside the search, login and Quote Basket forms`);
@@ -91,6 +96,22 @@ for (const file of files) {
 for (const [path, file] of local) {
   if (route(new URL(path, "https://x"), "GET") !== "new")
     problems.push(`${relative(OUT, file)} loads ${path}, which the Worker would send to the current site`);
+}
+
+// 2b. "Add to Quote" without leaving the page (components/AddToQuote.tsx)
+// sends the same fields, with the same fixed values, as the current site's
+// own script (ADD_IN_BACKGROUND), to the same address and nowhere else.
+{
+  const js = files.filter((f) => f.endsWith(".js")).map((f) => [f, readFileSync(f, "utf8")]);
+  const senders = js.filter(([, t]) => t.includes(ADD_IN_BACKGROUND.path));
+  if (senders.length !== 1) problems.push(`"Add to Quote" in the background: expected one script that sends to ${ADD_IN_BACKGROUND.path}, found ${senders.length}`);
+  for (const [f, t] of senders) {
+    const body = t.match(/URLSearchParams\(\{([^}]*)\}\)/)?.[1] ?? "";
+    const sent = [...body.matchAll(/(\w+):("([^"]*)"|[\w$]+)/g)].map((m) => [m[1], m[3] ?? null]);
+    const expected = Object.entries(ADD_IN_BACKGROUND.fields);
+    if (JSON.stringify(sent) !== JSON.stringify(expected))
+      problems.push(`${relative(OUT, f)}: "Add to Quote" in the background sends ${JSON.stringify(sent)}, not the current site's ${JSON.stringify(expected)}`);
+  }
 }
 
 // 3. Nothing saved in the browser (our own code, not the framework's).
@@ -142,7 +163,7 @@ for (const [path, file] of local) {
 }
 
 const pages = [...oldLinks].filter((p) => !/^\/(categories|products|product)\//.test(p)).sort();
-console.log(`Checked ${files.length} files: ${local.size} local addresses, ${forms} forms, ${oldLinks.size} links to the current site.`);
+console.log(`Checked ${files.length} files: ${local.size} local addresses, ${forms} forms (${addButtons} "Add to Quote"), ${oldLinks.size} links to the current site.`);
 console.log(`Current-site pages linked (besides categories and products):\n  ${pages.join("\n  ")}`);
 if (problems.length) {
   const shown = problems.slice(0, 40);

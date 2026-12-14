@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/catalog";
 import { asset } from "@/lib/site";
 import { ProductImage, ArrowIcon } from "@/components/shared";
+import { AddToQuote } from "@/components/AddToQuote";
 
 export { btn, text } from "@/components/styles";
 import { btn, text } from "@/components/styles";
@@ -32,25 +33,27 @@ export function Wordmark({ light = false, className = "h-9 sm:h-11" }: { light?:
 export { SearchBar } from "@/components/SearchBar";
 
 /**
- * Every card is the same size: square photo and a two-line name. The whole
- * card links to the product's page on this site (/item/?p=<id>), whose "Add
- * to Quote Basket" button uses the current site's Quote Basket. Item numbers
- * are on the product page, not here.
+ * Every card is the same size: square photo and a two-line name, which link
+ * to the product's page on this site (/item/?p=<id>), and "Add to Quote",
+ * which puts it in the current site's Quote Basket (components/AddToQuote.tsx).
+ * Item numbers are on the product page, not here.
  */
 export function ProductCard({ p, className = "" }: { p: Product; className?: string }) {
   return (
-    <SmartLink
-      href={p.href}
-      className={`group flex h-full flex-col rounded-xl border border-transparent bg-white p-2.5 transition hover:border-slate-200 hover:shadow-md focus:outline-none focus-visible:outline-2 focus-visible:outline-sky-400 ${className}`}
-    >
-      <span className="block aspect-square overflow-hidden rounded-lg bg-white">
-        <ProductImage product={p} className="size-full transition group-hover:scale-105" />
-      </span>
-      <span className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-slate-900 group-hover:text-navy-700">{p.name}</span>
-      <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-semibold text-brand-red">
-        Details &amp; quote <ArrowIcon className="size-3.5" />
-      </span>
-    </SmartLink>
+    <div className={`flex h-full flex-col rounded-xl border border-transparent bg-white p-2.5 transition hover:border-slate-200 hover:shadow-md ${className}`}>
+      <SmartLink
+        href={p.href}
+        className="group flex flex-1 flex-col rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+      >
+        <span className="block aspect-square overflow-hidden rounded-lg bg-white">
+          <ProductImage product={p} className="size-full transition group-hover:scale-105" />
+        </span>
+        <span className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-slate-900 group-hover:text-navy-700 group-hover:underline">
+          {p.name}
+        </span>
+      </SmartLink>
+      <AddToQuote id={p.id} name={p.name} />
+    </div>
   );
 }
 
