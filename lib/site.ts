@@ -53,16 +53,23 @@ export function asset(path: string) {
 }
 
 /**
- * The current website (custom PHP). This site is only the home page and the
- * industry pages; everything that does something (search, product pages, the
- * Quote Basket, Easy Quote, login, favourites, newsletter, live chat) is the
- * current site's own page, so it all runs through Transworld's existing
- * systems. Nothing here takes orders or quotes or keeps customer details; the
- * Login box sends straight to the current site's login page.
+ * The current website (custom PHP). This site has the home page, the industry
+ * pages, the category pages (/shop/), search (/search/) and the product pages
+ * (/item/). Everything that does something (the Quote Basket, Easy Quote,
+ * login, prices, favourites, newsletter, live chat) is the current site's own
+ * page, so it all runs through Transworld's existing systems. Nothing here
+ * takes orders or quotes or keeps customer details; the Login box sends
+ * straight to the current site's login page.
  * Set NEXT_PUBLIC_OLD_SITE to "" to make the links relative, once both sites
  * share the domain.
  */
 export const OLD_SITE = (process.env.NEXT_PUBLIC_OLD_SITE ?? "https://www.transworldimports.com").replace(/\/+$/, "");
+
+/** A category's page on this site, from its key ("guest-bath/hair-dryers"); "" is All Categories. */
+export const shopHref = (key: string) => (key ? `/shop/${key}/` : "/shop/");
+
+/** This site's search results page. */
+export const searchHref = (q: string) => `/search/?q=${encodeURIComponent(q)}`;
 
 /** A page on the current site, e.g. old("/login.php"). Full URLs pass through. */
 export function old(path: string) {
@@ -87,8 +94,8 @@ export const oldPages = {
   // The newsletter sign-up is a pop-up on every page of the current site,
   // opened by this #news_letter anchor.
   newsletter: "/news.php#news_letter",
-  /** Search: a GET form with one field, keywords. */
-  search: "/products.php",
+  /** The current site's search (GET, one field: keywords), where account customers see their prices. */
+  search: (q: string) => `/products.php?keywords=${encodeURIComponent(q)}`,
   /** Switches the current site's prices to US or Canadian dollars. */
   currency: (c: "usd" | "cad") => `/categories.php?currency_sel=${c}`,
   support: "https://support.transworldimports.com",

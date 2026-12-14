@@ -1,8 +1,8 @@
 // The site's design system: colours, type, cards, buttons and search.
 import Link from "next/link";
 import type { Product } from "@/lib/catalog";
-import { asset, old, oldPages } from "@/lib/site";
-import { ProductImage, SearchIcon, ArrowIcon } from "@/components/shared";
+import { asset } from "@/lib/site";
+import { ProductImage, ArrowIcon } from "@/components/shared";
 
 export { btn, text } from "@/components/styles";
 import { btn, text } from "@/components/styles";
@@ -28,52 +28,14 @@ export function Wordmark({ light = false, className = "h-9 sm:h-11" }: { light?:
   );
 }
 
-/**
- * Product search. It sends the words to the current site's own search
- * (products.php?keywords=...), the same form as the current site's header, so
- * shoppers get its results, prices and Request Quote buttons.
- */
-export function SearchBar({
-  id,
-  size = "md",
-  placeholder = "Search products: towels, kettles, amenities…",
-}: {
-  id: string;
-  size?: "md" | "lg";
-  placeholder?: string;
-}) {
-  const hgt = size === "lg" ? "h-12 text-base" : "h-11 text-sm";
-  return (
-    <form action={old(oldPages.search)} method="get" role="search" className="relative flex w-full">
-      <label htmlFor={id} className="sr-only">
-        Search products
-      </label>
-      <input
-        id={id}
-        name="keywords"
-        type="search"
-        placeholder={placeholder}
-        autoComplete="off"
-        enterKeyHint="search"
-        className={`min-w-0 flex-1 rounded-l-lg border border-r-0 border-slate-300 bg-white px-4 text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-sky-400 ${hgt}`}
-      />
-      <button
-        type="submit"
-        aria-label="Search"
-        className={`flex items-center gap-2 rounded-r-lg bg-brand-red px-5 font-semibold text-white hover:bg-brand-red-dark ${hgt}`}
-      >
-        <SearchIcon />
-        <span className="hidden sm:inline">Search</span>
-      </button>
-    </form>
-  );
-}
+/** Product search, with suggestions as you type: components/SearchBar.tsx. */
+export { SearchBar } from "@/components/SearchBar";
 
 /**
  * Every card is the same size: square photo and a two-line name. The whole
- * card links to the product's page on the current site, where its Request
- * Quote button and (for signed-in customers) the price are. Item numbers are
- * internal, so shoppers don't see them here.
+ * card links to the product's page on this site (/item/?p=<id>), whose "Add
+ * to Quote Basket" button uses the current site's Quote Basket. Item numbers
+ * are on the product page, not here.
  */
 export function ProductCard({ p, className = "" }: { p: Product; className?: string }) {
   return (

@@ -1,12 +1,14 @@
-// Which requests the new home page answers. Everything else goes, untouched,
-// to the current site, so its login, Quote Basket, Easy Quote, search, product
-// pages and every form keep working exactly as they do today.
+// Which requests the new site answers: the home page, industry pages, category
+// pages (/shop/), search (/search/), product pages (/item/) and their files.
+// Everything else goes, untouched, to the current site, so its login, Quote
+// Basket, Easy Quote, its own category, search and product pages, and every
+// form keep working exactly as they do today.
 //
 // Shared by the Worker (worker.mjs) and the checks (routes.test.mjs and
 // scripts/check-routes.mjs), so they can't drift apart.
 
 /** Folders and files the new site owns. None of them exist on the current site (checked: all 404 there). */
-export const NEW_PREFIXES = ["/_next/", "/home-assets/", "/industries/", "/item/"];
+export const NEW_PREFIXES = ["/_next/", "/home-assets/", "/industries/", "/item/", "/shop/", "/search/"];
 /** Next.js page data for the home page, fetched when moving between new pages. */
 export const NEW_ROOT_FILES = /^\/(index\.txt|__next\.[\w.$-]+\.txt)$/;
 

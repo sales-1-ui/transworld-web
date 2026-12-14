@@ -7,10 +7,13 @@ workers_dev = false
 
 # The Worker only runs for these addresses; everything else never touches it
 # and goes to the current site as today. Add the home page route ("/") last,
-# after the industry pages have been checked on the real domain.
+# after the industry, category, search and product pages have been checked on
+# the real domain.
 routes = [
   { pattern = "www.transworldimports.com/industries/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/item/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/shop/*", zone_name = "transworldimports.com" },
+  { pattern = "www.transworldimports.com/search/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/home-assets/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/_next/*", zone_name = "transworldimports.com" },
   { pattern = "www.transworldimports.com/__next*", zone_name = "transworldimports.com" },

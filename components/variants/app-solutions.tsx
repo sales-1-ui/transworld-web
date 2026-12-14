@@ -3,7 +3,7 @@
 // category, product and quote link opens the current site's own page.
 import Link from "next/link";
 import { getIndustryRows, type Category } from "@/lib/catalog";
-import { asset, old, oldPages, site } from "@/lib/site";
+import { asset, old, oldPages, shopHref, site } from "@/lib/site";
 import type { Industry } from "@/lib/solutions";
 import {
   ArrowIcon,
@@ -342,13 +342,13 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
       <section className="pt-8">
         <SectionHeader
           title={`Popular for ${i.audience}`}
-          href={old(oldPages.categories)}
+          href={shopHref("")}
           linkText="All Categories"
         />
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
           {cats.map((c) => (
             <li key={c.href}>
-              <a href={c.href} className="group block text-center">
+              <Link href={c.href} className="group block text-center">
                 <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                   <CategoryImage
                     cat={c}
@@ -358,7 +358,7 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
                 <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">
                   {c.name}
                 </span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

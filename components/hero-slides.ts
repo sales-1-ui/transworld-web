@@ -1,16 +1,16 @@
 // What the home-page slides say. Photos are Transworld's own, from the
 // slideshow on the current site. The headline comes from the client's
 // improvement plan; then the warehouse and the head office.
-import { old, oldPages, site } from "@/lib/site";
+import { old, oldPages, shopHref, site } from "@/lib/site";
 import type { Slide } from "@/components/HeroSlider";
 
 export function heroSlides(): Slide[] {
   // "Thousands of products": the wording is a setting in lib/site.ts until
   // Transworld confirms the real size of the range.
   const range = site.productRange;
-  // The buttons open the current site's own pages: its categories, its
+  // The buttons open All Categories on this site, and the current site's own
   // Easy Quote form (a quote request goes to the sales team) and About Us.
-  const browse = { label: "Browse Products", href: old(oldPages.categories) };
+  const browse = { label: "Browse Products", href: shopHref("") };
   const quote = { label: "Request a Quote", href: old(oldPages.easyQuote) };
   return [
     {

@@ -1,21 +1,23 @@
 // The site's one layout: a clean trade-supplier look (header modelled on
 // Uline's) that works like an app on phones.
 //
-// This site is only the home page and the industry pages. Every link that
-// does something (categories, products, search, the Quote Basket, Easy Quote,
-// login, favourites, newsletter, live chat) opens the current site's own page,
-// so quotes, orders, accounts and stock all stay in Transworld's existing
+// This site has the home page, the industry pages, the category pages
+// (/shop/), search (/search/) and the product pages (/item/). Every link that
+// does something (the Quote Basket, Easy Quote, login and prices, favourites,
+// specials, newsletter, live chat) opens the current site's own page, so
+// quotes, orders, accounts and stock all stay in Transworld's existing
 // systems. Nothing here takes orders or quotes or keeps customer details; the
 // Login box (components/LoginBox.tsx) sends straight to the current site's login.
 import Link from "next/link";
 import {
   getCategory,
   getCategoryOrder,
+  getClientData,
   getHomeRows,
   getTopCategories,
   type Category,
 } from "@/lib/catalog";
-import { asset, old, oldPages, site } from "@/lib/site";
+import { asset, old, oldPages, shopHref, site } from "@/lib/site";
 import {
   ArrowIcon,
   BasketIcon,
@@ -26,7 +28,7 @@ import {
   PhoneIcon,
   addressLines,
 } from "@/components/shared";
-import { SearchBar, SectionHeader, Wordmark } from "@/components/ui";
+import { SearchBar, SectionHeader, SmartLink, Wordmark } from "@/components/ui";
 import { AppTabBar } from "@/components/AppTabBar";
 import { LoginBox } from "@/components/LoginBox";
 import { HeroSlider } from "@/components/HeroSlider";
@@ -89,8 +91,8 @@ function AllCategoriesMenu() {
   const top = getTopCategories();
   return (
     <div className="group relative">
-      <a
-        href={old(oldPages.categories)}
+      <Link
+        href={shopHref("")}
         className="my-1.5 flex items-center gap-2 rounded-md bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4" aria-hidden>
@@ -98,21 +100,21 @@ function AllCategoriesMenu() {
         </svg>
         All Categories
         <ChevronIcon className="size-3.5 rotate-90" />
-      </a>
+      </Link>
       <div className="invisible absolute left-0 top-full z-50 w-[min(92vw,1120px)] rounded-b-xl border border-slate-200 bg-white p-6 opacity-0 shadow-2xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
         <div className="grid grid-cols-3 gap-x-8 gap-y-5 xl:grid-cols-4">
           {top.map((c) => (
             <div key={c.href}>
-              <a href={c.href} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</a>
+              <Link href={c.href} className="text-sm font-bold text-navy-900 hover:text-brand-red">{c.name}</Link>
               <ul className="mt-1 space-y-0.5">
                 {c.children.slice(0, 5).map((s) => (
                   <li key={s.href}>
-                    <a href={s.href} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</a>
+                    <Link href={s.href} className="text-sm text-slate-600 hover:text-brand-red">{s.name}</Link>
                   </li>
                 ))}
                 {c.children.length > 5 && (
                   <li>
-                    <a href={c.href} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</a>
+                    <Link href={c.href} className="text-xs font-semibold text-brand-red">+ {c.children.length - 5} more</Link>
                   </li>
                 )}
               </ul>
@@ -120,22 +122,25 @@ function AllCategoriesMenu() {
           ))}
         </div>
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <a href={old(oldPages.categories)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
+          <Link href={shopHref("")} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red hover:underline">
             Browse all categories <ArrowIcon />
-          </a>
+          </Link>
         </div>
       </div>
     </div>
   );
 }
 
-/** Footer link lists: the current site's pages, as its own header and footer link them. */
+/**
+ * Footer link lists: All Categories is this site's; the rest are the current
+ * site's pages, as its own header and footer link them. (Its "Show All Items"
+ * list is covered by All Categories and search here.)
+ */
 const FOOTER = [
   {
     title: "Shop",
     links: [
-      { name: "All Categories", href: old(oldPages.categories) },
-      { name: "Show All Items", href: old(oldPages.allItems) },
+      { name: "All Categories", href: shopHref("") },
       { name: "Specials", href: old(oldPages.specials) },
       { name: "Favourites", href: old(oldPages.favourites) },
       { name: "Easy Quote", href: old(oldPages.easyQuote) },
@@ -158,6 +163,7 @@ const FOOTER = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const nav = ranked(getTopCategories()).slice(0, 6);
+  const version = getClientData().version;
   return (
     <div className="flex min-h-screen flex-col bg-white">
       {/* Top bar: how to reach a person, and the account links, always visible. */}
@@ -189,7 +195,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
         <div className={`${wrap} flex h-14 items-center gap-4 md:h-[72px] lg:gap-8`}>
           <Wordmark className="h-8 md:h-10" />
-          <div className="hidden flex-1 md:block"><SearchBar id="q-header" /></div>
+          <div className="hidden flex-1 md:block"><SearchBar id="q-header" version={version} /></div>
           <div className="ml-auto flex items-center gap-1 md:ml-0 lg:gap-5">
             <a href={site.phoneHref} className="hidden items-center gap-2.5 lg:flex">
               <span className="grid size-10 place-items-center rounded-full bg-red-50 text-brand-red"><PhoneIcon className="size-5" /></span>
@@ -208,7 +214,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Phones: search sits under the header on every page. */}
       <div className="border-b border-slate-200 bg-white px-4 py-2 md:hidden">
-        <SearchBar id="q-mobile" placeholder="Search products" />
+        <SearchBar id="q-mobile" version={version} placeholder="Search products" />
       </div>
 
       <nav aria-label="Categories" className="hidden border-b border-slate-200 bg-white md:block">
@@ -217,9 +223,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <IndustriesMenu />
           <div className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_92%,transparent)]">
             {nav.map((c) => (
-              <a key={c.href} href={c.href} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
+              <Link key={c.href} href={c.href} className="whitespace-nowrap px-3 py-3 text-sm font-medium text-slate-700 hover:text-brand-red">
                 {c.name}
-              </a>
+              </Link>
             ))}
           </div>
           <a href={old(oldPages.specials)} className="shrink-0 px-3 py-3 text-sm font-bold text-brand-red hover:underline">Specials</a>
@@ -243,7 +249,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <h2 className="text-xs font-bold uppercase tracking-wider text-white">{col.title}</h2>
               <ul className="mt-3 space-y-2">
                 {col.links.map((l) => (
-                  <li key={l.name}><a href={l.href} className="hover:text-white">{l.name}</a></li>
+                  <li key={l.name}><SmartLink href={l.href} className="hover:text-white">{l.name}</SmartLink></li>
                 ))}
               </ul>
             </nav>
@@ -281,39 +287,52 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
 /**
  * Every category down the left (wide screens). A group opens with a click to
- * show its subcategories; each one opens its page on the current site.
- * `current` marks the industry page being shown.
+ * show its subcategories. `active` (a category's path) opens its group and
+ * marks it, on the category pages. `current` marks the industry page being shown.
+ * industries={false} leaves out the "Shop by industry" list (the industry
+ * pages show it as picture cards instead).
  */
-/** industries={false} leaves out the "Shop by industry" list (the industry pages show it as picture cards instead). */
-export function Sidebar({ current, industries = true }: { current?: string; industries?: boolean }) {
+export function Sidebar({ current, active = [], industries = true }: { current?: string; active?: string[]; industries?: boolean }) {
   const top = getTopCategories();
   const row = "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm";
+  const here = (c: Category) => c.path.join("/") === active.join("/");
+  const mark = (c: Category) => (here(c) ? { "aria-current": "page" as const } : {});
+  // A subcategory is bold when the page is it or one of its own subcategories.
+  const inside = (c: Category) => c.path.every((p, n) => active[n] === p);
+  const sub = (bold: boolean) => `block rounded px-2 py-1 text-[13px] hover:text-brand-red ${bold ? "font-semibold text-navy-900" : "text-slate-600"}`;
   return (
     <aside className="hidden w-60 shrink-0 lg:block">
       <nav aria-label="Shop by category" className="pb-6">
         <h2 className="px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by category</h2>
         <ul className="mt-2">
           {top.map((c) => {
+            const open = active[0] === c.slug;
             if (!c.children.length)
               return (
                 <li key={c.href}>
-                  <a href={c.href} className={`${row} text-slate-700 hover:bg-slate-100`}>{c.name}</a>
+                  <Link href={c.href} {...mark(c)} className={`${row} hover:bg-slate-100 ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}>
+                    {c.name}
+                  </Link>
                 </li>
               );
             return (
               <li key={c.href}>
-                <details className="group">
-                  <summary className={`${row} cursor-pointer list-none text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden`}>
+                <details className="group" open={open}>
+                  <summary
+                    className={`${row} cursor-pointer list-none hover:bg-slate-100 [&::-webkit-details-marker]:hidden ${open ? "font-semibold text-navy-900" : "text-slate-700"}`}
+                  >
                     <span>{c.name}</span>
                     <ChevronIcon className="size-3.5 text-slate-400 transition group-open:rotate-90" />
                   </summary>
                   <ul className="mb-1 ml-3 border-l border-slate-200 py-0.5 pl-2">
                     <li>
-                      <a href={c.href} className="block rounded px-2 py-1 text-[13px] text-slate-600 hover:text-brand-red">All {c.name}</a>
+                      <Link href={c.href} {...mark(c)} className={sub(here(c))}>
+                        All {c.name}
+                      </Link>
                     </li>
                     {c.children.map((s) => (
                       <li key={s.href}>
-                        <a href={s.href} className="block rounded px-2 py-1 text-[13px] text-slate-600 hover:text-brand-red">{s.name}</a>
+                        <Link href={s.href} {...mark(s)} className={sub(inside(s))}>{s.name}</Link>
                       </li>
                     ))}
                   </ul>
@@ -322,9 +341,9 @@ export function Sidebar({ current, industries = true }: { current?: string; indu
             );
           })}
         </ul>
-        <a href={old(oldPages.categories)} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
+        <Link href={shopHref("")} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
           All Categories <ArrowIcon />
-        </a>
+        </Link>
         {industries && (
           <>
         <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
@@ -491,7 +510,7 @@ export function Home() {
         <ValueStrip />
 
         <section className="pt-6">
-          <SectionHeader title="Popular categories" href={old(oldPages.categories)} linkText="All Categories" />
+          <SectionHeader title="Popular categories" href={shopHref("")} linkText="All Categories" />
           {/*
             Two big tiles, then smaller ones, with every row full:
             phone: 2 big side by side, then 9 small 3 across (the 12th is hidden);
@@ -503,7 +522,7 @@ export function Home() {
             {top.slice(0, 12).map((c, n) =>
               n < 2 ? (
                 <li key={c.href} className="col-span-3 md:col-span-2 md:row-span-2">
-                  <a
+                  <Link
                     href={c.href}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl bg-slate-100/70 transition hover:bg-slate-100"
                   >
@@ -524,16 +543,16 @@ export function Home() {
                         Shop now <ArrowIcon />
                       </span>
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ) : (
               <li key={c.href} className="col-span-2 md:col-span-1">
-                <a href={c.href} className="group block text-center">
+                <Link href={c.href} className="group block text-center">
                   <span className="block aspect-square overflow-hidden rounded-xl p-2 transition group-hover:bg-slate-50">
                     <CategoryImage cat={c} className="size-full mix-blend-multiply transition group-hover:scale-105" />
                   </span>
                   <span className="mt-2 block text-sm font-semibold leading-tight text-navy-900 group-hover:text-brand-red">{c.name}</span>
-                </a>
+                </Link>
               </li>
               ),
             )}

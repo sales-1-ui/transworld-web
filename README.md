@@ -1,17 +1,26 @@
 # Transworld Imports: new home page
 
 Next.js 16 + Tailwind 4. This site is **the new home page, the "Shop by
-industry" pages and a product page** (`/item/?p=<product number>`). Every other
-click opens the current transworldimports.com page that does the job:
-categories, search, the Quote Basket, Easy Quote, favourites, newsletter, live
-chat. Quotes, orders, accounts and stock therefore stay in Transworld's existing
-systems (the current PHP site and Blue Link behind it).
+industry" pages, the category pages** (`/shop/…`), **search** (`/search/?q=…`)
+**and a product page** (`/item/?p=<product number>`). Everything else opens the
+current transworldimports.com page that does the job: the Quote Basket, Easy
+Quote, login and prices, favourites, specials, newsletter, live chat. Quotes,
+orders, accounts and stock therefore stay in Transworld's existing systems (the
+current PHP site and Blue Link behind it).
+
+Categories and products are a weekly copy of the current site's public
+catalogue (see "Weekly catalogue sync"). Prices aren't shown here: they depend
+on the customer's account, so every category page and search has a "Have an
+account? See your prices" link to the same page on the current site.
 
 This site has:
 
 - only three kinds of form:
-  - the product search, which sends the words to the current site's own
-    search (`/products.php?keywords=…`, a plain GET);
+  - the product search, which opens this site's `/search/` page (a plain GET
+    with one field, `q`). It searches a copy of the public catalogue in the
+    visitor's browser, forgiving typos ("pilow", "hiar dryer") and item
+    numbers typed without dashes, and suggests categories and products as you
+    type. What's typed isn't sent anywhere;
   - the **Login** box in the top bar (`components/LoginBox.tsx`), which sends
     the Login ID and password straight from the customer's browser to the
     current site's own login page, with exactly the fields that page's form
@@ -22,6 +31,7 @@ This site has:
     the product number to the current site's Quote Basket, where the customer
     lands with the item added;
 - no cart of its own, no quote form and no prices;
+- no server: every page is built ahead of time, one per category (about 400).
 - nothing saved in the visitor's browser, and no customer details anywhere.
 
 `npm run check` enforces all of that on every build (see "Checks" below).
@@ -50,8 +60,11 @@ Open http://localhost:3000.
 ## Going live (Cloudflare)
 
 transworldimports.com is already on Cloudflare. A small Cloudflare Worker
-(`cloudflare/`) puts the new home page at `/` and sends every other address,
-and every form, to the current site unchanged. It never sees logins, the Quote
+(`cloudflare/`) puts the new home page at `/`, the new pages under
+`/industries/`, `/shop/`, `/search/` and `/item/`, and sends every other
+address, and every form, to the current site unchanged. The current site's own
+category, search and product pages (`/categories/…`, `/products/…`,
+`/products.php`, `/product/…`) keep working as today. It never sees logins, the Quote
 Basket or any other current-site traffic. It only runs for the addresses listed
 in `cloudflare/wrangler.toml`, and all of them return 404 on the current site today.
 
@@ -59,12 +72,13 @@ in `cloudflare/wrangler.toml`, and all of them return 404 on the current site to
    `npm run build && npm run check`, output folder `out`, environment variable
    `NEXT_PUBLIC_INDEX=1`. Note its address (e.g. `transworld-home.pages.dev`)
    and put it in `NEW_SITE` in `cloudflare/wrangler.toml`.
-2. **Worker, industry pages first**: deploy the Worker with every route except
+2. **Worker, new pages first**: deploy the Worker with every route except
    the home page (`www.transworldimports.com/`). Run `npx wrangler deploy` in
    `cloudflare/`; this needs someone with access to the Cloudflare account. Check
-   `https://www.transworldimports.com/industries/hotels-and-resorts/` on the
-   real domain. It should have the same header, footer and links as the new
-   home page, and the current home page should be unchanged.
+   `https://www.transworldimports.com/industries/hotels-and-resorts/`,
+   `/shop/`, a category, `/search/?q=towel` and a product on the real domain.
+   They should have the same header, footer and links as the new home page,
+   and the current home page should be unchanged.
 3. **Preview the home page on the real domain**: add the `/` route with
    `NEW_HOME = "preview"`. Open `https://www.transworldimports.com/?newhome=1`
    to see the new home page in your browser only (`/?newhome=0` turns it off).
@@ -93,34 +107,41 @@ basket count) to allow that later.
 
 ## Cost
 
-- Cloudflare Pages: free.
+- Cloudflare Pages: free (about 7,600 files; the free limit is 20,000).
 - The Worker runs for every file the new pages load. A first visit to the home
-  page makes about 100 requests (page, code and photos). Return visits make
-  far fewer, because `public/_headers` lets browsers keep those files. The free
-  Workers plan allows 100,000 requests a day, so roughly 1,000 new visitors a
-  day. Above that, Workers Paid is US$5 a month for 10 million. Set the routes'
-  failure mode to "fail open": then, if the limit is ever hit, visitors get the
-  current home page instead of an error.
+  page makes about 100 requests (page, code and photos); each category page
+  adds one per product photo shown, so a visit that browses a few categories
+  and products makes roughly 200 to 300. Return visits make far fewer, because
+  `public/_headers` lets browsers keep those files. The free Workers plan
+  allows 100,000 requests a day, so roughly 400 browsing visitors a day. Above
+  that, Workers Paid is US$5 a month for 10 million, which is the likely
+  choice once categories are live. Set the routes' failure mode to "fail
+  open": then, if the limit is ever hit, visitors get the current site instead
+  of an error.
 
 ## Checks
 
 `npm run check` runs after a build. GitHub Actions runs it before every deploy.
 
 - `cloudflare/routes.test.mjs` tests which addresses the new site answers. It
-  confirms that login, the Quote Basket, Easy Quote, search, product pages, the
-  current site's own files and every form (POST etc.) reach the current site.
+  confirms that login, the Quote Basket, Easy Quote, the current site's own
+  category, search and product pages, its files and every form (POST etc.)
+  reach the current site.
   It also tests the Worker's fallback, redirects and preview switch.
 - `scripts/check-routes.mjs` checks:
   - every file the pages load is one the Worker serves;
-  - the only forms are the GET search and the login box, which must send
-    exactly the current site's login fields (`scripts/old-forms.mjs`) to its
+  - the only forms are the search (GET to this site's `/search/`, one field),
+    "Add to Quote Basket" and the login box, which must send exactly the
+    current site's fields (`scripts/old-forms.mjs`) to its Quote Basket and
     login page; no other password box or field, no iframe, and no script from
     another site;
   - nothing is saved in the browser;
   - **parity**: every page the current home page links to is still linked
-    (login, Quote Basket, Easy Quote, favourites, categories, all items,
-    specials, news, newsletter, FAQs, contact, about, history, terms, currency,
-    support and live chat; the social links are left out on purpose).
+    (login, Quote Basket, Easy Quote, favourites, categories, specials, news,
+    newsletter, FAQs, contact, about, history, terms, currency, support and
+    live chat; the social links are left out on purpose). Its search and "Show
+    All Items" are this site's `/search/` and `/shop/` now;
+  - every link to this site's own pages and files leads to one that exists.
 
 ### Daily check of the current site's forms
 
@@ -176,18 +197,35 @@ would change; needs Python 3 with Pillow), or "Run workflow" in the Actions tab.
 | `public/home-assets/` | Every file this site serves itself (photos, logos, icon), in one folder the current site doesn't use. The current site already uses `/img/` and `/products/`. |
 | `lib/catalog.ts` | The only code that reads catalog data. A category or product without a current-site address fails the build. |
 | `lib/site.ts` | Phone, email, address, how the range is described (`productRange`), partners, and `oldPages`: every current-site page this site links to. |
-| `components/ItemPage.tsx`, `app/item/`, `app/home-assets/data/` | The product page. It reads the product from small JSON files written at build time (`getItemData()` in `lib/catalog.ts`): an index of product numbers and one file per category. Not indexed by search engines: the current site keeps its product pages in Google. |
+| `components/ItemPage.tsx`, `app/item/`, `app/home-assets/data/` | The product page. It reads the product from small JSON files written at build time (`getClientData()` in `lib/catalog.ts`): an index of product numbers and one file per category. |
 | `components/LoginBox.tsx`, `scripts/old-forms.mjs` | The Login box, and the list of the current site's form fields it and the daily check rely on. |
 | `components/variants/app.tsx` | The header, top bar, footer, phone tab bar (`Shell`), sidebar and home page. |
 | `components/variants/app-solutions.tsx`, `lib/solutions.ts` | The industry pages: a full-width top section (headline, badges and an optional big photo, set per industry in `lib/solutions.ts`), then the partner logos, every industry as picture cards (`IndustryGrid` in `components/variants/app.tsx`, also on the home page), then the category sidebar beside the categories, hand-picked rows, "Why choose Transworld" and the "Get a quote" box (Quote Basket, Easy Quote, phone). A category key that no longer exists fails the build. |
 | `components/HeroSlider.tsx`, `components/hero-slides.ts` | The home-page photo slider and what each slide says. |
 | `site.partners` in `lib/site.ts`, `public/home-assets/img/partners/` | The "Our partners" logo strip. Each hotel group agreed to be shown (keep the written OKs on file). The logos were cut from a mockup screenshot: swap in each group's official logo file when you have it. An empty list hides the strip. |
-| `components/ui.tsx` | The shared design: colours, type, product cards, search. |
+| `components/ui.tsx` | The shared design: colours, type, product cards. |
+| `components/variants/app-shop.tsx`, `app/shop/` | The category pages: All Categories (`/shop/`), then one page per category (`/shop/<path>/`). Upper levels show their subcategories as picture tiles; the bottom level shows every product, with its neighbours as buttons to switch between. The sidebar opens on the page's category. |
+| `components/SearchBar.tsx`, `components/SearchPage.tsx`, `lib/search.ts`, `lib/catalog-client.ts`, `app/search/` | Search: the box with suggestions as you type, and the results page. Both read `/home-assets/data/search.json` (every product in short form, about 225 KB compressed), only once someone starts a search. `lib/search.ts` forgives typos, plurals, joined or split words and item numbers without dashes (MiniSearch, MIT licence). |
 | `cloudflare/` | The Worker, its routes and settings, and its tests. |
-| `app/not-found.tsx` | Sends links shared during the prototype (`/app/…`, `/c/…`, `/search/?q=…`, `/cart/`, `/company/`) to the matching page. |
+| `app/not-found.tsx` | Sends links shared during the prototype (`/app/…`, `/c/…`, `/product/…`, `/cart/`, `/company/`) to the matching page. |
+
+## Search engines
+
+The home page and the industry pages are for search engines (with
+`NEXT_PUBLIC_INDEX=1`). The category, search and product pages are not
+(`noindex, follow`): Google already lists the current site's category and
+product pages, and two copies of each would compete. To have Google list the
+new ones instead, remove the `robots` lines in `app/shop/` and `app/item/` and
+have the current site's developer redirect its old category addresses to the
+new ones. That's a separate step; do it after launch, once the new pages have
+run for a while.
 
 ## Known gaps before launch
 
+- **Prices** show only on the current site, after a customer logs in. The new
+  category and search pages link there ("Have an account? See your prices").
+  Showing a logged-in customer's prices here would need the current site's
+  developer to share them, which is a bigger change.
 - **Products** are copied once a week. A product added or removed on the
   current site shows up here within a week. A photo replaced on the
   current site under the same file name isn't noticed; delete its line from

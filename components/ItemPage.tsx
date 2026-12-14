@@ -2,7 +2,7 @@
 
 // The product page (/item/?p=<id>). A static host has no server, so the page
 // reads the product from small JSON files written at build time
-// (lib/catalog.ts getItemData): an index of product numbers, then the one
+// (lib/catalog.ts getClientData): an index of product numbers, then the one
 // file for the product's category, which also gives the "More in…" row.
 //
 // "Add to Quote Basket" is a plain form that sends the product number to the
@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ItemFile, Product } from "@/lib/catalog";
-import { asset, old, oldPages, site } from "@/lib/site";
+import { asset, old, oldPages, shopHref, site } from "@/lib/site";
 import { ProductImage } from "@/components/shared";
 import { SearchBar } from "@/components/ui";
 import { Row, wrap } from "@/components/variants/app-views";
@@ -80,18 +80,18 @@ export function ItemLoading() {
   );
 }
 
-function Message({ title, children }: { title: string; children: React.ReactNode }) {
+function Message({ title, version, children }: { title: string; version: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <h1 className="text-2xl font-bold text-navy-900">{title}</h1>
       <p className="mt-2 text-slate-600">{children}</p>
       <div className="mx-auto mt-6 max-w-md text-left">
-        <SearchBar id="q-missing" placeholder="Search products" />
+        <SearchBar id="q-missing" version={version} placeholder="Search products" />
       </div>
       <p className="mt-6 text-sm">
         <Link href="/" className="font-semibold text-brand-red hover:underline">Home</Link>
         <span className="mx-2 text-slate-300">·</span>
-        <a href={old(oldPages.categories)} className="font-semibold text-brand-red hover:underline">All categories</a>
+        <Link href={shopHref("")} className="font-semibold text-brand-red hover:underline">All categories</Link>
         <span className="mx-2 text-slate-300">·</span>
         <a href={site.phoneHref} className="font-semibold text-brand-red hover:underline">Call {site.phone}</a>
       </p>
@@ -149,7 +149,7 @@ function ProductView({ product, trail, related }: { product: Product; trail: Ite
           {trail.map(([name, href]) => (
             <li key={href} className="flex items-center gap-1.5">
               <span aria-hidden className="text-slate-300">›</span>
-              <a href={href} className="hover:text-brand-red hover:underline">{name}</a>
+              <Link href={href} className="hover:text-brand-red hover:underline">{name}</Link>
             </li>
           ))}
         </ol>
@@ -251,8 +251,16 @@ export function ItemPage({ version }: { version: string }) {
 
   if (state.status === "loading") return <ItemLoading />;
   if (state.status === "error")
-    return <Message title="Couldn't load this item">Check your connection and refresh the page, or call {site.phone}.</Message>;
+    return (
+      <Message title="Couldn't load this item" version={version}>
+        Check your connection and refresh the page, or call {site.phone}.
+      </Message>
+    );
   if (state.status === "missing")
-    return <Message title="Item not found">It may have been removed from our catalogue. Try searching for it, or call {site.phone}.</Message>;
+    return (
+      <Message title="Item not found" version={version}>
+        It may have been removed from our catalogue. Try searching for it, or call {site.phone}.
+      </Message>
+    );
   return <ProductView product={state.product} trail={state.trail} related={state.related} />;
 }

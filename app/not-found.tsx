@@ -3,9 +3,10 @@ import { BASE_PATH, old, oldPages } from "@/lib/site";
 
 // Links shared while this was a full prototype land here, on the static
 // host's 404 page. This sends them on: the old layout folders (/app/,
-// /classic/, /showcase/) to the same page without that part, and the
-// prototype's own catalogue, search, cart and company pages (since removed)
-// to the matching pages on the current site.
+// /classic/, /showcase/) to the same page without that part, the prototype's
+// category pages (/c/...) to the same category under /shop/, its product
+// pages to All Categories, and its cart and company pages (since removed) to
+// the matching pages on the current site.
 const forwardOldLinks = `(function () {
   var base = ${JSON.stringify(BASE_PATH)};
   var path = location.pathname;
@@ -13,14 +14,13 @@ const forwardOldLinks = `(function () {
   path = path.slice(base.length);
   var m = path.match(/^\\/(app|classic|showcase)(\\/.*)?$/);
   if (m) path = m[2] || "/";
-  var q = new URLSearchParams(location.search).get("q");
+  var first = path.split("/")[1];
   var to = {
-    c: ${JSON.stringify(old(oldPages.categories))},
-    product: ${JSON.stringify(old(oldPages.categories))},
-    search: q ? ${JSON.stringify(old(oldPages.search) + "?keywords=")} + encodeURIComponent(q) : ${JSON.stringify(old(oldPages.allItems))},
+    c: base + "/shop" + path.slice(2),
+    product: base + "/shop/",
     cart: ${JSON.stringify(old(oldPages.quoteBasket))},
     company: ${JSON.stringify(old(oldPages.about))}
-  }[path.split("/")[1]];
+  }[first];
   if (to) location.replace(to);
   else if (m) location.replace(base + path + location.search + location.hash);
 })();`;

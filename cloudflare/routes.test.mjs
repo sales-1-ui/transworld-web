@@ -8,7 +8,7 @@ import worker from "./worker.mjs";
 const u = (p) => new URL(p, "https://www.transworldimports.com");
 const r = (p, method = "GET", mode = "on", cookie = false) => route(u(p), method, mode, cookie);
 
-test("the new site answers the home page, industry pages and their files", () => {
+test("the new site answers the home page, industry, category, search and product pages and their files", () => {
   for (const p of [
     "/",
     "/?utm_source=google&utm_medium=cpc",
@@ -26,6 +26,12 @@ test("the new site answers the home page, industry pages and their files", () =>
     "/item/index.txt",
     "/home-assets/data/item-index.json?v=abc",
     "/home-assets/data/items/12.json",
+    "/home-assets/data/search.json?v=abc",
+    "/shop/",
+    "/shop/guest-bath/hair-dryers/",
+    "/shop/guest-bath/hair-dryers/index.txt",
+    "/search/",
+    "/search/?q=bath%20towel",
   ])
     assert.equal(r(p), "new", p);
   assert.equal(r("/", "HEAD"), "new");
@@ -39,6 +45,9 @@ test("everything the current site does stays on the current site", () => {
     "/favourites.php",
     "/categories.php",
     "/categories/Amenities",
+    "/categories.php?currency_sel=usd",
+    "/shopping",
+    "/searches.php",
     "/products/Food-|-Snacks",
     "/products.php?keywords=towel",
     "/product/323891/4700-0560125A/Amenities/Amenity-Collections",

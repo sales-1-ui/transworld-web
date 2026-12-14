@@ -1,17 +1,19 @@
 // The catalog data layer. Everything the pages need goes through this file.
 //
 // It reads data/catalog.json, a copy of the current public site's
-// categories and products, refreshed weekly (scripts/sync-catalog.py). Categories are kept exactly as the current site
-// (and Blue Link) files them, and every category links to its page on the
-// current site. Products open this site's product page (/item/?p=<id>), whose
-// "Add to Quote Basket" button uses the current site's own Quote Basket.
+// categories and products, refreshed weekly (scripts/sync-catalog.py).
+// Categories are kept exactly as the current site (and Blue Link) files them.
+// Each one has its page on this site (/shop/<path>/) and keeps the address of
+// its page on the current site, where account customers see their prices.
+// Products open this site's product page (/item/?p=<id>), whose "Add to Quote
+// Basket" button uses the current site's own Quote Basket.
 import "server-only";
 import { createHash } from "node:crypto";
 import raw from "@/data/catalog.json";
 import photos from "@/data/photos.json";
 import home from "@/data/home.json";
 import industries from "@/data/industries.json";
-import { old } from "@/lib/site";
+import { old, shopHref } from "@/lib/site";
 
 // Photos are copied from the old site into public/home-assets/products
 // (scripts/sync-catalog.py). A product whose photo the old server doesn't
@@ -41,8 +43,10 @@ export type Category = {
   slug: string;
   /** Slugs from the top level down to this category. */
   path: string[];
-  /** The category's page on the current site. */
+  /** The category's page on this site (/shop/<path>/). */
   href: string;
+  /** The same category on the current site, where account customers see their prices. */
+  oldHref: string;
   children: Category[];
   /** Products filed directly in this category (only leaves have any). */
   productIds: string[];
@@ -108,13 +112,14 @@ function build() {
     while (taken.has(slug)) slug = `${slugify(rc.name)}-${n++}`;
     taken.add(slug);
     const path = parent ? [...parent.path, slug] : [slug];
-    // Every category needs its page on the current site, or the link would go nowhere.
+    // Every category needs its page on the current site, for the "see your prices" link.
     if (!rc.href) throw new Error(`data/catalog.json: category "${rc.name}" has no link on the current site`);
     const cat: Category = {
       name: rc.name,
       slug,
       path,
-      href: old(rc.href),
+      href: shopHref(path.join("/")),
+      oldHref: old(rc.href),
       children: [],
       productIds: rc.productIds ?? [],
       count: 0,
@@ -208,6 +213,23 @@ export function getCategory(path: string[]): Category | null {
   return db.categoryByKey.get(path.join("/")) ?? null;
 }
 
+/** Every category, top levels first: one page each under /shop/. */
+export function getAllCategories(): Category[] {
+  return [...db.categoryByKey.values()];
+}
+
+/** The products filed in a category (only bottom-level categories have any), in the current site's order. */
+export function getProductsIn(cat: Category): Product[] {
+  return cat.productIds.map((id) => db.products.get(id)!);
+}
+
+/** The category and the ones above it, top level first. */
+export function getCategoryTrail(cat: Category): Category[] {
+  const trail: Category[] = [];
+  for (let c: Category | null = cat; c; c = c.parent) trail.unshift(c);
+  return trail;
+}
+
 export type HomeRow = { title: string; href?: string; products: Product[] };
 type PickedRow = { title: string; category?: string; skus: string[] };
 
@@ -259,19 +281,28 @@ export function getProductCount(): number {
 }
 
 /**
- * Data for the product page (/item/?p=<id>), split so that a visit loads only
- * what it needs: a small index (product number -> file number) and one file
- * per category, holding that category's products and its trail of links to
- * the current site's category pages. Written out as plain JSON files at build
- * time (app/home-assets/data/). `version` changes whenever the data does, so
- * browsers never mix an old index with new files.
+ * Data for the pages that run in the browser, written out as plain JSON files
+ * at build time (app/home-assets/data/), because a static host has no server:
+ *  - the product page (/item/?p=<id>) loads a small index (product number ->
+ *    file number), then one file per category, holding that category's
+ *    products and its trail of category links;
+ *  - search (the search box and /search/) loads search.json, every product
+ *    in short form with the category names, once per visit.
+ * `version` changes whenever any of it does, so browsers never mix old and
+ * new files.
  */
 export type ItemRow = [id: string, sku: string, name: string, details: string, image: string | null];
 export type ItemFile = { trail: [name: string, href: string][]; items: ItemRow[] };
-let itemData: { version: string; index: Record<string, number>; files: ItemFile[] } | null = null;
+export type SearchData = {
+  /** "guest-bath/hair-dryers" -> [name, product count, picture] */
+  cats: Record<string, [name: string, count: number, image: string | null]>;
+  /** [...ItemRow, category key] */
+  products: [...ItemRow, cat: string][];
+};
+let clientData: { version: string; index: Record<string, number>; files: ItemFile[]; search: SearchData } | null = null;
 
-export function getItemData() {
-  if (itemData) return itemData;
+export function getClientData() {
+  if (clientData) return clientData;
   const byLeaf = new Map<string, Product[]>();
   for (const p of db.products.values()) {
     const key = p.categoryPath.join("/");
@@ -279,15 +310,19 @@ export function getItemData() {
   }
   const index: Record<string, number> = {};
   const files: ItemFile[] = [...byLeaf.keys()].sort().map((key, n) => {
-    const trail: ItemFile["trail"] = [];
-    for (let c = db.categoryByKey.get(key) ?? null; c; c = c.parent) trail.unshift([c.name, c.href]);
+    const trail = getCategoryTrail(db.categoryByKey.get(key)!).map((c): [string, string] => [c.name, c.href]);
     const items = byLeaf.get(key)!.map((p): ItemRow => {
       index[p.id] = n;
       return [p.id, p.sku, p.name, p.details, p.image];
     });
     return { trail, items };
   });
-  const version = createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 12);
-  itemData = { version, index, files };
-  return itemData;
+  const search: SearchData = { cats: {}, products: [] };
+  for (const [key, c] of db.categoryByKey) {
+    search.cats[key] = [c.name, c.count, c.image];
+    for (const p of getProductsIn(c)) search.products.push([p.id, p.sku, p.name, p.details, p.image, key]);
+  }
+  const version = createHash("sha256").update(JSON.stringify([files, search])).digest("hex").slice(0, 12);
+  clientData = { version, index, files, search };
+  return clientData;
 }

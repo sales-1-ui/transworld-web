@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { old, oldPages, site } from "@/lib/site";
+import { old, oldPages, shopHref, site } from "@/lib/site";
 import { BasketIcon, GridIcon, HomeIcon, PhoneIcon, SearchIcon } from "@/components/shared";
 
 /** Scrolls to the search box under the header and puts the cursor in it. */
@@ -14,11 +14,14 @@ function focusSearch() {
 }
 
 /**
- * The bottom tab bar on phones. Home is this site; Categories and the Quote
- * Basket open the current site's own pages. Home lights up on the home page.
+ * The bottom tab bar on phones. Home and Categories are this site's pages and
+ * light up while you're on them; the Quote Basket is the current site's.
  */
 export function AppTabBar() {
-  const onHome = usePathname() === "/";
+  const path = usePathname();
+  const onHome = path === "/";
+  const onShop = path.startsWith("/shop");
+  const onSearch = path.startsWith("/search");
   const tab = "flex w-full flex-col items-center gap-1 py-2 transition-colors hover:text-navy-900";
   const icon = "grid h-7 w-14 place-items-center rounded-full transition-colors";
   return (
@@ -31,15 +34,15 @@ export function AppTabBar() {
           </Link>
         </li>
         <li>
-          <a href={old(oldPages.categories)} className={tab}>
-            <span className={icon}><GridIcon /></span>
-            Categories
-          </a>
+          <Link href={shopHref("")} aria-current={onShop ? "page" : undefined} className={`${tab} ${onShop ? "text-navy-900" : ""}`}>
+            <span className={`${icon} ${onShop ? "bg-navy-100" : ""}`}><GridIcon /></span>
+            <span className={onShop ? "font-bold" : ""}>Categories</span>
+          </Link>
         </li>
         <li>
-          <button type="button" onClick={focusSearch} className={tab}>
-            <span className={icon}><SearchIcon /></span>
-            Search
+          <button type="button" onClick={focusSearch} className={`${tab} ${onSearch ? "text-navy-900" : ""}`}>
+            <span className={`${icon} ${onSearch ? "bg-navy-100" : ""}`}><SearchIcon /></span>
+            <span className={onSearch ? "font-bold" : ""}>Search</span>
           </button>
         </li>
         <li>

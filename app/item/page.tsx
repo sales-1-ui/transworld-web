@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getItemData } from "@/lib/catalog";
+import { getClientData } from "@/lib/catalog";
 import { ItemLoading, ItemPage } from "@/components/ItemPage";
 
 // One page for every product: it shows the product named in ?p= (see
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ItemRoute() {
   return (
     <Suspense fallback={<ItemLoading />}>
-      <ItemPage version={getItemData().version} />
+      <ItemPage version={getClientData().version} />
     </Suspense>
   );
 }
