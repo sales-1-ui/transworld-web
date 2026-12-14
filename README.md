@@ -289,3 +289,9 @@ run for a while.
 - **Hand-picked products** in `data/home.json` (home page) and
   `data/industries.json` (industry pages) need Transworld's OK.
 - **Logo** uses the two 300 px files from the current site. Ask for a vector file.
+  The header now shows it up to 247 px wide, so on sharp (retina) screens the
+  300 px file looks a little soft; a vector (SVG) or 1000 px+ file fixes that.
+- **"40+ years in business · Canadian owned" stamp** on the home page's top
+  section (`components/YearsStamp.tsx`) is redrawn from a picture supplied in
+  December 2026. Confirm with Transworld that "Canadian owned" is true and OK
+  to say. The number comes from `yearsInBusiness` in `lib/site.ts`.

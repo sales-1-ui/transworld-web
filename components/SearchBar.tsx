@@ -139,7 +139,8 @@ export function SearchBar({
         className={`flex items-center gap-2 rounded-r-lg bg-brand-red px-5 font-semibold text-white hover:bg-brand-red-dark h-11 text-sm`}
       >
         <SearchIcon />
-        <span className="hidden sm:inline">Search</span>
+        {/* Tablets: just the magnifier, so the hint in the box is not cut off next to the big logo. */}
+        <span className="hidden sm:inline md:max-lg:hidden">Search</span>
       </button>
 
       {shown && (

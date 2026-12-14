@@ -34,6 +34,7 @@ import { LoginBox } from "@/components/LoginBox";
 import { BasketCount, BasketNote } from "@/components/AddToQuote";
 import { HeroSlider } from "@/components/HeroSlider";
 import { PartnersCarousel } from "@/components/PartnersCarousel";
+import { YearsStamp } from "@/components/YearsStamp";
 import { heroSlides } from "@/components/hero-slides";
 import { INDUSTRY_PAGES } from "@/lib/solutions";
 import { Row, wrap } from "./app-views";
@@ -196,10 +197,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
         <div className={`${wrap} flex h-14 items-center gap-4 md:h-[72px] lg:gap-8`}>
-          <Wordmark className="h-8 md:h-10" />
+          <Wordmark className="h-10 md:h-12 lg:h-14" />
           <div className="hidden flex-1 md:block"><SearchBar id="q-header" version={version} /></div>
           <div className="ml-auto flex items-center gap-1 md:ml-0 lg:gap-5">
-            <a href={site.phoneHref} className="hidden items-center gap-2.5 lg:flex">
+            {/* Wide screens only: on smaller laptops the big logo needs the room, and the number is in the top bar too. */}
+            <a href={site.phoneHref} className="hidden items-center gap-2.5 xl:flex">
               <span className="grid size-10 place-items-center rounded-full bg-red-50 text-brand-red"><PhoneIcon className="size-5" /></span>
               <span className="leading-tight">
                 <span className="block text-xs text-slate-500">Call sales</span>
@@ -503,7 +505,15 @@ export function Home() {
       {/* The page's main heading, for search engines and screen readers; the slider titles are h2s. */}
       <h1 className="sr-only">Transworld Imports / Hospitality: wholesale hotel and hospitality supplies</h1>
       {/* Full width, like the industry pages: the slider, then the partner logos and selling points, then the category list beside the rest. */}
-      <HeroSlider slides={heroSlides()} />
+      <div className="relative">
+        <HeroSlider slides={heroSlides()} />
+        {/*
+          The "40+ years · Canadian owned" stamp stays put while the slides change:
+          on phones and tablets in the photo's bottom-right corner, on wide
+          screens on the line between the words and the photo.
+        */}
+        <YearsStamp className="absolute right-4 top-[calc(14rem-6.75rem)] z-20 size-24 sm:right-6 sm:top-[calc(20rem-8rem)] sm:size-28 lg:bottom-10 lg:left-[54%] lg:right-auto lg:top-auto lg:size-36 lg:-translate-x-1/2 xl:size-40" />
+      </div>
       <div className={wrap}>
         <PartnersStrip />
         <ValueStrip />
