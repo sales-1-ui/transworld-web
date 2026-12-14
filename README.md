@@ -236,6 +236,10 @@ run for a while.
   Transworld confirms, set `productRange` in `lib/site.ts`.
 - **Sales email**: the site shows sales-1@transworldimports.com (as on the
   flyers). Confirm that inbox is watched; `email` in `lib/site.ts` changes it.
+- **Home page photo**: the first slide uses a hotel-room photo supplied in
+  December 2026 (`public/home-assets/img/hotel-room.jpg`). Before launch,
+  confirm Transworld owns it or has a licence to use it; if not, swap it in
+  `components/hero-slides.ts`.
 - **Hotels & Resorts photo**: the top of the page uses Transworld's robe and
   towels photo for now. Swap in a large hotel-room photo (2000 px wide or
   more) that Transworld owns or has a licence for: `photo` in `lib/solutions.ts`.
