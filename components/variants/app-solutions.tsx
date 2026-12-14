@@ -14,6 +14,7 @@ import {
 import { SectionHeader } from "@/components/ui";
 import { Row, wrap } from "./app-views";
 import { IndustryGrid, PartnersStrip, Sidebar, catOf, industryHref } from "./app";
+import { YearsStamp } from "@/components/YearsStamp";
 
 function Check() {
   return (
@@ -231,6 +232,8 @@ function Hero({ i, cats }: { i: Industry; cats: Category[] }) {
           style={{ objectPosition: i.photo.focus }}
           className="h-56 w-full object-cover sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[46%]"
         />
+        {/* The "40+ years · Canadian owned" stamp, in the photo's top-right corner. */}
+        <YearsStamp className="absolute right-4 top-4 z-10 size-24 sm:right-6 sm:top-6 sm:size-28 lg:right-8 lg:top-8 lg:size-36" />
         <div className={`${wrap} relative`}>
           <div className="flex flex-col py-8 sm:py-10 lg:min-h-[520px] lg:w-[54%] lg:py-8 lg:pr-12">
             {text}

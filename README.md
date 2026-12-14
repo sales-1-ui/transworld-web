@@ -297,6 +297,7 @@ run for a while.
   The header now shows it up to 247 px wide, so on sharp (retina) screens the
   300 px file looks a little soft; a vector (SVG) or 1000 px+ file fixes that.
 - **"40+ years in business · Canadian owned" stamp** on the home page's top
-  section (`components/YearsStamp.tsx`) is redrawn from a picture supplied in
+  section and in the photo's top-right corner on every industry page
+  (`components/YearsStamp.tsx`) is redrawn from a picture supplied in
   December 2026. Confirm with Transworld that "Canadian owned" is true and OK
   to say. The number comes from `yearsInBusiness` in `lib/site.ts`.
