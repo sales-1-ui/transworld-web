@@ -288,7 +288,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
  * show its subcategories; each one opens its page on the current site.
  * `current` marks the industry page being shown.
  */
-export function Sidebar({ current }: { current?: string }) {
+/** industries={false} leaves out the "Shop by industry" list (the industry pages show it as picture cards instead). */
+export function Sidebar({ current, industries = true }: { current?: string; industries?: boolean }) {
   const top = getTopCategories();
   const row = "flex items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm";
   return (
@@ -328,6 +329,8 @@ export function Sidebar({ current }: { current?: string }) {
         <a href={old(oldPages.categories)} className="mx-3 mt-3 flex items-center gap-1.5 border-t border-slate-200 pt-3 text-sm font-semibold text-brand-red hover:underline">
           All Categories <ArrowIcon />
         </a>
+        {industries && (
+          <>
         <h2 className="mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500">Shop by industry</h2>
         <ul className="mt-2">
           {INDUSTRY_PAGES.map((i) => ({ name: i.name, href: industryHref(i.slug) })).map((l) => (
@@ -342,6 +345,8 @@ export function Sidebar({ current }: { current?: string }) {
             </li>
           ))}
         </ul>
+          </>
+        )}
       </nav>
     </aside>
   );
@@ -362,6 +367,65 @@ function industryCards() {
     pics.forEach((c) => used.add(c.image!));
     return { ...card, pics };
   });
+}
+
+/**
+ * The seven industries as picture cards, and a "talk to us" card: full rows at
+ * 2, 4 and (compact) 8 across. The home page shows them large, with a line
+ * about each; the industry pages show a compact row under their top section,
+ * with the current industry marked.
+ */
+export function IndustryGrid({ current, compact = false }: { current?: string; compact?: boolean }) {
+  const card = compact ? "w-40 shrink-0 snap-start md:w-auto" : undefined;
+  return (
+    // Compact: one row you swipe sideways on phones, so the page's own products stay near the top.
+    <ul
+      className={
+        compact
+          ? "no-scrollbar mt-4 flex snap-x gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-x-4 md:gap-y-6 md:overflow-visible xl:grid-cols-8 xl:gap-x-3"
+          : "mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4"
+      }
+    >
+      {industryCards().map((i) => {
+        const here = current === i.href;
+        return (
+          <li key={i.key} className={card}>
+            <Link href={i.href} aria-current={here ? "page" : undefined} className="group block">
+              <span className={`grid grid-cols-2 gap-1 rounded-xl p-2 transition group-hover:bg-slate-100 ${here ? "bg-red-50 ring-2 ring-brand-red" : "bg-slate-50"}`}>
+                {i.pics.map((c) => (
+                  <span key={c.href} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
+                    <CategoryImage cat={c} className="size-full" />
+                  </span>
+                ))}
+              </span>
+              <span className={`mt-3 block font-bold leading-tight group-hover:text-brand-red ${here ? "text-brand-red" : "text-navy-900"} ${compact ? "text-sm" : ""}`}>{i.name}</span>
+              {!compact && <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">{i.intro}</span>}
+              {here ? (
+                <span className="mt-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">You&apos;re here</span>
+              ) : (
+                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Shop now <ArrowIcon /></span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+      <li className={card}>
+        <a href={old(oldPages.easyQuote)} className="group block">
+          {/* Two empty squares give the box the same height as the picture cards. */}
+          <span className="relative grid grid-cols-2 gap-1 rounded-xl bg-navy-900 p-2 transition group-hover:bg-navy-800">
+            <span className="aspect-square" />
+            <span className="aspect-square" />
+            <span className={`absolute inset-0 grid place-items-center p-3 text-center font-semibold leading-snug text-white ${compact ? "text-xs" : "text-xs sm:text-sm xl:text-base"}`}>
+              Restaurants, laundries &amp; more
+            </span>
+          </span>
+          <span className={`mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red ${compact ? "text-sm" : ""}`}>Don&apos;t see your industry?</span>
+          {!compact && <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">Tell us what you&apos;re supplying and our sales team will put it on one quote.</span>}
+          <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Get a quote <ArrowIcon /></span>
+        </a>
+      </li>
+    </ul>
+  );
 }
 
 /** The hotel groups Transworld supplies, as a logo strip under the slider. Hidden if site.partners is empty. */
@@ -482,40 +546,7 @@ export function Home() {
 
         <section className="pt-8">
           <SectionHeader title="Shop by industry" />
-          {/* Seven industries and a "talk to us" card: full rows at 2 and 4 across. */}
-          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
-            {industryCards().map((i) => (
-              <li key={i.key}>
-                <Link href={i.href} className="group block">
-                  <span className="grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-2 transition group-hover:bg-slate-100">
-                    {i.pics.map((c) => (
-                      <span key={c.href} className="aspect-square overflow-hidden rounded-lg bg-white p-1">
-                        <CategoryImage cat={c} className="size-full" />
-                      </span>
-                    ))}
-                  </span>
-                  <span className="mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red">{i.name}</span>
-                  <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">{i.intro}</span>
-                  <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Shop now <ArrowIcon /></span>
-                </Link>
-              </li>
-            ))}
-            <li>
-              <a href={old(oldPages.easyQuote)} className="group block">
-                {/* Two empty squares give the box the same height as the picture cards. */}
-                <span className="relative grid grid-cols-2 gap-1 rounded-xl bg-navy-900 p-2 transition group-hover:bg-navy-800">
-                  <span className="aspect-square" />
-                  <span className="aspect-square" />
-                  <span className="absolute inset-0 grid place-items-center p-3 text-center text-xs font-semibold leading-snug text-white sm:text-sm xl:text-base">
-                    Restaurants, laundries &amp; more
-                  </span>
-                </span>
-                <span className="mt-3 block font-bold leading-tight text-navy-900 group-hover:text-brand-red">Don&apos;t see your industry?</span>
-                <span className="mt-0.5 line-clamp-2 text-sm text-slate-500 max-md:hidden">Tell us what you&apos;re supplying and our sales team will put it on one quote.</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-brand-red">Get a quote <ArrowIcon /></span>
-              </a>
-            </li>
-          </ul>
+          <IndustryGrid />
         </section>
 
         <div className="pb-8 pt-4">

@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { getIndustryRows, type Category } from "@/lib/catalog";
 import { asset, old, oldPages, site } from "@/lib/site";
-import { INDUSTRY_PAGES, type Industry } from "@/lib/solutions";
+import type { Industry } from "@/lib/solutions";
 import {
   ArrowIcon,
   BasketIcon,
@@ -13,7 +13,7 @@ import {
 } from "@/components/shared";
 import { SectionHeader } from "@/components/ui";
 import { Row, wrap } from "./app-views";
-import { PartnersStrip, Sidebar, catOf, industryHref } from "./app";
+import { IndustryGrid, PartnersStrip, Sidebar, catOf, industryHref } from "./app";
 
 function Check() {
   return (
@@ -53,7 +53,10 @@ function Trail({ items }: { items: { name: string; href?: string }[] }) {
   );
 }
 
-/** Page frame: the hero across the full width, then the category sidebar beside the rest. */
+/**
+ * Page frame: the hero across the full width, then every industry as picture
+ * cards, then the category sidebar beside the rest.
+ */
 function Frame({
   hero,
   current,
@@ -66,8 +69,12 @@ function Frame({
   return (
     <>
       {hero}
-      <div className={`${wrap} flex gap-8 pt-6 lg:pt-8`}>
-        <Sidebar current={current} />
+      <section aria-labelledby="industries-title" className={`${wrap} pt-6 lg:pt-8`}>
+        <h2 id="industries-title" className="text-xl font-bold tracking-tight text-navy-900 sm:text-2xl">Shop by industry</h2>
+        <IndustryGrid current={current} compact />
+      </section>
+      <div className={`${wrap} flex gap-8 pt-8 lg:pt-10`}>
+        <Sidebar current={current} industries={false} />
         <div className="min-w-0 flex-1 pb-10">{children}</div>
       </div>
     </>
@@ -327,7 +334,6 @@ function HowToQuote({ noun }: { noun: string }) {
 
 export function IndustryPage({ industry: i }: { industry: Industry }) {
   const cats = i.cats.map(catOf);
-  const others = INDUSTRY_PAGES.filter((x) => x.slug !== i.slug);
   return (
     <Frame hero={<Hero i={i} cats={cats} />} current={industryHref(i.slug)}>
       <PartnersStrip />
@@ -374,22 +380,6 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
 
       <HowToQuote noun={i.noun} />
 
-      <section className="pt-8">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-          Other industries
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {others.map((o) => (
-            <Link
-              key={o.slug}
-              href={industryHref(o.slug)}
-              className="rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-navy-700"
-            >
-              {o.name}
-            </Link>
-          ))}
-        </div>
-      </section>
     </Frame>
   );
 }
