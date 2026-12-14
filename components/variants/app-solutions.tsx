@@ -54,8 +54,8 @@ function Trail({ items }: { items: { name: string; href?: string }[] }) {
 }
 
 /**
- * Page frame: the hero across the full width, then every industry as picture
- * cards, then the category sidebar beside the rest.
+ * Page frame: the hero across the full width, then the partner logos, then
+ * every industry as picture cards, then the category sidebar beside the rest.
  */
 function Frame({
   hero,
@@ -69,7 +69,10 @@ function Frame({
   return (
     <>
       {hero}
-      <section aria-labelledby="industries-title" className={`${wrap} pt-6 lg:pt-8`}>
+      <div className={wrap}>
+        <PartnersStrip />
+      </div>
+      <section aria-labelledby="industries-title" className={`${wrap} pt-8 lg:pt-10`}>
         <h2 id="industries-title" className="text-xl font-bold tracking-tight text-navy-900 sm:text-2xl">Shop by industry</h2>
         <IndustryGrid current={current} compact />
       </section>
@@ -336,8 +339,6 @@ export function IndustryPage({ industry: i }: { industry: Industry }) {
   const cats = i.cats.map(catOf);
   return (
     <Frame hero={<Hero i={i} cats={cats} />} current={industryHref(i.slug)}>
-      <PartnersStrip />
-
       <section className="pt-8">
         <SectionHeader
           title={`Popular for ${i.audience}`}
