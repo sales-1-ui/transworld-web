@@ -9,7 +9,9 @@
 //     box, no other field, and no script from another site on any page:
 //     quotes and orders happen on the current site, and nothing but the
 //     browser ever touches a password. "Add to Quote" without leaving the
-//     page sends exactly what the current site's own script sends;
+//     page sends exactly what the current site's own script sends. The Quote
+//     Basket pages' new look (cloudflare/basket-look.mjs) is complete, loads
+//     nothing missing and fits the current site's saved pages;
 //  3. the code never saves anything in the visitor's browser;
 //  4. every page the current home page links to is still linked (parity);
 //  5. every link to this site's own pages and files leads to one that exists.
@@ -17,6 +19,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { route } from "../cloudflare/routes.mjs";
+import { wrapOldPage } from "../cloudflare/basket-look.mjs";
 import { ADD_IN_BACKGROUND, ADD_TO_BASKET, LOGIN, fieldProblems, formsIn } from "./old-forms.mjs";
 
 const OUT = "out";
@@ -112,6 +115,43 @@ for (const [path, file] of local) {
     if (JSON.stringify(sent) !== JSON.stringify(expected))
       problems.push(`${relative(OUT, f)}: "Add to Quote" in the background sends ${JSON.stringify(sent)}, not the current site's ${JSON.stringify(expected)}`);
   }
+}
+
+// 2c. The new look for the current site's Quote Basket pages
+// (cloudflare/basket-look.mjs): the header and footer file is complete, holds
+// no script but ours, everything it loads exists, and it fits the current
+// site's pages as saved in cloudflare/fixtures/.
+{
+  const file = join(OUT, "home-assets", "basket-look.json");
+  let look = null;
+  try {
+    look = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    problems.push(`${file}: missing or not readable (npm run build makes it)`);
+  }
+  if (look) {
+    const ours = `${BASE}/home-assets/basket-look.js?v=`;
+    const scripts = [...(look.top + look.bottom).matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
+    if (scripts.length !== 1 || !scripts[0].includes(`src="${ours}`)) problems.push(`${file}: scripts other than basket-look.js: ${scripts.join(" ")}`);
+    if (!/<header\b/.test(look.top) || !look.top.includes('aria-controls="') || !look.top.includes(`/cart/cart.php"`))
+      problems.push(`${file}: the header is missing its login box or Quote Basket link`);
+    if (!/<footer\b/.test(look.bottom) || !look.bottom.includes('aria-label="Quick links"')) problems.push(`${file}: the footer or phone tab bar is missing`);
+    if (/<form\b(?![^>]*role="search")(?![^>]*\/login\.php)/.test(look.top + look.bottom)) problems.push(`${file}: has a form other than the search and the login box`);
+    for (const m of (look.head + look.top + look.bottom).matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+      if (m[1].startsWith("//")) continue;
+      note(m[1], file);
+      let path = m[1].split(/[?#]/)[0];
+      if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length) || "/";
+      if (/\.(css|js|woff2|png)$/.test(path) && !existsSync(join(OUT, path))) problems.push(`${file}: loads ${path}, which doesn't exist`);
+    }
+    for (const name of readdirSync("cloudflare/fixtures"))
+      if (!wrapOldPage(readFileSync(join("cloudflare/fixtures", name), "utf8"), look)) problems.push(`${file}: doesn't fit the saved page cloudflare/fixtures/${name}`);
+  }
+  const js = readFileSync("public/home-assets/basket-look.js", "utf8");
+  if (/\b(localStorage|sessionStorage|document\.cookie|indexedDB|fetch|XMLHttpRequest|sendBeacon)\b/.test(js))
+    problems.push("public/home-assets/basket-look.js: saves something in the browser or sends something somewhere");
+  if (/\.(value|name|action|method)\s*=[^=]|setAttribute\(\s*["'](name|value|action|method|form)["']|\.submit\(/.test(js))
+    problems.push("public/home-assets/basket-look.js: changes a form field or sends a form");
 }
 
 // 3. Nothing saved in the browser (our own code, not the framework's).

@@ -1,0 +1,440 @@
+/*
+  The new look for the current site's Quote Basket pages (the Quote Basket and
+  the Send Request steps). The Worker adds this file to those pages; see
+  cloudflare/basket-look.mjs. It only changes how they look: every form, field
+  and button stays as the current site made it.
+
+  Layers, lowest priority first (set at the top of each page):
+  twold (the current site's own styles), twreset (below), this site's
+  Tailwind layers, twbasket (below).
+*/
+
+/*
+  Shield: inside the new header and footer, everything starts from the
+  browser's defaults, so the current site's styles (like its red <footer>
+  background) can't leak in. This site's own styles then apply as usual.
+  Icons and images keep their size and colour attributes.
+*/
+@layer twreset {
+  .tw-chrome :not(svg, svg *, img),
+  .tw-chrome :not(svg, svg *, img)::before,
+  .tw-chrome :not(svg, svg *, img)::after {
+    all: revert;
+  }
+}
+
+@layer twbasket {
+  html {
+    font-size: 100%;
+  }
+  body.tw-basket {
+    margin: 0;
+    background: #fff;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* The current site's page frame becomes one column, as wide as the new pages. */
+  .tw-basket .gridContainer {
+    float: none;
+    width: auto;
+    max-width: 1440px;
+    min-height: 55vh;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  @media (min-width: 640px) {
+    .tw-basket .gridContainer {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (max-width: 767px) {
+    /* Room above the tab bar at the bottom of phone screens. */
+    .tw-basket .gridContainer {
+      padding-bottom: 7rem;
+    }
+  }
+  .tw-basket #page_body,
+  .tw-basket #body_right,
+  .tw-basket #body_right .inner_body,
+  .tw-basket #body_right .content_section,
+  .tw-basket #mainmid,
+  .tw-basket #rightpan {
+    display: block;
+    float: none;
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .tw-basket #body_right > figure:empty {
+    display: none;
+  }
+  .tw-basket #rightpan {
+    color: #334155;
+    font-size: 0.9375rem;
+  }
+
+  /* Where you are: "Products > Quote Basket > Send Request". */
+  .tw-basket .content_section > h2.heading_btn {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: #64748b;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+  .tw-basket .content_section > h2.heading_btn a {
+    color: #0a1640;
+    text-decoration: none;
+  }
+  .tw-basket .content_section > h2.heading_btn a:hover {
+    color: #d0202f;
+    text-decoration: underline;
+  }
+  .tw-basket .content_section > h2.heading_btn a[href="#"] {
+    color: inherit;
+    pointer-events: none;
+  }
+  .tw-basket .content_section > h2.heading_btn b {
+    margin: 0 0.25rem;
+    font-weight: 400;
+  }
+
+  /* Page titles and headings. */
+  .tw-basket #rightpan h1,
+  .tw-basket #rightpan > h2 {
+    margin: 0 0 1rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: #0a1640;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-transform: none;
+  }
+  .tw-basket #rightpan h2,
+  .tw-basket #rightpan h3,
+  .tw-basket #rightpan .heading_blue_l {
+    background: none;
+    color: #0a1640;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: none;
+  }
+  .tw-basket #rightpan a {
+    color: #0a1640;
+  }
+  .tw-basket #rightpan a:hover {
+    color: #d0202f;
+  }
+  .tw-basket a[href="#Back To Top"] {
+    display: none;
+  }
+
+  /* The current site lays these pages out with tables: let them use the full width. */
+  .tw-basket #rightpan table {
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+  }
+  .tw-basket #rightpan td {
+    border: 0;
+  }
+  .tw-basket #rightpan td[width="12"],
+  .tw-basket #rightpan td[width="13"] {
+    display: none;
+  }
+  .tw-basket #rightpan div[style*="#F8B387"] {
+    background-color: #e2e8f0 !important;
+  }
+
+  /* Form fields. */
+  .tw-basket #rightpan input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="image"], [type="hidden"], [type="reset"]),
+  .tw-basket #rightpan select,
+  .tw-basket #rightpan textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: #0a1640;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    box-shadow: none;
+  }
+  .tw-basket #rightpan textarea {
+    min-height: 7rem;
+  }
+  .tw-basket #rightpan input:focus,
+  .tw-basket #rightpan select:focus,
+  .tw-basket #rightpan textarea:focus {
+    border-color: #16307f;
+    outline: 3px solid #e6eaf5;
+    outline-offset: 0;
+  }
+  .tw-basket #rightpan input[type="checkbox"],
+  .tw-basket #rightpan input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: #d0202f;
+    cursor: pointer;
+  }
+  .tw-basket #rightpan label {
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    background: none;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .tw-basket #rightpan .check_req {
+    margin: 0 0 1rem;
+    color: #64748b;
+    font-size: 0.8125rem;
+  }
+
+  /* The Send Request form: fields in a grid, the comments box full width. */
+  .tw-basket #rightpan .contact_from {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem 1.5rem;
+    width: auto;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    background: none;
+  }
+  .tw-basket #rightpan .contact_from > :not(.from_grid) {
+    display: none;
+  }
+  .tw-basket #rightpan .from_grid {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  .tw-basket #rightpan .from_grid:has(textarea) {
+    grid-column: 1 / -1;
+  }
+
+  /* Buttons: "Send Request" and "Proceed" in red, the others in white. */
+  .tw-basket #rightpan input[type="button"],
+  .tw-basket #rightpan input[type="submit"],
+  .tw-basket #rightpan input[type="reset"],
+  .tw-basket #rightpan button {
+    appearance: none;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0 0.5rem 0.5rem 0;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #0a1640;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-shadow: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .tw-basket #rightpan input[type="button"]:hover,
+  .tw-basket #rightpan input[type="reset"]:hover,
+  .tw-basket #rightpan button:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+  .tw-basket #rightpan input[type="submit"],
+  .tw-basket #rightpan input[type="button"][value="Send Request"] {
+    border-color: #d0202f;
+    background: #d0202f;
+    color: #fff;
+  }
+  .tw-basket #rightpan input[type="submit"]:hover,
+  .tw-basket #rightpan input[type="button"][value="Send Request"]:hover {
+    border-color: #a8141f;
+    background: #a8141f;
+  }
+  .tw-basket #rightpan input[type="button"]:focus-visible,
+  .tw-basket #rightpan input[type="submit"]:focus-visible,
+  .tw-basket #rightpan button:focus-visible {
+    outline: 2px solid #16307f;
+    outline-offset: 2px;
+  }
+
+  /* The Quote Basket: one row per product. */
+  .tw-basket #cart {
+    margin: 0;
+  }
+  .tw-basket #cart .cart_header {
+    display: flex;
+    justify-content: space-between;
+    width: auto;
+    margin: 0;
+    padding: 0 0 0.5rem;
+    background: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .tw-basket #cart .cart_header > div {
+    float: none;
+    width: auto;
+    padding: 0;
+    background: none;
+    color: #64748b;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .tw-basket #cart .cart_header > div:empty,
+  .tw-basket #cart .cart_line > div:empty {
+    display: none;
+  }
+  .tw-basket #cart .cart_line {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: auto;
+    margin: 0;
+    padding: 1rem 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .tw-basket #cart .cart_line .product_name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .tw-basket #cart .cart_line .product_name > img {
+    flex-shrink: 0;
+    width: 100px;
+    height: 75px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: #fff;
+    background-size: contain !important;
+    object-fit: contain;
+  }
+  .tw-basket #cart .cart_line .prod_text {
+    float: none;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .tw-basket #cart .cart_line .cart_link {
+    color: #0a1640;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .tw-basket #cart .cart_line .cart_link:hover {
+    color: #d0202f;
+    text-decoration: underline;
+  }
+  .tw-basket #cart .tw-sku {
+    display: block;
+    margin-top: 0.125rem;
+    color: #64748b;
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+  .tw-basket #cart .cart_line .product_delete {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .tw-basket #cart .tw-remove {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tw-basket #cart .tw-hint {
+    margin: 0.75rem 0 0;
+    color: #64748b;
+    font-size: 0.8125rem;
+  }
+  /* The buttons under the list sit on the right on wide screens, full width on phones. */
+  .tw-basket #cart table td[align="right"] {
+    text-align: right;
+  }
+  .tw-basket #cart table table {
+    width: auto;
+    margin-left: auto;
+  }
+  @media (max-width: 639px) {
+    .tw-basket #cart table table {
+      width: 100%;
+    }
+    .tw-basket #cart input[type="button"] {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+  /* An empty basket says so. */
+  .tw-basket #cart:not(:has(.cart_line)) .cart_header {
+    display: none;
+  }
+  .tw-basket #cart:not(:has(.cart_line))::after {
+    content: "Your Quote Basket is empty. Add products with the \"Add to Quote\" buttons, then come back here to send your request.";
+    display: block;
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed #cbd5e1;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    color: #475569;
+    text-align: center;
+  }
+}

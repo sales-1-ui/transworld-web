@@ -20,6 +20,27 @@ export const NEW_ROOT_FILES = /^\/(index\.txt|__next\.[\w.$-]+\.txt)$/;
 const TRACKING = /^(utm_\w+|gclid|gbraid|wbraid|fbclid|msclkid|mc_cid|mc_eid|_ga|_gl)$/;
 
 /**
+ * The current site's Quote Basket pages: the Quote Basket and the Send Request
+ * steps. The current site still answers them (route() says "old"); the Worker
+ * only gives the page it sends back the new look (basket-look.mjs).
+ */
+export const BASKET_PREFIX = "/cart/";
+
+/**
+ * Whether the Worker gives this request's page the new look.
+ * mode: "on" (everyone), "preview" (only browsers that opened /?newhome=1),
+ * anything else (no one: the pages look as they do today).
+ * Only page loads (GET) and form sends (POST): the form still goes, untouched,
+ * to the current site, and only the page it answers with is restyled.
+ */
+export function basketLook(url, method, mode = "off", previewCookie = false) {
+  if (mode !== "on" && mode !== "preview") return false;
+  if (mode === "preview" && !previewCookie) return false;
+  if (method !== "GET" && method !== "POST") return false;
+  return url.pathname.startsWith(BASKET_PREFIX);
+}
+
+/**
  * "new": the new site answers. "old": the current site answers.
  * mode: "on" (new home for everyone), "preview" (new home only for people who
  * opened /?newhome=1), "off" (the current site answers everything).
