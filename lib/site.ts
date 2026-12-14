@@ -95,10 +95,3 @@ export const oldPages = {
   // Opened in a small window, as the current site does.
   chat: "https://vchat.transworldimports.com",
 } as const;
-
-/** The current site's social links (its dead Google+ link is left out). */
-export const social = [
-  { name: "X (Twitter)", href: "https://twitter.com/TWHosp" },
-  { name: "Facebook", href: "https://www.facebook.com/Transworld-Imports-Hospitality-261748300687461/" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/transworld-hospitality-inc-" },
-];

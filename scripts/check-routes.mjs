@@ -111,7 +111,8 @@ for (const dir of ["app", "lib"]) {
 }
 
 // 4. Parity: what the current home page links to (saved Dec 2026), minus its
-// individual news posts (reached from News) and its dead Google+ link.
+// individual news posts (reached from News) and its social links (Google+,
+// X, Facebook, LinkedIn: left out on purpose, Dec 2026).
 const PARITY_OLD = [
   "/login.php", "/cart/cart.php", "/easy-quote.php", "/favourites.php", "/categories.php",
   "/products.php?keywords=", "/products.php", "/specials.php", "/news.php", "/news.php#news_letter",
@@ -121,9 +122,6 @@ const PARITY_OLD = [
 const PARITY_EXTERNAL = [
   "https://support.transworldimports.com",
   "https://vchat.transworldimports.com",
-  "https://twitter.com/TWHosp",
-  "https://www.facebook.com/Transworld-Imports-Hospitality-261748300687461/",
-  "https://www.linkedin.com/company/transworld-hospitality-inc-",
 ];
 for (const p of PARITY_OLD) if (!oldLinks.has(p)) problems.push(`parity: nothing links to ${OLD}${p}, which the current home page links to`);
 for (const p of PARITY_EXTERNAL) if (!external.has(p)) problems.push(`parity: nothing links to ${p}, which the current home page links to`);

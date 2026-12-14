@@ -59,6 +59,7 @@ export function SearchBar({
       />
       <button
         type="submit"
+        aria-label="Search"
         className={`flex items-center gap-2 rounded-r-lg bg-brand-red px-5 font-semibold text-white hover:bg-brand-red-dark ${hgt}`}
       >
         <SearchIcon />

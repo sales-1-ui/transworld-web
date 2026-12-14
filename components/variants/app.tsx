@@ -15,7 +15,7 @@ import {
   getTopCategories,
   type Category,
 } from "@/lib/catalog";
-import { asset, old, oldPages, site, social } from "@/lib/site";
+import { asset, old, oldPages, site } from "@/lib/site";
 import {
   ArrowIcon,
   BasketIcon,
@@ -257,9 +257,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <ChatIcon className="size-3.5" /> Live chat
                 </a>
               </li>
-              {social.map((l) => (
-                <li key={l.name}><a href={l.href} target="_blank" rel="noopener" className="hover:text-white">{l.name}</a></li>
-              ))}
             </ul>
             <p className="mt-4">
               Prices in{" "}
@@ -271,9 +268,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="border-t border-white/10">
-          <div className={`${wrap} flex flex-wrap items-center justify-between gap-2 py-4 text-xs`}>
+          <div className={`${wrap} py-4 text-xs`}>
             <p>© {new Date().getFullYear()} Transworld Imports Inc. All rights reserved.</p>
-            <a href={old(oldPages.terms)} className="hover:text-white">Terms &amp; Conditions</a>
           </div>
         </div>
       </footer>

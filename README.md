@@ -120,7 +120,7 @@ basket count) to allow that later.
   - **parity**: every page the current home page links to is still linked
     (login, Quote Basket, Easy Quote, favourites, categories, all items,
     specials, news, newsletter, FAQs, contact, about, history, terms, currency,
-    support, live chat and social).
+    support and live chat; the social links are left out on purpose).
 
 ### Daily check of the current site's forms
 
