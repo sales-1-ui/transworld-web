@@ -62,6 +62,8 @@ export const INDUSTRY_PAGES: Industry[] = [
     intro:
       "Hotel-quality linens, guest amenities and fully stocked kitchens for short-term rentals. Outfit one suite or a whole portfolio of units.",
     points: ["Hotel-quality bedding and towels", "Kitchens: cookware, tableware, small appliances", "Order for one unit or fifty"],
+    // Free stock photo (Unsplash License, no credit needed): Andrea Davis, https://unsplash.com/photos/bed-in-a-frame-cabin-bedroom-ntUCUjOiEM0
+    photo: { src: "/home-assets/img/industry-vacation-rentals.jpg", alt: "A made bed with a patterned quilt in a bright wood-panelled cabin bedroom", focus: "50% 70%" },
     cats: [
       "bath-and-bed-linens/bed-linens/sheets",
       "bath-and-bed-linens/bed-linens/duvet-cover",
@@ -86,6 +88,8 @@ export const INDUSTRY_PAGES: Industry[] = [
     intro:
       "Hard-wearing bedding, towels, laundry and housekeeping supplies for workforce accommodation, ordered in bulk from our Richmond, BC warehouse.",
     points: ["Beds, mattresses and bed-bug encasements", "Bulk bedding and towels", "Housekeeping, laundry and kitchen supplies"],
+    // Free stock photo (Unsplash License, no credit needed): Julia Taubitz, https://unsplash.com/photos/large-industrial-plant-under-construction-near-water-with-cranes-ZzB7BPGCJlE
+    photo: { src: "/home-assets/img/industry-mining-and-lng-camps.jpg", alt: "A large LNG plant with cranes on the shore, under a clear blue sky", focus: "55% 75%" },
     cats: [
       "bath-and-bed-linens/bed-linens/sheets",
       "bath-and-bed-linens/bed-linens/blankets",
@@ -110,6 +114,8 @@ export const INDUSTRY_PAGES: Industry[] = [
     intro:
       "Comfortable, easy-care bedding, bath linens and personal care supplies for residents' suites, plus the laundry and housekeeping supplies to keep them fresh.",
     points: ["Easy-care bedding and mattress pads", "Personal care and first aid", "Laundry and housekeeping supplies"],
+    // Free stock photo (Unsplash License, no credit needed): Age Cymru, https://unsplash.com/photos/caregiver-assisting-elderly-couple-with-coloring-bSXk1lOp8T0
+    photo: { src: "/home-assets/img/industry-senior-living.jpg", alt: "A smiling caregiver helping two senior residents with a colouring activity in a bright room", focus: "60% 45%" },
     cats: [
       "bath-and-bed-linens/bed-linens/sheets",
       "bath-and-bed-linens/bed-linens/mattress-pads",
@@ -134,6 +140,8 @@ export const INDUSTRY_PAGES: Industry[] = [
     intro:
       "Twin bedding, towels, beds and suite essentials for student residences, ordered in bulk and ready for move-in day.",
     points: ["Twin bedding and mattress pads", "Beds, lamps, fridges and microwaves", "Bulk orders for move-in"],
+    // Free stock photo (Unsplash License, no credit needed): Marc Wieland, https://unsplash.com/photos/modern-bedroom-with-desk-bed-and-city-view-f_mWO1Spf4w
+    photo: { src: "/home-assets/img/industry-student-housing.jpg", alt: "A modern studio room with a study desk, a made bed, shelves and a city view", focus: "45% 60%" },
     cats: [
       "bath-and-bed-linens/bed-linens/sheets",
       "bath-and-bed-linens/bed-linens/pillows",
@@ -184,6 +192,8 @@ export const INDUSTRY_PAGES: Industry[] = [
     intro:
       "Locker-room and front-desk supplies: towels by the case, shower amenities, hair dryers and the cleaning supplies to keep every room spotless.",
     points: ["Hand and bath towels by the case", "Locker-room amenities and hair dryers", "Cleaning and waste supplies"],
+    // Free stock photo (Unsplash License, no credit needed): Aalo Lens, https://unsplash.com/photos/modern-gym-with-treadmills-and-large-windows-uYnHRrm63uo
+    photo: { src: "/home-assets/img/industry-gyms-and-fitness.jpg", alt: "A bright modern gym with treadmills, a wood floor and tall windows onto trees", focus: "35% 60%" },
     cats: [
       "bath-and-bed-linens/bath-linens/hand-towels",
       "bath-and-bed-linens/bath-linens/bath-towels",

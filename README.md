@@ -278,10 +278,15 @@ run for a while.
   (`public/home-assets/img/hotel-room.jpg`). Before launch, confirm Transworld
   owns it or has a licence to use it; if not, swap it in
   `components/hero-slides.ts` and `photo` in `lib/solutions.ts`.
-- **Industry page photos**: only Hotels & Resorts and Spas & Wellness have a
-  photo at the top; the other five show four category pictures instead. Add a
-  large photo (2000 px wide or more, owned, licensed or generated, with no
-  logos or real hotel names) as `photo` in `lib/solutions.ts`.
+- **Industry page photos**: Hotels & Resorts uses the hotel-room photo and
+  Spas & Wellness Transworld's own robe photo. The other five
+  (`public/home-assets/img/industry-*.jpg`) are free stock photos from
+  Unsplash, chosen December 2026: free to use on a business website, no credit
+  needed. Each one's source page is noted next to its `photo` in
+  `lib/solutions.ts`. The senior-living photo shows real people (posted by the
+  charity Age Cymru); Unsplash doesn't promise the people in a photo signed a
+  release, so swap it for an empty-room photo if Transworld prefers. To change
+  any of them, add a 1600 px+ landscape photo and point `photo` at it.
 - **Hotels & Resorts wording** from the website review ("Everything Your Hotel
   Needs. One Trusted Supplier.", "Competitive wholesale pricing", "Canadian
   warehouse") needs Transworld's OK. "Why choose Transworld" uses the home
